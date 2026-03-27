@@ -1,18 +1,20 @@
 // Diagnóstico Individual — Modelo KSA (DigComp 3.0)
 // K = Conocimiento (25%), S = Habilidad situacional (50%), A = Actitud/hábito (25%)
+// P = Prompt engineering (solo en DIA)
 
 export type TipoRol = 'lider' | 'tecnico' | 'operativo';
-export type TipoPregunta = 'K' | 'S' | 'A';
+export type TipoPregunta = 'K' | 'S' | 'A' | 'P';
 
 export interface PreguntaKSA {
   id: string;
   dimension: string;
   tipo: TipoPregunta;
   pregunta: string;
-  contexto?: string; // Texto introductorio en itálica para preguntas S
-  instruccion?: string; // Nota sutil para guiar la respuesta
+  contexto?: string;
+  instruccion?: string;
   opciones: string[];
-  roles: TipoRol[]; // Qué roles ven esta pregunta
+  roles: TipoRol[];
+  isPrompt?: boolean; // Special prompt engineering question
 }
 
 export interface DimensionInd {
@@ -109,6 +111,17 @@ export const PREGUNTAS_IND: PreguntaKSA[] = [
       'Haría el análisis anterior y además identificaría qué datos faltan para una decisión más sólida, sugeriría métricas adicionales a rastrear y presentaría escenarios con supuestos explícitos',
     ],
     roles: ['lider', 'tecnico', 'operativo'],
+  },
+  {
+    id: 'DIA-P',
+    dimension: 'DIA',
+    tipo: 'P',
+    pregunta: 'Escribe el prompt que le enviarías a ChatGPT, Copilot o cualquier IA para que te ayude con esta tarea:',
+    contexto: '"Necesitas preparar un resumen ejecutivo de los resultados de ventas del último trimestre para presentarlo a tu gerente."',
+    instruccion: 'No hay una sola respuesta correcta. Escribe el prompt que usarías realmente — como si fueras a pegarlo en una IA ahora mismo. Mínimo 15 palabras.',
+    opciones: [], // Not used for prompt type
+    roles: ['lider', 'tecnico', 'operativo'],
+    isPrompt: true,
   },
   {
     id: 'DIA-K',
