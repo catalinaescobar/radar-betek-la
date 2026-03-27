@@ -307,10 +307,10 @@ export function calcularScoresInd(
 // ═══════════════ NIVELES ═══════════════
 
 export function getNivelInd(score: number): { emoji: string; nivel: string; mensaje: string; color: string } {
-  if (score <= 30) return { emoji: '🌱', nivel: 'En desarrollo', mensaje: 'Hay oportunidades claras de crecimiento — el diagnóstico identifica por dónde empezar', color: 'text-red-400' };
-  if (score <= 55) return { emoji: '⚡', nivel: 'Construyendo', mensaje: 'Tienes bases sólidas. Hay brechas concretas que cerrar para dar el siguiente salto', color: 'text-warning' };
-  if (score <= 75) return { emoji: '🎯', nivel: 'Competente', mensaje: 'Estás por encima del promedio de tu sector. El reto ahora es profundizar y ser referente', color: 'text-primary' };
-  return { emoji: '🚀', nivel: 'Referente', mensaje: 'Tienes habilidades digitales avanzadas. Tu rol ahora es multiplicar ese conocimiento en tu equipo', color: 'text-success' };
+  if (score <= 30) return { emoji: '🔴', nivel: 'Iniciando', mensaje: 'Hay oportunidades claras para desarrollar tus capacidades en IA', color: 'text-red-400' };
+  if (score <= 55) return { emoji: '🟡', nivel: 'Explorando', mensaje: 'Tienes bases, pero hay brechas concretas para trabajar con IA con confianza', color: 'text-warning' };
+  if (score <= 75) return { emoji: '🔵', nivel: 'Aplicando', mensaje: 'Usas IA en tu trabajo, el reto es hacerlo de forma más sistemática y profunda', color: 'text-primary' };
+  return { emoji: '🟢', nivel: 'Referente', mensaje: 'Tienes habilidades avanzadas en IA para tu rol — tu reto es multiplicarlas en tu equipo', color: 'text-success' };
 }
 
 // ═══════════════ ALERTAS AUTOMÁTICAS ═══════════════

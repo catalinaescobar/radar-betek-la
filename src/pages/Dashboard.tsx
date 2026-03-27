@@ -193,7 +193,7 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
             <h2 className="font-heading text-2xl font-bold text-foreground">{empresa?.nombre || 'Mi empresa'}</h2>
-            <p className="text-muted-foreground text-sm">Dashboard de madurez digital</p>
+            <p className="text-muted-foreground text-sm">Dashboard de preparación para la IA</p>
           </div>
           <div className="flex gap-2">
             <Button onClick={() => navigate('/diagnostico')}>Diagnóstico empresa</Button>

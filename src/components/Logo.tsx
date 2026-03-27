@@ -15,7 +15,7 @@ export function Logo({ size = 'sm', linkTo = '/', className = '', showRadar = tr
     <span className="inline-flex items-center gap-2">
       <img src={logoWhite} alt="BeTek by Makaia" className={`${heights[size]} w-auto ${className}`} />
       {showRadar && (
-        <span className="font-heading font-bold text-accent text-sm tracking-wide">Radar</span>
+        <span className="font-heading font-bold text-accent text-sm tracking-wide">Radar IA</span>
       )}
     </span>
   );
