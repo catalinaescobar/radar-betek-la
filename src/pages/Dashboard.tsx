@@ -180,7 +180,7 @@ export default function DashboardPage() {
           .from('referidos' as any)
           .select('*')
           .order('created_at', { ascending: false });
-        setReferidos((refData as Referido[]) || []);
+        setReferidos((refData as unknown as Referido[]) || []);
       }
 
       setLoading(false);
