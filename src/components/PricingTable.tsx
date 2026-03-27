@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { formatCOP } from '@/data/planes';
 
 const FEATURES = [
   { label: 'Diagnósticos organizacionales', key: 'diag_org' },
@@ -13,26 +15,50 @@ const FEATURES = [
 
 const PLANS = [
   {
-    id: 'free', nombre: 'Free', precio: 'Gratis', popular: false,
+    id: 'free', nombre: 'Free', popular: false,
+    precio_mes: 0, precio_anual: 0, precio_mes_anual: 0,
     features: { diag_org: 'Ilimitados', diag_ind: '10 en total', radar: true, dashboard_area: false, benchmarking: false, reportes: false, seguimiento: false },
     cta: 'Empezar gratis',
   },
   {
-    id: 'starter', nombre: 'Starter', precio: 'USD 79/mes', popular: false,
+    id: 'starter', nombre: 'Starter', popular: false,
+    precio_mes: 189000, precio_anual: 1814000, precio_mes_anual: 151000,
     features: { diag_org: 'Ilimitados', diag_ind: '50/año', radar: true, dashboard_area: true, benchmarking: false, reportes: false, seguimiento: false },
     cta: 'Empezar',
   },
   {
-    id: 'growth', nombre: 'Growth', precio: 'USD 179/mes', popular: true,
+    id: 'growth', nombre: 'Growth', popular: true,
+    precio_mes: 449000, precio_anual: 4310000, precio_mes_anual: 359000,
     features: { diag_org: 'Ilimitados', diag_ind: '200/año', radar: true, dashboard_area: true, benchmarking: true, reportes: true, seguimiento: false },
     cta: 'Empezar',
   },
   {
-    id: 'scale', nombre: 'Scale', precio: 'USD 349/mes', popular: false,
+    id: 'scale', nombre: 'Scale', popular: false,
+    precio_mes: 890000, precio_anual: 8544000, precio_mes_anual: 712000,
     features: { diag_org: 'Ilimitados', diag_ind: '500/año', radar: true, dashboard_area: true, benchmarking: true, reportes: true, seguimiento: true },
     cta: 'Empezar',
   },
 ];
+
+function PriceDisplay({ plan, annual }: { plan: typeof PLANS[0]; annual: boolean }) {
+  if (plan.id === 'free') return <div className="text-accent font-extrabold text-2xl">Gratis</div>;
+
+  if (annual) {
+    return (
+      <div>
+        <div className="text-accent font-extrabold text-xl">{formatCOP(plan.precio_mes_anual)}<span className="text-sm font-medium text-muted-foreground">/mes</span></div>
+        <div className="text-xs text-muted-foreground mt-1">{formatCOP(plan.precio_anual)}/año</div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="text-accent font-extrabold text-xl">{formatCOP(plan.precio_mes)}<span className="text-sm font-medium text-muted-foreground">/mes</span></div>
+      <div className="text-xs text-muted-foreground mt-1">o {formatCOP(plan.precio_mes_anual)}/mes en plan anual</div>
+    </div>
+  );
+}
 
 function FeatureValue({ value }: { value: string | boolean }) {
   if (typeof value === 'string') return <span className="text-foreground text-sm">{value}</span>;
@@ -42,9 +68,24 @@ function FeatureValue({ value }: { value: string | boolean }) {
 
 export function PricingTable() {
   const navigate = useNavigate();
+  const [annual, setAnnual] = useState(false);
 
   return (
     <div className="space-y-8">
+      {/* Toggle mensual/anual */}
+      <div className="flex items-center justify-center gap-3">
+        <span className={`text-sm font-medium ${!annual ? 'text-foreground' : 'text-muted-foreground'}`}>Mensual</span>
+        <button
+          onClick={() => setAnnual(!annual)}
+          className={`relative w-14 h-7 rounded-full transition-colors ${annual ? 'bg-primary' : 'bg-muted'}`}
+        >
+          <span className={`absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-white transition-transform ${annual ? 'translate-x-7' : ''}`} />
+        </button>
+        <span className={`text-sm font-medium ${annual ? 'text-foreground' : 'text-muted-foreground'}`}>
+          Anual <span className="text-accent text-xs font-bold">-20%</span>
+        </span>
+      </div>
+
       {/* Desktop table */}
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full border-separate border-spacing-0">
@@ -52,7 +93,7 @@ export function PricingTable() {
             <tr>
               <th className="text-left py-4 pr-4 w-[220px]" />
               {PLANS.map(p => (
-                <th key={p.id} className={`text-center px-4 py-4 min-w-[160px] ${p.popular ? 'relative' : ''}`}>
+                <th key={p.id} className={`text-center px-4 py-4 min-w-[180px] ${p.popular ? 'relative' : ''}`}>
                   {p.popular && (
                     <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                       Más popular
@@ -60,7 +101,9 @@ export function PricingTable() {
                   )}
                   <div className={`rounded-t-lg py-4 ${p.popular ? 'bg-primary/10 border border-primary/30 border-b-0' : ''}`}>
                     <div className="font-heading text-lg font-bold text-foreground">{p.nombre}</div>
-                    <div className="text-accent font-bold text-xl mt-1">{p.precio}</div>
+                    <div className="mt-2">
+                      <PriceDisplay plan={p} annual={annual} />
+                    </div>
                   </div>
                 </th>
               ))}
@@ -105,9 +148,11 @@ export function PricingTable() {
                 Más popular
               </span>
             )}
-            <div className="flex items-baseline justify-between mb-4">
+            <div className="flex items-start justify-between mb-4">
               <h3 className="font-heading text-lg font-bold text-foreground">{p.nombre}</h3>
-              <span className="text-accent font-bold">{p.precio}</span>
+              <div className="text-right">
+                <PriceDisplay plan={p} annual={annual} />
+              </div>
             </div>
             <ul className="space-y-2 mb-4">
               {FEATURES.map(f => {
@@ -152,9 +197,9 @@ export function PricingTable() {
       </div>
 
       <p className="text-center text-xs text-muted-foreground">
-        Precios en USD. Planes anuales disponibles con 20% de descuento.
+        Precios en COP. IVA no incluido (19%). Planes anuales con 20% de descuento.
         <br />
-        Los diagnósticos individuales no usados no se acumulan al siguiente período.
+        Facturación electrónica disponible. Los diagnósticos individuales no usados no se acumulan al siguiente período.
       </p>
     </div>
   );
