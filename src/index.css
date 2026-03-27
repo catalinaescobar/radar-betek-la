@@ -18,42 +18,41 @@
     --popover: 216 40% 9%;
     --popover-foreground: 218 60% 95%;
 
-    --primary: 190 100% 50%;
-    --primary-foreground: 214 60% 4%;
+    --primary: 255 82% 60%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 255 72% 61%;
+    --secondary: 263 97% 27%;
     --secondary-foreground: 218 60% 95%;
 
     --muted: 217 35% 13%;
     --muted-foreground: 215 30% 54%;
 
-    --accent: 255 72% 61%;
-    --accent-foreground: 218 60% 95%;
+    --accent: 41 95% 57%;
+    --accent-foreground: 214 60% 4%;
 
     --success: 160 100% 39%;
     --success-foreground: 214 60% 4%;
 
-    --warning: 36 90% 55%;
+    --warning: 41 95% 57%;
     --warning-foreground: 214 60% 4%;
 
     --destructive: 0 100% 66%;
     --destructive-foreground: 218 60% 95%;
 
-    --border: 190 100% 50% / 0.12;
+    --border: 255 82% 60% / 0.12;
     --input: 217 35% 13%;
-    --ring: 190 100% 50%;
+    --ring: 255 82% 60%;
 
     --radius: 0.75rem;
 
     --sidebar-background: 216 40% 9%;
     --sidebar-foreground: 218 60% 95%;
-    --sidebar-primary: 190 100% 50%;
-    --sidebar-primary-foreground: 214 60% 4%;
+    --sidebar-primary: 255 82% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 217 35% 13%;
     --sidebar-accent-foreground: 218 60% 95%;
-    --sidebar-border: 190 100% 50% / 0.12;
-    --sidebar-ring: 190 100% 50%;
-
+    --sidebar-border: 255 82% 60% / 0.12;
+    --sidebar-ring: 255 82% 60%;
     --font-heading: 'Syne', sans-serif;
     --font-body: 'DM Sans', sans-serif;
   }
