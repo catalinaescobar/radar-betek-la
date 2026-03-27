@@ -2,9 +2,7 @@ import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
-import { RadarChart } from '@/components/RadarChart';
 import { ScoreRing } from '@/components/ScoreRing';
-import { DimensionCard } from '@/components/DimensionCard';
 import {
   TipoRol,
   ROLES_INFO,
@@ -72,13 +70,13 @@ export default function DiagnosticoIndividualPage() {
           .eq('id', session.user.id)
           .single();
 
-        await supabase.from('diagnosticos_ind').insert({
+        await supabase.from('diagnosticos_ind').insert([{
           perfil_id: session.user.id,
           empresa_id: perfil?.empresa_id ?? null,
           respuestas: finalResp as unknown as Record<string, unknown>,
           scores: { ...scores.dimensiones, overall: scores.overall, tipo_rol: rol } as unknown as Record<string, unknown>,
           area: ROLES_INFO[rol].titulo,
-        });
+        }]);
       }
     } catch {
       // Silent — results still show
