@@ -15,13 +15,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 
-type Phase = 'diagnostico' | 'contacto' | 'resultado';
+type Phase = 'intro' | 'diagnostico' | 'contacto' | 'resultado';
 
 const SECTORES = ['Tecnología', 'Financiero', 'Gobierno', 'Manufactura', 'Retail', 'Salud', 'Educación', 'Servicios', 'Otro'];
 const TAMANOS = ['50-200', '200-1000', '1000-5000', '5000+'];
 
 export default function DiagnosticoPage() {
-  const [phase, setPhase] = useState<Phase>('diagnostico');
+  const [phase, setPhase] = useState<Phase>('intro');
   const [currentQ, setCurrentQ] = useState(0);
   const [respuestas, setRespuestas] = useState<Record<string, number>>({});
   const [contacto, setContacto] = useState({ nombre: '', cargo: '', correo: '', empresa: '', sector: '', tamano: '', telefono: '', preferencia: 'email' });
@@ -53,7 +53,6 @@ export default function DiagnosticoPage() {
     setSaving(true);
 
     try {
-      // Create or find empresa
       const { data: empresa, error: empError } = await supabase
         .from('empresas')
         .insert({ nombre: contacto.empresa, sector: contacto.sector, tamano: contacto.tamano })
@@ -62,7 +61,6 @@ export default function DiagnosticoPage() {
 
       if (empError) throw empError;
 
-      // Save diagnostico
       const diagInsert: Record<string, unknown> = {
         empresa_id: empresa.id,
         respuestas: respuestas,
@@ -91,19 +89,16 @@ export default function DiagnosticoPage() {
     const dims = Object.entries(scores.dimensiones).sort((a, b) => a[1] - b[1]);
     const insights: { type: 'brecha' | 'fortaleza' | 'oportunidad'; text: string }[] = [];
 
-    // Brechas (score < 33)
     dims.filter(([, s]) => s < 33).forEach(([d]) => {
       const dim = DIMENSIONES[d];
       insights.push({ type: 'brecha', text: `${dim.nombre} es una brecha crítica con score ${scores.dimensiones[d]}/100. Requiere atención inmediata.` });
     });
 
-    // Fortalezas (score >= 66)
     dims.filter(([, s]) => s >= 66).forEach(([d]) => {
       const dim = DIMENSIONES[d];
       insights.push({ type: 'fortaleza', text: `${dim.nombre} es una fortaleza con score ${scores.dimensiones[d]}/100. Mantener y potenciar.` });
     });
 
-    // Oportunidades (33-66)
     dims.filter(([, s]) => s >= 33 && s < 66).forEach(([d]) => {
       const dim = DIMENSIONES[d];
       insights.push({ type: 'oportunidad', text: `${dim.nombre} tiene oportunidad de mejora (${scores.dimensiones[d]}/100). Un plan de formación puede acelerar el progreso.` });
@@ -112,11 +107,48 @@ export default function DiagnosticoPage() {
     return insights;
   };
 
+  // INTRO PHASE
+  if (phase === 'intro') {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <header className="border-b border-border px-6 py-4">
+          <div className="max-w-3xl mx-auto flex items-center justify-between">
+            <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors text-sm">← Inicio</Link>
+            <Logo size="sm" linkTo="/" />
+            <span className="text-sm text-muted-foreground">Diagnóstico empresa</span>
+          </div>
+        </header>
+
+        <main className="flex-1 flex items-center justify-center px-6 py-12">
+          <div className="max-w-lg text-center">
+            <span className="text-4xl mb-4 block">🏢</span>
+            <h1 className="font-heading text-3xl font-extrabold text-foreground mb-4">
+              Diagnóstico organizacional
+            </h1>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              Este diagnóstico está diseñado para ser respondido por un líder
+              (CEO, gerente, director de RRHH o CTO) con visión global de la organización.
+            </p>
+            <p className="text-sm text-muted-foreground mb-8">
+              Si eres colaborador y quieres diagnosticar tus habilidades personales,{' '}
+              <Link to="/diagnostico-individual" className="text-primary hover:underline">
+                haz clic aquí para el diagnóstico individual →
+              </Link>
+            </p>
+            <Button size="lg" onClick={() => setPhase('diagnostico')} className="px-8">
+              Comenzar diagnóstico_
+            </Button>
+            <p className="text-xs text-muted-foreground mt-4">24 preguntas · ~10 minutos</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   // DIAGNOSTICO PHASE
   if (phase === 'diagnostico' && pregunta) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
-        {/* Header */}
         <header className="border-b border-border px-6 py-4">
           <div className="max-w-3xl mx-auto flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -126,9 +158,9 @@ export default function DiagnosticoPage() {
                 </button>
               )}
               {currentQ === 0 && (
-                <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors text-sm">
-                  ← Inicio
-                </Link>
+                <button onClick={() => setPhase('intro')} className="text-muted-foreground hover:text-foreground transition-colors text-sm">
+                  ← Atrás
+                </button>
               )}
             </div>
             <Logo size="sm" linkTo="/" />
@@ -144,7 +176,6 @@ export default function DiagnosticoPage() {
         {/* Question */}
         <main className="flex-1 flex items-center justify-center p-6">
           <div className="max-w-2xl w-full">
-            {/* Dimension badge */}
             <div className="flex items-center gap-2 mb-6">
               <span className="text-xl">{dimActual?.icon}</span>
               <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{dimActual?.nombre}</span>
@@ -195,7 +226,7 @@ export default function DiagnosticoPage() {
       <div className="min-h-screen bg-background flex items-center justify-center p-6">
         <div className="max-w-lg w-full">
           <div className="text-center mb-8">
-            <h1 className="font-heading text-3xl font-bold text-foreground mb-2">¡Diagnóstico completado!</h1>
+            <h1 className="font-heading text-3xl font-extrabold text-foreground mb-2">¡Diagnóstico completado!</h1>
             <p className="text-muted-foreground">Completa tus datos para ver tus resultados y guardar tu historial.</p>
           </div>
 
@@ -251,7 +282,7 @@ export default function DiagnosticoPage() {
               </div>
             </div>
             <Button type="submit" className="w-full" size="lg" disabled={saving}>
-              {saving ? 'Guardando...' : 'Ver mis resultados'}
+              {saving ? 'Guardando...' : 'Revelar mi radar_'}
             </Button>
           </form>
         </div>
@@ -278,7 +309,7 @@ export default function DiagnosticoPage() {
         <main className="max-w-5xl mx-auto p-6 space-y-8">
           {/* Score general */}
           <div className="text-center">
-            <h2 className="font-heading text-3xl font-bold text-foreground mb-2">Tu Diagnóstico de Madurez Digital</h2>
+            <h2 className="font-heading text-3xl font-extrabold text-foreground mb-2">Tu Diagnóstico de Madurez Digital</h2>
             <p className="text-muted-foreground mb-8">{contacto.empresa} • {contacto.sector}</p>
 
             <div className="relative inline-flex">

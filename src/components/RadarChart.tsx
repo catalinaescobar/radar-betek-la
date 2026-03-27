@@ -20,10 +20,10 @@ export function RadarChart({ scores }: RadarChartProps) {
   return (
     <ResponsiveContainer width="100%" height={350}>
       <RechartsRadar data={data} cx="50%" cy="50%" outerRadius="75%">
-        <PolarGrid stroke="hsl(215, 30%, 20%)" />
+        <PolarGrid stroke="hsl(217, 35%, 15%)" />
         <PolarAngleAxis
           dataKey="dimension"
-          tick={{ fill: 'hsl(218, 60%, 95%)', fontSize: 11, fontFamily: 'DM Sans' }}
+          tick={{ fill: 'hsl(220, 40%, 95%)', fontSize: 11, fontFamily: 'DM Sans' }}
         />
         <PolarRadiusAxis
           angle={30}
@@ -34,17 +34,17 @@ export function RadarChart({ scores }: RadarChartProps) {
         <Radar
           name="Madurez"
           dataKey="score"
-          stroke="hsl(190, 100%, 50%)"
-          fill="hsl(190, 100%, 50%)"
-          fillOpacity={0.15}
+          stroke="hsl(255, 82%, 60%)"
+          fill="hsl(255, 82%, 60%)"
+          fillOpacity={0.2}
           strokeWidth={2}
         />
         <Tooltip
           contentStyle={{
-            backgroundColor: 'hsl(216, 40%, 9%)',
-            border: '1px solid hsl(190, 100%, 50%, 0.2)',
+            backgroundColor: 'hsl(216, 40%, 7%)',
+            border: '1px solid hsl(255, 82%, 60%, 0.2)',
             borderRadius: '8px',
-            color: 'hsl(218, 60%, 95%)',
+            color: 'hsl(220, 40%, 95%)',
             fontFamily: 'DM Sans',
           }}
           formatter={(value: number) => [`${value}/100`, 'Score']}

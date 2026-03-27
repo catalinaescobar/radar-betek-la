@@ -10,11 +10,11 @@ function RadarChartInd({ data }: { data: { dimension: string; label: string; val
   return (
     <ResponsiveContainer width="100%" height={300}>
       <RechartsRadar cx="50%" cy="50%" outerRadius="75%" data={chartData}>
-        <PolarGrid stroke="hsl(217 35% 13%)" />
-        <PolarAngleAxis dataKey="short" tick={{ fill: 'hsl(215 30% 54%)', fontSize: 12 }} />
+        <PolarGrid stroke="hsl(217, 35%, 15%)" />
+        <PolarAngleAxis dataKey="short" tick={{ fill: 'hsl(215, 30%, 54%)', fontSize: 12, fontFamily: 'DM Sans' }} />
         <PolarRadiusAxis angle={90} domain={[0, 100]} tick={false} axisLine={false} />
-        <Radar name="Score" dataKey="score" stroke="hsl(255 82% 60%)" fill="hsl(255 82% 60%)" fillOpacity={0.25} strokeWidth={2} />
-        <Tooltip contentStyle={{ backgroundColor: 'hsl(216 40% 9%)', border: '1px solid hsl(255 82% 60% / 0.2)', borderRadius: '8px', color: '#fff' }} />
+        <Radar name="Score" dataKey="score" stroke="hsl(255, 82%, 60%)" fill="hsl(255, 82%, 60%)" fillOpacity={0.25} strokeWidth={2} />
+        <Tooltip contentStyle={{ backgroundColor: 'hsl(216, 40%, 7%)', border: '1px solid hsl(255, 82%, 60%, 0.2)', borderRadius: '8px', color: '#fff', fontFamily: 'DM Sans' }} />
       </RechartsRadar>
     </ResponsiveContainer>
   );
@@ -31,10 +31,10 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-type Phase = 'rol' | 'preguntas' | 'resultado';
+type Phase = 'intro' | 'rol' | 'preguntas' | 'resultado';
 
 export default function DiagnosticoIndividualPage() {
-  const [phase, setPhase] = useState<Phase>('rol');
+  const [phase, setPhase] = useState<Phase>('intro');
   const [rol, setRol] = useState<TipoRol | null>(null);
   const [currentQ, setCurrentQ] = useState(0);
   const [respuestas, setRespuestas] = useState<Record<string, number>>({});
@@ -66,7 +66,6 @@ export default function DiagnosticoIndividualPage() {
     if (currentQ < preguntas.length - 1) {
       setTimeout(() => setCurrentQ(c => c + 1), 300);
     } else {
-      // Calculate & save
       handleFinish(newResp);
     }
   };
@@ -76,7 +75,6 @@ export default function DiagnosticoIndividualPage() {
     setSaving(true);
     const scores = calcularScoresInd(finalResp, rol);
 
-    // Try saving if user is authenticated
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
@@ -102,21 +100,61 @@ export default function DiagnosticoIndividualPage() {
     setPhase('resultado');
   };
 
+  // ═══════════════ PHASE: INTRO ═══════════════
+  if (phase === 'intro') {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <header className="border-b border-border px-6 py-4">
+          <div className="max-w-3xl mx-auto flex items-center justify-between">
+            <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors text-sm">← Inicio</Link>
+            <Logo size="sm" linkTo="/" />
+            <span className="text-sm text-muted-foreground">Diagnóstico personal</span>
+          </div>
+        </header>
+
+        <main className="flex-1 flex items-center justify-center px-6 py-12">
+          <div className="max-w-lg text-center">
+            <span className="text-4xl mb-4 block">👤</span>
+            <h1 className="font-heading text-3xl font-extrabold text-foreground mb-4">
+              Diagnóstico individual
+            </h1>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              Este diagnóstico mide tus habilidades digitales reales según tu rol.
+              Es diferente al diagnóstico organizacional — respóndelo pensando
+              en tu trabajo del día a día, no en cómo funciona la empresa en general.
+            </p>
+            <p className="text-sm text-muted-foreground mb-8">
+              Si eres líder y quieres diagnosticar tu organización,{' '}
+              <Link to="/diagnostico" className="text-primary hover:underline">
+                haz clic aquí para el diagnóstico organizacional →
+              </Link>
+            </p>
+            <Button size="lg" onClick={() => setPhase('rol')} className="px-8">
+              Comenzar_
+            </Button>
+            <p className="text-xs text-muted-foreground mt-4">9–12 preguntas · ~5 minutos</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   // ═══════════════ PHASE: ROL SELECTION ═══════════════
   if (phase === 'rol') {
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <header className="border-b border-border px-6 py-4">
           <div className="max-w-3xl mx-auto flex items-center justify-between">
+            <button onClick={() => setPhase('intro')} className="text-muted-foreground hover:text-foreground transition-colors text-sm">← Atrás</button>
             <Logo size="sm" linkTo="/" />
-            <span className="text-sm text-muted-foreground">Diagnóstico Individual</span>
+            <span className="text-sm text-muted-foreground">Diagnóstico personal</span>
           </div>
         </header>
 
         <main className="flex-1 flex items-center justify-center px-6 py-12">
           <div className="max-w-2xl w-full">
             <div className="text-center mb-10">
-              <h1 className="font-heading text-3xl font-bold text-foreground mb-3">
+              <h1 className="font-heading text-3xl font-extrabold text-foreground mb-3">
                 ¿Cuál es tu tipo de rol?
               </h1>
               <p className="text-muted-foreground">
@@ -284,7 +322,7 @@ export default function DiagnosticoIndividualPage() {
           <ScoreRing score={scores.overall} size={160} />
           <div className="mt-4">
             <span className="text-3xl mr-2">{nivel.emoji}</span>
-            <h2 className={`font-heading text-2xl font-bold inline ${nivel.color}`}>
+            <h2 className={`font-heading text-2xl font-extrabold inline ${nivel.color}`}>
               {nivel.nivel}
             </h2>
           </div>
@@ -385,7 +423,7 @@ export default function DiagnosticoIndividualPage() {
             {saving ? 'Guardando resultados...' : '¿Quieres guardar tu historial y comparar con tu equipo?'}
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button onClick={() => { setPhase('rol'); setRespuestas({}); setCurrentQ(0); setRol(null); }}>
+            <Button onClick={() => { setPhase('intro'); setRespuestas({}); setCurrentQ(0); setRol(null); }}>
               Repetir diagnóstico
             </Button>
             <Link to="/registro">
