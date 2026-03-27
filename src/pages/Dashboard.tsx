@@ -6,6 +6,7 @@ import { ScoreRing } from '@/components/ScoreRing';
 import { DimensionCard } from '@/components/DimensionCard';
 import { DIMENSIONES } from '@/data/diagnostico-preguntas';
 import { Button } from '@/components/ui/button';
+import { Logo } from '@/components/Logo';
 import type { User } from '@supabase/supabase-js';
 
 interface DiagnosticoOrg {
@@ -103,7 +104,7 @@ export default function DashboardPage() {
       {/* Header */}
       <header className="border-b border-border px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <h1 className="font-heading text-xl font-bold text-primary">BeTek Radar</h1>
+          <Logo size="md" linkTo="/dashboard" />
           <div className="flex items-center gap-4">
             <span className="text-sm text-muted-foreground">{perfil?.nombre}</span>
             <Button variant="ghost" size="sm" onClick={handleLogout}>Cerrar sesión</Button>

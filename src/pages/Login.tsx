@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { Logo } from '@/components/Logo';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -31,7 +32,7 @@ export default function LoginPage() {
     <div className="min-h-screen bg-background flex items-center justify-center p-6">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link to="/" className="font-heading text-3xl font-bold text-primary mb-1 hover:opacity-80 transition-opacity">BeTek Radar</Link>
+          <Logo size="lg" linkTo="/" />
           <p className="text-muted-foreground">Inicia sesión en tu cuenta</p>
         </div>
 

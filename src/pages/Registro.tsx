@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { Logo } from '@/components/Logo';
 
 export default function RegistroPage() {
   const [form, setForm] = useState({ email: '', password: '', nombre: '', empresa: '', cargo: '' });
@@ -63,7 +64,7 @@ export default function RegistroPage() {
     <div className="min-h-screen bg-background flex items-center justify-center p-6">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="font-heading text-3xl font-bold text-primary mb-1">BeTek Radar</h1>
+          <Logo size="lg" linkTo="/" />
           <p className="text-muted-foreground">Crea tu cuenta para hacer seguimiento de madurez digital</p>
         </div>
 
