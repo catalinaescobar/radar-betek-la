@@ -489,60 +489,19 @@ export default function DiagnosticoIndividualPage() {
 
         {/* ═══════════════ "QUÉ SIGUE" SECTION (Route A only) ═══════════════ */}
         {!savedToCompany && (
-          <div className="rounded-lg border border-border bg-card p-8">
-            <h3 className="font-heading text-xl font-bold text-foreground mb-2">
-              Tu diagnóstico está listo — pero no está guardado
-            </h3>
-            <p className="text-muted-foreground mb-6 leading-relaxed">
-              Si cierras esta pestaña, tu resultado desaparece. Para guardarlo, compararte con tu equipo y recibir un plan de formación personalizado en IA, tu empresa necesita tener una cuenta en BeTek Radar IA.
-            </p>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Left: Enter link */}
-              <div className="rounded-lg border border-border bg-background p-5">
-                <h4 className="font-heading font-bold text-foreground mb-3">¿Ya tienes el link de tu empresa?</h4>
-                <div className="space-y-3">
-                  <Input
-                    placeholder="Pega tu link o token aquí"
-                    value={linkInput}
-                    onChange={e => { setLinkInput(e.target.value); setLinkError(''); }}
-                  />
-                  {linkError && <p className="text-xs text-destructive">{linkError}</p>}
-                  <Button
-                    className="w-full"
-                    onClick={handleLinkSubmit}
-                    disabled={!linkInput.trim() || linkSaving}
-                  >
-                    {linkSaving ? 'Verificando...' : 'Ingresar link ›'}
-                  </Button>
-                </div>
-              </div>
-
-              {/* Right: Send to HR */}
-              <div className="rounded-lg border border-border bg-background p-5">
-                <h4 className="font-heading font-bold text-foreground mb-3">¿Tu empresa aún no tiene cuenta?</h4>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Comparte tu resultado con tu área de RRHH para que conozcan BeTek Radar IA.
-                </p>
-                <div className="space-y-2">
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => window.open(getWhatsAppUrl(), '_blank')}
-                  >
-                    📱 Enviar por WhatsApp ›
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => window.open(getMailtoUrl(), '_blank')}
-                  >
-                    ✉️ Enviar por correo ›
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <QueSigueSection
+            linkInput={linkInput}
+            setLinkInput={setLinkInput}
+            linkError={linkError}
+            setLinkError={setLinkError}
+            linkSaving={linkSaving}
+            handleLinkSubmit={handleLinkSubmit}
+            getWhatsAppUrl={getWhatsAppUrl}
+            getMailtoUrl={getMailtoUrl}
+            resultados={resultados}
+            rol={rol}
+            respuestas={respuestas}
+          />
         )}
 
         {savedToCompany && (
