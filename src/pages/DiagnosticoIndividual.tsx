@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { trackEvento } from '@/lib/tracking';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useParams } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
