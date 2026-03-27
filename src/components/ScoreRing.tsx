@@ -15,7 +15,7 @@ export function ScoreRing({ score, size = 180, strokeWidth = 10, label }: ScoreR
 
   const getColor = () => {
     if (score < 33) return 'hsl(0, 100%, 66%)';
-    if (score < 66) return 'hsl(36, 90%, 55%)';
+    if (score < 66) return 'hsl(41, 95%, 57%)';
     return 'hsl(160, 100%, 39%)';
   };
 
@@ -38,7 +38,7 @@ export function ScoreRing({ score, size = 180, strokeWidth = 10, label }: ScoreR
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="hsl(217, 35%, 13%)"
+          stroke="hsl(217, 35%, 10%)"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -55,7 +55,7 @@ export function ScoreRing({ score, size = 180, strokeWidth = 10, label }: ScoreR
         />
       </svg>
       <div className="absolute flex flex-col items-center justify-center" style={{ width: size, height: size }}>
-        <span className="font-heading text-4xl font-bold text-foreground">{score}</span>
+        <span className="font-heading text-4xl font-extrabold text-foreground">{score}</span>
         <span className="text-xs text-muted-foreground">/100</span>
       </div>
       {label && <span className="text-sm font-medium text-muted-foreground">{label}</span>}
