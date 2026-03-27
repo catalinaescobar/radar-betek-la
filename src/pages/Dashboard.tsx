@@ -119,7 +119,10 @@ export default function DashboardPage() {
             <h2 className="font-heading text-2xl font-bold text-foreground">{empresa?.nombre || 'Mi empresa'}</h2>
             <p className="text-muted-foreground text-sm">Dashboard de madurez digital</p>
           </div>
-          <Button onClick={() => navigate('/diagnostico')}>Nuevo diagnóstico</Button>
+          <div className="flex gap-2">
+            <Button onClick={() => navigate('/diagnostico')}>Diagnóstico empresa</Button>
+            <Button variant="outline" onClick={() => navigate('/diagnostico-individual')}>Diagnóstico personal</Button>
+          </div>
         </div>
 
         {lastDiag && lastScores ? (

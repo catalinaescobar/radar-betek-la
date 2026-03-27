@@ -129,7 +129,7 @@ export function Cotizador({ programasRecomendados }: CotizadorProps) {
 
           <Button asChild className="w-full mt-4" size="lg">
             <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-              Solicitar propuesta
+              Hablar con un Tek Master
             </a>
           </Button>
         </div>
