@@ -29,7 +29,7 @@ export const DIMENSIONES: Record<string, { nombre: string; icon: string; color: 
 export const PREGUNTAS: Pregunta[] = [
   // ─── L — Liderazgo Digital ───
   {
-    id: 'L1', dimension: 'L', dimensionNombre: 'Liderazgo Digital',
+    id: 'L1', dimension: 'L', dimensionNombre: 'Liderazgo para la Era de la IA',
     subdimension: 'Visión y compromiso ejecutivo',
     tipo: 'scale',
     texto: '¿Hasta dónde llega el compromiso real de su alta dirección con la transformación digital?',
@@ -42,7 +42,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'L2', dimension: 'L', dimensionNombre: 'Liderazgo Digital',
+    id: 'L2', dimension: 'L', dimensionNombre: 'Liderazgo para la Era de la IA',
     subdimension: 'Decisiones basadas en datos',
     tipo: 'single',
     texto: 'Cuando el equipo directivo toma decisiones estratégicas, ¿qué tan presentes están los datos y la evidencia?',
@@ -55,7 +55,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'L3', dimension: 'L', dimensionNombre: 'Liderazgo Digital',
+    id: 'L3', dimension: 'L', dimensionNombre: 'Liderazgo para la Era de la IA',
     subdimension: 'Gestión activa del cambio',
     tipo: 'single',
     texto: '¿Cómo gestiona su liderazgo la resistencia interna cuando se implementan cambios tecnológicos o culturales?',
@@ -68,7 +68,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'L4', dimension: 'L', dimensionNombre: 'Liderazgo Digital',
+    id: 'L4', dimension: 'L', dimensionNombre: 'Liderazgo para la Era de la IA',
     subdimension: 'Inversión en capacidades digitales',
     tipo: 'single',
     texto: '¿Qué porción del presupuesto de formación y desarrollo está orientada a capacidades digitales este año?',
@@ -83,7 +83,7 @@ export const PREGUNTAS: Pregunta[] = [
 
   // ─── C — Cultura & Cambio ───
   {
-    id: 'C1', dimension: 'C', dimensionNombre: 'Cultura & Cambio',
+    id: 'C1', dimension: 'C', dimensionNombre: 'Cultura de Adopción de IA',
     subdimension: 'Tolerancia al error y experimentación',
     tipo: 'single',
     texto: '¿Cómo reacciona su organización cuando un proyecto digital no da los resultados esperados?',
@@ -96,7 +96,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'C2', dimension: 'C', dimensionNombre: 'Cultura & Cambio',
+    id: 'C2', dimension: 'C', dimensionNombre: 'Cultura de Adopción de IA',
     subdimension: 'Colaboración cross-funcional',
     tipo: 'single',
     texto: 'Cuando distintas áreas enfrentan un reto digital que requiere colaboración, ¿qué ocurre habitualmente?',
@@ -109,7 +109,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'C3', dimension: 'C', dimensionNombre: 'Cultura & Cambio',
+    id: 'C3', dimension: 'C', dimensionNombre: 'Cultura de Adopción de IA',
     subdimension: 'Mentalidad de aprendizaje continuo',
     tipo: 'single',
     texto: 'Si le preguntara a sus colaboradores sobre su última actividad de aprendizaje digital, ¿qué responderían?',
@@ -122,7 +122,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'C4', dimension: 'C', dimensionNombre: 'Cultura & Cambio',
+    id: 'C4', dimension: 'C', dimensionNombre: 'Cultura de Adopción de IA',
     subdimension: 'Atracción y retención de talento digital',
     tipo: 'single',
     texto: '¿Cómo percibe su organización frente a perfiles de talento digital (analistas, devs, especialistas en IA)?',
@@ -137,7 +137,7 @@ export const PREGUNTAS: Pregunta[] = [
 
   // ─── D — Datos & Analítica ───
   {
-    id: 'D1', dimension: 'D', dimensionNombre: 'Datos & Analítica',
+    id: 'D1', dimension: 'D', dimensionNombre: 'Alfabetismo en Datos como base de la IA',
     subdimension: 'Calidad y gobernanza del dato',
     tipo: 'single',
     texto: '¿En qué estado están los datos de su organización como insumo para decisiones?',
@@ -150,7 +150,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'D2', dimension: 'D', dimensionNombre: 'Datos & Analítica',
+    id: 'D2', dimension: 'D', dimensionNombre: 'Alfabetismo en Datos como base de la IA',
     subdimension: 'Nivel de analítica en uso',
     tipo: 'single',
     texto: '¿Hasta qué nivel de analítica llega su organización en la práctica cotidiana?',
@@ -163,7 +163,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'D3', dimension: 'D', dimensionNombre: 'Datos & Analítica',
+    id: 'D3', dimension: 'D', dimensionNombre: 'Alfabetismo en Datos como base de la IA',
     subdimension: 'Alfabetismo de datos en toda la organización',
     tipo: 'scale',
     texto: 'Más allá del área de analytics, ¿qué tan capaces son sus líderes y equipos de interpretar y usar datos?',
@@ -176,7 +176,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'D4', dimension: 'D', dimensionNombre: 'Datos & Analítica',
+    id: 'D4', dimension: 'D', dimensionNombre: 'Alfabetismo en Datos como base de la IA',
     subdimension: 'Privacidad, seguridad y ética del dato',
     tipo: 'single',
     texto: '¿Cómo maneja su organización la privacidad de los datos, el compliance y el uso ético de la información?',
@@ -191,7 +191,7 @@ export const PREGUNTAS: Pregunta[] = [
 
   // ─── I — IA & Automatización ───
   {
-    id: 'I1', dimension: 'I', dimensionNombre: 'IA & Automatización',
+    id: 'I1', dimension: 'I', dimensionNombre: 'IA en Operación',
     subdimension: 'Adopción de IA generativa',
     tipo: 'single',
     texto: '¿Cómo describe el nivel de adopción de herramientas de inteligencia artificial generativa en su organización hoy?',
@@ -204,7 +204,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'I2', dimension: 'I', dimensionNombre: 'IA & Automatización',
+    id: 'I2', dimension: 'I', dimensionNombre: 'IA en Operación',
     subdimension: 'Automatización de procesos internos',
     tipo: 'single',
     texto: '¿En qué nivel está la automatización de procesos en su organización?',
@@ -217,7 +217,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'I3', dimension: 'I', dimensionNombre: 'IA & Automatización',
+    id: 'I3', dimension: 'I', dimensionNombre: 'IA en Operación',
     subdimension: 'Preparación del equipo para trabajar con IA',
     tipo: 'scale',
     texto: '¿Qué tan preparados están sus colaboradores para trabajar junto a sistemas de inteligencia artificial?',
@@ -230,7 +230,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'I4', dimension: 'I', dimensionNombre: 'IA & Automatización',
+    id: 'I4', dimension: 'I', dimensionNombre: 'IA en Operación',
     subdimension: 'Gobernanza y ética de IA',
     tipo: 'single',
     texto: '¿Su organización tiene una postura formal sobre cómo usar la IA de manera responsable?',
@@ -245,7 +245,7 @@ export const PREGUNTAS: Pregunta[] = [
 
   // ─── T — Talento & Desarrollo ───
   {
-    id: 'T1', dimension: 'T', dimensionNombre: 'Talento & Desarrollo',
+    id: 'T1', dimension: 'T', dimensionNombre: 'Talento Preparado para la IA',
     subdimension: 'Identificación de brechas de habilidades',
     tipo: 'single',
     texto: '¿Cómo identifica su organización las brechas de habilidades digitales de sus equipos?',
@@ -258,7 +258,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'T2', dimension: 'T', dimensionNombre: 'Talento & Desarrollo',
+    id: 'T2', dimension: 'T', dimensionNombre: 'Talento Preparado para la IA',
     subdimension: 'Banco de talento y movilidad interna',
     tipo: 'scale',
     texto: 'Si mañana necesita cubrir un rol crítico en tecnología o transformación digital, ¿qué tan preparada está internamente?',
@@ -271,7 +271,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'T3', dimension: 'T', dimensionNombre: 'Talento & Desarrollo',
+    id: 'T3', dimension: 'T', dimensionNombre: 'Talento Preparado para la IA',
     subdimension: 'Competencias digitales en evaluaciones de desempeño',
     tipo: 'single',
     texto: '¿Qué tan integradas están las competencias digitales en los procesos de evaluación de desempeño?',
@@ -284,7 +284,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'T4', dimension: 'T', dimensionNombre: 'Talento & Desarrollo',
+    id: 'T4', dimension: 'T', dimensionNombre: 'Talento Preparado para la IA',
     subdimension: 'Rol estratégico de RRHH / Talento Humano',
     tipo: 'single',
     texto: '¿Qué rol juega su área de Recursos Humanos en la agenda de transformación digital?',
@@ -299,7 +299,7 @@ export const PREGUNTAS: Pregunta[] = [
 
   // ─── F — Formación Continua ───
   {
-    id: 'F1', dimension: 'F', dimensionNombre: 'Formación Continua',
+    id: 'F1', dimension: 'F', dimensionNombre: 'Aprendizaje Continuo en IA',
     subdimension: 'Estructura y frecuencia de la formación',
     tipo: 'single',
     texto: '¿Cómo describe el estado actual del aprendizaje en su organización? Piense en frecuencia, acceso y continuidad.',
@@ -312,7 +312,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'F2', dimension: 'F', dimensionNombre: 'Formación Continua',
+    id: 'F2', dimension: 'F', dimensionNombre: 'Aprendizaje Continuo en IA',
     subdimension: 'Medición del impacto de la formación',
     tipo: 'single',
     texto: '¿Cómo mide su organización si los programas de formación generaron cambio real en el desempeño?',
@@ -325,7 +325,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'F3', dimension: 'F', dimensionNombre: 'Formación Continua',
+    id: 'F3', dimension: 'F', dimensionNombre: 'Aprendizaje Continuo en IA',
     subdimension: 'Personalización de rutas de aprendizaje',
     tipo: 'scale',
     texto: '¿Qué tan personalizada es la formación según el rol, nivel y brecha individual de cada colaborador?',
@@ -338,7 +338,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
   {
-    id: 'F4', dimension: 'F', dimensionNombre: 'Formación Continua',
+    id: 'F4', dimension: 'F', dimensionNombre: 'Aprendizaje Continuo en IA',
     subdimension: 'Aprendizaje entre pares',
     tipo: 'single',
     texto: '¿En qué medida el conocimiento se comparte horizontalmente entre colaboradores, más allá de programas formales?',
