@@ -14,16 +14,271 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      diagnosticos_ind: {
+        Row: {
+          area: string | null
+          created_at: string
+          empresa_id: string | null
+          id: string
+          perfil_id: string | null
+          respuestas: Json | null
+          scores: Json | null
+        }
+        Insert: {
+          area?: string | null
+          created_at?: string
+          empresa_id?: string | null
+          id?: string
+          perfil_id?: string | null
+          respuestas?: Json | null
+          scores?: Json | null
+        }
+        Update: {
+          area?: string | null
+          created_at?: string
+          empresa_id?: string | null
+          id?: string
+          perfil_id?: string | null
+          respuestas?: Json | null
+          scores?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diagnosticos_ind_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diagnosticos_ind_perfil_id_fkey"
+            columns: ["perfil_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      diagnosticos_org: {
+        Row: {
+          creado_por: string | null
+          created_at: string
+          empresa_id: string | null
+          id: string
+          nivel: string | null
+          respuestas: Json | null
+          scores: Json | null
+        }
+        Insert: {
+          creado_por?: string | null
+          created_at?: string
+          empresa_id?: string | null
+          id?: string
+          nivel?: string | null
+          respuestas?: Json | null
+          scores?: Json | null
+        }
+        Update: {
+          creado_por?: string | null
+          created_at?: string
+          empresa_id?: string | null
+          id?: string
+          nivel?: string | null
+          respuestas?: Json | null
+          scores?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diagnosticos_org_creado_por_fkey"
+            columns: ["creado_por"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diagnosticos_org_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      empresas: {
+        Row: {
+          created_at: string
+          id: string
+          nombre: string
+          plan: string | null
+          sector: string | null
+          tamano: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          nombre: string
+          plan?: string | null
+          sector?: string | null
+          tamano?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nombre?: string
+          plan?: string | null
+          sector?: string | null
+          tamano?: string | null
+        }
+        Relationships: []
+      }
+      invitaciones: {
+        Row: {
+          area: string | null
+          created_at: string
+          email: string
+          empresa_id: string | null
+          id: string
+          token: string
+          usada: boolean | null
+        }
+        Insert: {
+          area?: string | null
+          created_at?: string
+          email: string
+          empresa_id?: string | null
+          id?: string
+          token?: string
+          usada?: boolean | null
+        }
+        Update: {
+          area?: string | null
+          created_at?: string
+          email?: string
+          empresa_id?: string | null
+          id?: string
+          token?: string
+          usada?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invitaciones_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perfiles: {
+        Row: {
+          area: string | null
+          cargo: string | null
+          created_at: string
+          empresa_id: string | null
+          id: string
+          nombre: string | null
+        }
+        Insert: {
+          area?: string | null
+          cargo?: string | null
+          created_at?: string
+          empresa_id?: string | null
+          id: string
+          nombre?: string | null
+        }
+        Update: {
+          area?: string | null
+          cargo?: string | null
+          created_at?: string
+          empresa_id?: string | null
+          id?: string
+          nombre?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "perfiles_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pulsos: {
+        Row: {
+          created_at: string
+          empresa_id: string | null
+          id: string
+          perfil_id: string | null
+          respuestas: Json | null
+          tipo: string | null
+        }
+        Insert: {
+          created_at?: string
+          empresa_id?: string | null
+          id?: string
+          perfil_id?: string | null
+          respuestas?: Json | null
+          tipo?: string | null
+        }
+        Update: {
+          created_at?: string
+          empresa_id?: string | null
+          id?: string
+          perfil_id?: string | null
+          respuestas?: Json | null
+          tipo?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pulsos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pulsos_perfil_id_fkey"
+            columns: ["perfil_id"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin_empresa" | "colaborador" | "admin_betek"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +405,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin_empresa", "colaborador", "admin_betek"],
+    },
   },
 } as const
