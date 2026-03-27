@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { PREGUNTAS, DIMENSIONES, calcularScores, getNivelColor } from '@/data/diagnostico-preguntas';
 import { getProgramasRecomendados } from '@/data/programas';
 import { ScoreRing } from '@/components/ScoreRing';
@@ -117,7 +118,19 @@ export default function DiagnosticoPage() {
         {/* Header */}
         <header className="border-b border-border px-6 py-4">
           <div className="max-w-3xl mx-auto flex items-center justify-between">
-            <h1 className="font-heading text-xl font-bold text-primary">BeTek Radar</h1>
+            <div className="flex items-center gap-3">
+              {currentQ > 0 && (
+                <button onClick={() => setCurrentQ(c => c - 1)} className="text-muted-foreground hover:text-foreground transition-colors text-sm">
+                  ← Anterior
+                </button>
+              )}
+              {currentQ === 0 && (
+                <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors text-sm">
+                  ← Inicio
+                </Link>
+              )}
+            </div>
+            <Link to="/" className="font-heading text-xl font-bold text-primary hover:opacity-80 transition-opacity">BeTek Radar</Link>
             <span className="text-sm text-muted-foreground">{currentQ + 1} / {PREGUNTAS.length}</span>
           </div>
         </header>
