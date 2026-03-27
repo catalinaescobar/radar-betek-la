@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { Logo } from '@/components/Logo';
 
 export default function Index() {
   const navigate = useNavigate();
@@ -9,7 +10,7 @@ export default function Index() {
       {/* Header */}
       <header className="border-b border-border px-6 py-4">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <h1 className="font-heading text-xl font-bold text-primary">BeTek Radar</h1>
+          <Logo size="md" linkTo="/" />
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
               Iniciar sesión
