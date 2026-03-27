@@ -10,6 +10,21 @@ import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
 import { trackEvento } from '@/lib/tracking';
 import type { User } from '@supabase/supabase-js';
+import type { Json } from '@/integrations/supabase/types';
+
+interface Referido {
+  id: string;
+  nombre_colaborador: string;
+  nombre_empresa: string;
+  contacto_nombre: string | null;
+  contacto_email: string;
+  contacto_whatsapp: string | null;
+  score_colaborador: number | null;
+  nivel_colaborador: string | null;
+  tipo_rol: string | null;
+  estado: string | null;
+  created_at: string;
+}
 
 interface DiagnosticoOrg {
   id: string;
