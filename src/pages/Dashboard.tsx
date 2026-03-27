@@ -167,6 +167,13 @@ export default function DashboardPage() {
             .eq('empresa_id', perfilData.empresa_id)
             .order('created_at', { ascending: false });
           setDiagInds((indData as DiagnosticoInd[]) || []);
+
+          const { data: invData } = await supabase
+            .from('invitaciones')
+            .select('id, email, nombre, area, cargo, token, usada, created_at, expira_en')
+            .eq('empresa_id', perfilData.empresa_id)
+            .order('created_at', { ascending: false });
+          setInvitaciones(invData || []);
         }
       }
 
