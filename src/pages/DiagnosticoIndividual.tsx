@@ -1,9 +1,21 @@
-import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useMemo, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ScoreRing } from '@/components/ScoreRing';
 import { Radar, RadarChart as RechartsRadar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from 'recharts';
+import {
+  TipoRol,
+  ROLES_INFO,
+  DIMENSIONES_IND,
+  getPreguntasParaRol,
+  calcularScoresInd,
+  getNivelInd,
+  detectarAlertas,
+} from '@/data/diagnostico-individual';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 
 function RadarChartInd({ data }: { data: { dimension: string; label: string; value: number }[] }) {
   const chartData = data.map(d => ({ dimension: d.label, short: d.dimension, score: d.value, fullMark: 100 }));
@@ -19,27 +31,42 @@ function RadarChartInd({ data }: { data: { dimension: string; label: string; val
     </ResponsiveContainer>
   );
 }
-import {
-  TipoRol,
-  ROLES_INFO,
-  DIMENSIONES_IND,
-  getPreguntasParaRol,
-  calcularScoresInd,
-  getNivelInd,
-  detectarAlertas,
-} from '@/data/diagnostico-individual';
-import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/hooks/use-toast';
 
 type Phase = 'intro' | 'rol' | 'preguntas' | 'resultado';
 
 export default function DiagnosticoIndividualPage() {
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get('token');
   const [phase, setPhase] = useState<Phase>('intro');
   const [rol, setRol] = useState<TipoRol | null>(null);
   const [currentQ, setCurrentQ] = useState(0);
   const [respuestas, setRespuestas] = useState<Record<string, number>>({});
   const [saving, setSaving] = useState(false);
+  const [savedToCompany, setSavedToCompany] = useState(false);
+  const [tokenEmpresaId, setTokenEmpresaId] = useState<string | null>(null);
+  const [linkInput, setLinkInput] = useState('');
+  const [linkError, setLinkError] = useState('');
+  const [linkSaving, setLinkSaving] = useState(false);
   const { toast } = useToast();
+
+  // Validate token on mount
+  useEffect(() => {
+    if (!token) return;
+    const validateToken = async () => {
+      const { data } = await supabase
+        .from('invitaciones')
+        .select('empresa_id')
+        .eq('token', token)
+        .eq('usada', false)
+        .maybeSingle();
+      if (data?.empresa_id) {
+        setTokenEmpresaId(data.empresa_id);
+      }
+    };
+    validateToken();
+  }, [token]);
+
+  const hasToken = !!token && !!tokenEmpresaId;
 
   const preguntas = useMemo(() => (rol ? getPreguntasParaRol(rol) : []), [rol]);
 
@@ -70,34 +97,89 @@ export default function DiagnosticoIndividualPage() {
     }
   };
 
-  const handleFinish = async (finalResp: Record<string, number>) => {
-    if (!rol) return;
-    setSaving(true);
+  const saveToSupabase = async (finalResp: Record<string, number>, empresaId: string) => {
+    if (!rol) return false;
     const scores = calcularScoresInd(finalResp, rol);
-
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        const { data: perfil } = await supabase
-          .from('perfiles')
-          .select('empresa_id')
-          .eq('id', session.user.id)
-          .single();
-
-        await supabase.from('diagnosticos_ind').insert([{
-          perfil_id: session.user.id,
-          empresa_id: perfil?.empresa_id ?? null,
-          respuestas: JSON.parse(JSON.stringify(finalResp)),
-          scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall, tipo_rol: rol })),
-          area: ROLES_INFO[rol].titulo,
-        }]);
+      await supabase.from('diagnosticos_ind').insert([{
+        empresa_id: empresaId,
+        respuestas: JSON.parse(JSON.stringify(finalResp)),
+        scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall, tipo_rol: rol })),
+        area: ROLES_INFO[rol].titulo,
+      }]);
+      // Mark invitation as used if we have a token
+      if (token) {
+        await supabase.from('invitaciones').update({ usada: true } as never).eq('token', token);
       }
+      return true;
     } catch {
-      // Silent — results still show
+      return false;
     }
+  };
 
+  const handleFinish = async (finalResp: Record<string, number>) => {
+    setSaving(true);
+    // Only save if entering via token (Route B)
+    if (hasToken && tokenEmpresaId) {
+      const saved = await saveToSupabase(finalResp, tokenEmpresaId);
+      setSavedToCompany(saved);
+    }
     setSaving(false);
     setPhase('resultado');
+  };
+
+  const handleLinkSubmit = async () => {
+    setLinkError('');
+    setLinkSaving(true);
+    // Extract token from link — support full URL or just the token
+    const linkToken = linkInput.includes('/') 
+      ? linkInput.split('/').pop()?.split('?token=').pop() || linkInput
+      : linkInput;
+    
+    try {
+      const { data } = await supabase
+        .from('invitaciones')
+        .select('empresa_id')
+        .eq('token', linkToken.trim())
+        .eq('usada', false)
+        .maybeSingle();
+
+      if (data?.empresa_id && rol) {
+        const saved = await saveToSupabase(respuestas, data.empresa_id);
+        if (saved) {
+          setSavedToCompany(true);
+          toast({ title: '✅ ¡Diagnóstico guardado!', description: 'Tu resultado ahora está vinculado a tu empresa.' });
+        } else {
+          setLinkError('Error al guardar. Intenta de nuevo.');
+        }
+      } else {
+        setLinkError('Ese link no es válido. Pídele a tu RRHH el link correcto.');
+      }
+    } catch {
+      setLinkError('Error de conexión. Intenta de nuevo.');
+    }
+    setLinkSaving(false);
+  };
+
+  const getWhatsAppUrl = () => {
+    const score = resultados?.scores.overall ?? 0;
+    const nivel = resultados?.nivel.nivel ?? '';
+    const homeUrl = window.location.origin;
+    const msg = encodeURIComponent(
+      `Hola, acabo de hacer el diagnóstico de preparación para la IA de BeTek Radar y obtuve un score de ${score}/100 — nivel ${nivel}.\n\nPara poder guardar mi resultado y compararlo con el equipo, la empresa necesita crear una cuenta gratuita en BeTek Radar IA.\n\nMás info: ${homeUrl}`
+    );
+    return `https://wa.me/?text=${msg}`;
+  };
+
+  const getMailtoUrl = () => {
+    const score = resultados?.scores.overall ?? 0;
+    const nivel = resultados?.nivel.nivel ?? '';
+    const homeUrl = window.location.origin;
+    const subject = encodeURIComponent('Mi diagnóstico de preparación para la IA — BeTek Radar');
+    const body = encodeURIComponent(
+      `Hola,\n\nAcabo de hacer el diagnóstico de preparación para la IA de BeTek Radar y obtuve un score de ${score}/100 — nivel ${nivel}.\n\nPara poder guardar mi resultado y compararlo con el equipo, la empresa necesita crear una cuenta gratuita en BeTek Radar IA.\n\nMás info: ${homeUrl}`
+    );
+    return `mailto:?subject=${subject}&body=${body}`;
   };
 
   // ═══════════════ PHASE: INTRO ═══════════════
@@ -108,7 +190,7 @@ export default function DiagnosticoIndividualPage() {
           <div className="max-w-3xl mx-auto flex items-center justify-between">
             <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors text-sm">← Inicio</Link>
             <Logo size="sm" linkTo="/" />
-            <span className="text-sm text-muted-foreground">Diagnóstico personal</span>
+            <span className="text-sm text-muted-foreground">Diagnóstico personal IA</span>
           </div>
         </header>
 
@@ -116,12 +198,32 @@ export default function DiagnosticoIndividualPage() {
           <div className="max-w-lg text-center">
             <span className="text-4xl mb-4 block">👤</span>
             <h1 className="font-heading text-3xl font-extrabold text-foreground mb-4">
-              Diagnóstico individual
+              Tu Perfil de Preparación para la IA
             </h1>
+
+            {/* Public route note (Route A) */}
+            {!hasToken && (
+              <div className="rounded-lg border border-border bg-card p-4 mb-6 text-left">
+                <p className="text-sm text-foreground font-medium mb-2">📋 Diagnóstico individual — libre y gratuito</p>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Este diagnóstico mide tu preparación real para trabajar con IA según tu rol. Son 12 preguntas y toma ~5 minutos.
+                </p>
+                <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
+                  Tu resultado será visible al finalizar. Para guardarlo y compararlo con tu equipo, tu empresa debe invitarte con un link.
+                </p>
+                <p className="text-xs text-muted-foreground mt-3">
+                  ¿Ya tienes el link de tu empresa?{' '}
+                  <span className="text-primary">→ Úsalo en lugar de esta URL</span>
+                </p>
+              </div>
+            )}
+
+            {hasToken && (
+              <p className="text-sm text-success mb-6">✅ Link de empresa validado — tu resultado se guardará automáticamente</p>
+            )}
+
             <p className="text-muted-foreground mb-6 leading-relaxed">
-              Este diagnóstico mide tus habilidades digitales reales según tu rol.
-              Es diferente al diagnóstico organizacional — respóndelo pensando
-              en tu trabajo del día a día, no en cómo funciona la empresa en general.
+              Respóndelo pensando en tu trabajo del día a día, no en cómo funciona la empresa en general.
             </p>
             <p className="text-sm text-muted-foreground mb-8">
               Si eres líder y quieres diagnosticar tu organización,{' '}
@@ -147,7 +249,7 @@ export default function DiagnosticoIndividualPage() {
           <div className="max-w-3xl mx-auto flex items-center justify-between">
             <button onClick={() => setPhase('intro')} className="text-muted-foreground hover:text-foreground transition-colors text-sm">← Atrás</button>
             <Logo size="sm" linkTo="/" />
-            <span className="text-sm text-muted-foreground">Diagnóstico personal</span>
+            <span className="text-sm text-muted-foreground">Diagnóstico personal IA</span>
           </div>
         </header>
 
@@ -199,68 +301,41 @@ export default function DiagnosticoIndividualPage() {
 
     return (
       <div className="min-h-screen bg-background flex flex-col">
-        {/* Progress bar */}
         <div className="h-1 bg-card">
-          <div
-            className="h-full bg-primary transition-all duration-500 ease-out"
-            style={{ width: `${progress}%` }}
-          />
+          <div className="h-full bg-primary transition-all duration-500 ease-out" style={{ width: `${progress}%` }} />
         </div>
 
         <header className="border-b border-border px-6 py-4">
           <div className="max-w-3xl mx-auto flex items-center justify-between">
             <div className="flex items-center gap-3">
               {currentQ > 0 ? (
-                <button
-                  onClick={() => setCurrentQ(c => c - 1)}
-                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  ← Anterior
-                </button>
+                <button onClick={() => setCurrentQ(c => c - 1)} className="text-sm text-muted-foreground hover:text-foreground transition-colors">← Anterior</button>
               ) : (
-                <button
-                  onClick={() => setPhase('rol')}
-                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  ← Cambiar rol
-                </button>
+                <button onClick={() => setPhase('rol')} className="text-sm text-muted-foreground hover:text-foreground transition-colors">← Cambiar rol</button>
               )}
             </div>
             <Logo size="sm" linkTo="/" />
-            <span className="text-sm text-muted-foreground">
-              {currentQ + 1} / {preguntas.length}
-            </span>
+            <span className="text-sm text-muted-foreground">{currentQ + 1} / {preguntas.length}</span>
           </div>
         </header>
 
         <main className="flex-1 flex items-center justify-center px-6 py-8">
           <div className="max-w-2xl w-full">
-            {/* Dimension badge */}
             <div className="flex items-center gap-2 mb-6">
               <span className="text-lg">{dimInfo?.icono}</span>
-              <span className="text-xs font-medium text-primary uppercase tracking-wider">
-                {dimInfo?.nombre}
-              </span>
+              <span className="text-xs font-medium text-primary uppercase tracking-wider">{dimInfo?.nombre}</span>
             </div>
 
-            {/* Context (italic for situational) */}
             {pregunta.contexto && (
-              <p className="text-muted-foreground italic mb-4 text-sm leading-relaxed">
-                {pregunta.contexto}
-              </p>
+              <p className="text-muted-foreground italic mb-4 text-sm leading-relaxed">{pregunta.contexto}</p>
             )}
 
-            {/* Question */}
-            <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground mb-2">
-              {pregunta.pregunta}
-            </h2>
+            <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground mb-2">{pregunta.pregunta}</h2>
 
-            {/* Instruction hint */}
             {pregunta.instruccion && (
               <p className="text-xs text-muted-foreground mb-6">{pregunta.instruccion}</p>
             )}
 
-            {/* Temporal anchor for A questions */}
             {pregunta.tipo === 'A' && pregunta.pregunta.includes('últimos 3 meses') && (
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/10 text-accent text-xs font-medium mb-6">
                 📅 Últimos 3 meses
@@ -269,7 +344,6 @@ export default function DiagnosticoIndividualPage() {
 
             {!pregunta.instruccion && !pregunta.contexto && <div className="mb-6" />}
 
-            {/* Options */}
             <div className="grid gap-3 mt-4">
               {pregunta.opciones.map((opcion, idx) => {
                 const isSelected = respuestas[pregunta.id] === idx;
@@ -319,6 +393,7 @@ export default function DiagnosticoIndividualPage() {
       <main className="max-w-5xl mx-auto px-6 py-10 space-y-10">
         {/* Score hero */}
         <div className="text-center">
+          <h2 className="font-heading text-2xl font-extrabold text-foreground mb-6">Tu Perfil de Preparación para la IA</h2>
           <ScoreRing score={scores.overall} size={160} />
           <div className="mt-4">
             <span className="text-3xl mr-2">{nivel.emoji}</span>
@@ -331,7 +406,7 @@ export default function DiagnosticoIndividualPage() {
 
         {/* Radar */}
         <div className="bg-card rounded-lg border border-border p-6">
-          <h3 className="font-heading font-bold text-foreground mb-4">Tu radar de competencias</h3>
+          <h3 className="font-heading font-bold text-foreground mb-4">Tu radar de preparación para la IA</h3>
           <RadarChartInd data={radarData} />
         </div>
 
@@ -380,7 +455,7 @@ export default function DiagnosticoIndividualPage() {
           </div>
         </div>
 
-        {/* KSA breakdown per dimension */}
+        {/* KSA breakdown */}
         <div>
           <h3 className="font-heading font-bold text-foreground mb-4">Desglose K·S·A por dimensión</h3>
           <div className="grid md:grid-cols-2 gap-4">
@@ -390,9 +465,7 @@ export default function DiagnosticoIndividualPage() {
               const A = respuestas[`${dim.id}-A`] ?? 0;
               return (
                 <div key={dim.id} className="bg-card rounded-lg border border-border p-4">
-                  <h4 className="font-heading font-bold text-sm text-foreground mb-3">
-                    {dim.icono} {dim.nombre}
-                  </h4>
+                  <h4 className="font-heading font-bold text-sm text-foreground mb-3">{dim.icono} {dim.nombre}</h4>
                   <div className="space-y-2">
                     {[
                       { label: 'Conocimiento', value: K, weight: '25%' },
@@ -402,10 +475,7 @@ export default function DiagnosticoIndividualPage() {
                       <div key={item.label} className="flex items-center gap-3">
                         <span className="text-xs text-muted-foreground w-24">{item.label} <span className="opacity-50">({item.weight})</span></span>
                         <div className="flex-1 h-2 bg-card-secondary rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-primary rounded-full transition-all"
-                            style={{ width: `${(item.value / 3) * 100}%` }}
-                          />
+                          <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${(item.value / 3) * 100}%` }} />
                         </div>
                         <span className="text-xs font-medium text-foreground w-6 text-right">{item.value}/3</span>
                       </div>
@@ -417,17 +487,82 @@ export default function DiagnosticoIndividualPage() {
           </div>
         </div>
 
-        {/* CTA */}
+        {/* ═══════════════ "QUÉ SIGUE" SECTION (Route A only) ═══════════════ */}
+        {!savedToCompany && (
+          <div className="rounded-lg border border-border bg-card p-8">
+            <h3 className="font-heading text-xl font-bold text-foreground mb-2">
+              Tu diagnóstico está listo — pero no está guardado
+            </h3>
+            <p className="text-muted-foreground mb-6 leading-relaxed">
+              Si cierras esta pestaña, tu resultado desaparece. Para guardarlo, compararte con tu equipo y recibir un plan de formación personalizado en IA, tu empresa necesita tener una cuenta en BeTek Radar IA.
+            </p>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Left: Enter link */}
+              <div className="rounded-lg border border-border bg-background p-5">
+                <h4 className="font-heading font-bold text-foreground mb-3">¿Ya tienes el link de tu empresa?</h4>
+                <div className="space-y-3">
+                  <Input
+                    placeholder="Pega tu link o token aquí"
+                    value={linkInput}
+                    onChange={e => { setLinkInput(e.target.value); setLinkError(''); }}
+                  />
+                  {linkError && <p className="text-xs text-destructive">{linkError}</p>}
+                  <Button
+                    className="w-full"
+                    onClick={handleLinkSubmit}
+                    disabled={!linkInput.trim() || linkSaving}
+                  >
+                    {linkSaving ? 'Verificando...' : 'Ingresar link ›'}
+                  </Button>
+                </div>
+              </div>
+
+              {/* Right: Send to HR */}
+              <div className="rounded-lg border border-border bg-background p-5">
+                <h4 className="font-heading font-bold text-foreground mb-3">¿Tu empresa aún no tiene cuenta?</h4>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Comparte tu resultado con tu área de RRHH para que conozcan BeTek Radar IA.
+                </p>
+                <div className="space-y-2">
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => window.open(getWhatsAppUrl(), '_blank')}
+                  >
+                    📱 Enviar por WhatsApp ›
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => window.open(getMailtoUrl(), '_blank')}
+                  >
+                    ✉️ Enviar por correo ›
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {savedToCompany && (
+          <div className="rounded-lg border border-success/30 bg-success/5 p-6 text-center">
+            <span className="text-3xl mb-3 block">✅</span>
+            <h3 className="font-heading text-lg font-bold text-foreground mb-2">¡Tu diagnóstico está guardado!</h3>
+            <p className="text-sm text-muted-foreground">
+              Tu resultado está vinculado a tu empresa. El administrador puede verlo en el dashboard.
+            </p>
+          </div>
+        )}
+
+        {/* Repeat or go home */}
         <div className="text-center pb-8">
-          <p className="text-muted-foreground mb-4">
-            {saving ? 'Guardando resultados...' : '¿Quieres guardar tu historial y comparar con tu equipo?'}
-          </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button onClick={() => { setPhase('intro'); setRespuestas({}); setCurrentQ(0); setRol(null); }}>
+            <Button onClick={() => { setPhase('intro'); setRespuestas({}); setCurrentQ(0); setRol(null); setSavedToCompany(false); }}>
               Repetir diagnóstico
             </Button>
-            <Link to="/registro">
-              <Button variant="outline">Crear cuenta</Button>
+            <Link to="/">
+              <Button variant="outline">Volver al inicio</Button>
             </Link>
           </div>
         </div>
@@ -435,7 +570,7 @@ export default function DiagnosticoIndividualPage() {
 
       <footer className="border-t border-border px-6 py-4 text-center">
         <p className="text-xs text-muted-foreground">
-          BeTek Radar — Un producto de <a href="https://betek.la" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">BeTek</a> • Grupo Makaia
+          BeTek Radar IA — Un producto de <a href="https://betek.la" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">BeTek</a> • Grupo Makaia
         </p>
       </footer>
     </div>
