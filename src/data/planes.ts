@@ -1,8 +1,10 @@
 export interface Plan {
   id: string;
   nombre: string;
-  precio_usd_mes: number | null;
-  diagnosticos_org: number; // Infinity = ilimitados
+  precio_cop_mes: number | null;
+  precio_cop_anual: number | null;
+  precio_cop_mes_anual: number | null; // equivalente mensual del plan anual
+  diagnosticos_org: number;
   diagnosticos_ind: number;
   dashboard: 'basico' | 'completo';
   benchmarking: boolean;
@@ -18,7 +20,9 @@ export const PLANES: Record<string, Plan> = {
   free: {
     id: 'free',
     nombre: 'Free',
-    precio_usd_mes: 0,
+    precio_cop_mes: 0,
+    precio_cop_anual: 0,
+    precio_cop_mes_anual: 0,
     diagnosticos_org: Infinity,
     diagnosticos_ind: 10,
     dashboard: 'basico',
@@ -31,7 +35,9 @@ export const PLANES: Record<string, Plan> = {
   starter: {
     id: 'starter',
     nombre: 'Starter',
-    precio_usd_mes: 79,
+    precio_cop_mes: 189000,
+    precio_cop_anual: 1814000,
+    precio_cop_mes_anual: 151000,
     diagnosticos_org: Infinity,
     diagnosticos_ind: 50,
     dashboard: 'completo',
@@ -44,7 +50,9 @@ export const PLANES: Record<string, Plan> = {
   growth: {
     id: 'growth',
     nombre: 'Growth',
-    precio_usd_mes: 179,
+    precio_cop_mes: 449000,
+    precio_cop_anual: 4310000,
+    precio_cop_mes_anual: 359000,
     diagnosticos_org: Infinity,
     diagnosticos_ind: 200,
     dashboard: 'completo',
@@ -57,7 +65,9 @@ export const PLANES: Record<string, Plan> = {
   scale: {
     id: 'scale',
     nombre: 'Scale',
-    precio_usd_mes: 349,
+    precio_cop_mes: 890000,
+    precio_cop_anual: 8544000,
+    precio_cop_mes_anual: 712000,
     diagnosticos_org: Infinity,
     diagnosticos_ind: 500,
     dashboard: 'completo',
@@ -70,7 +80,9 @@ export const PLANES: Record<string, Plan> = {
   enterprise: {
     id: 'enterprise',
     nombre: 'Enterprise',
-    precio_usd_mes: null,
+    precio_cop_mes: null,
+    precio_cop_anual: null,
+    precio_cop_mes_anual: null,
     diagnosticos_org: Infinity,
     diagnosticos_ind: Infinity,
     dashboard: 'completo',
@@ -86,4 +98,8 @@ export const PLANES: Record<string, Plan> = {
 
 export function getPlan(planId: string): Plan {
   return PLANES[planId] || PLANES.free;
+}
+
+export function formatCOP(value: number): string {
+  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value);
 }
