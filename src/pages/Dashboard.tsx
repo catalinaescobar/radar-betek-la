@@ -363,6 +363,64 @@ export default function DashboardPage() {
             </div>
           </div>
         )}
+        {/* Referidos panel for admin_betek */}
+        {isAdminBetek && referidos.length > 0 && (
+          <div className="rounded-lg bg-card p-6 border border-border">
+            <h3 className="font-heading text-lg font-bold text-foreground mb-4">🎯 Referidos por contactar</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-left py-2 text-muted-foreground font-medium">Empresa</th>
+                    <th className="text-left py-2 text-muted-foreground font-medium">Contacto</th>
+                    <th className="text-left py-2 text-muted-foreground font-medium">Email</th>
+                    <th className="text-left py-2 text-muted-foreground font-medium">Score</th>
+                    <th className="text-left py-2 text-muted-foreground font-medium">Estado</th>
+                    <th className="text-left py-2 text-muted-foreground font-medium">Fecha</th>
+                    <th className="text-left py-2 text-muted-foreground font-medium">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {referidos.map(r => (
+                    <tr key={r.id} className="border-b border-border/50">
+                      <td className="py-3 text-foreground font-medium">{r.nombre_empresa}</td>
+                      <td className="py-3 text-foreground">{r.contacto_nombre || r.nombre_colaborador}</td>
+                      <td className="py-3 text-muted-foreground">{r.contacto_email}</td>
+                      <td className="py-3 font-bold text-foreground">
+                        {r.score_colaborador !== null ? `${r.score_colaborador}/100` : '—'}
+                        {r.nivel_colaborador && <span className="text-xs text-muted-foreground ml-1">— {r.nivel_colaborador}</span>}
+                      </td>
+                      <td className="py-3">
+                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                          r.estado === 'pendiente' ? 'bg-warning/10 text-warning' :
+                          r.estado === 'contactado' ? 'bg-primary/10 text-primary' :
+                          'bg-success/10 text-success'
+                        }`}>
+                          {r.estado}
+                        </span>
+                      </td>
+                      <td className="py-3 text-muted-foreground">{timeAgo(r.created_at)}</td>
+                      <td className="py-3">
+                        <div className="flex gap-1">
+                          {r.estado === 'pendiente' && (
+                            <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => updateReferidoEstado(r.id, 'contactado')}>
+                              Contactado
+                            </Button>
+                          )}
+                          {(r.estado === 'pendiente' || r.estado === 'contactado') && (
+                            <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => updateReferidoEstado(r.id, 'convertido')}>
+                              Convertido
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );
