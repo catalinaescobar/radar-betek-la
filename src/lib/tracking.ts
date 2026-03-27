@@ -10,7 +10,8 @@ type EventoTipo =
   | 'upsell_visto'
   | 'upsell_cliqueado'
   | 'plan_seleccionado'
-  | 'referido_enviado';
+  | 'referido_enviado'
+  | 'invitaciones_enviadas';
 
 export async function trackEvento(
   tipo: EventoTipo,

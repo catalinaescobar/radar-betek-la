@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { trackEvento } from '@/lib/tracking';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useParams } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -220,7 +220,8 @@ type Phase = 'intro' | 'rol' | 'preguntas' | 'resultado';
 
 export default function DiagnosticoIndividualPage() {
   const [searchParams] = useSearchParams();
-  const token = searchParams.get('token');
+  const { companyToken } = useParams<{ companyToken?: string }>();
+  const token = searchParams.get('token') || companyToken || null;
   const [phase, setPhase] = useState<Phase>('intro');
   const [rol, setRol] = useState<TipoRol | null>(null);
   const [currentQ, setCurrentQ] = useState(0);
@@ -233,18 +234,29 @@ export default function DiagnosticoIndividualPage() {
   const [linkSaving, setLinkSaving] = useState(false);
   const { toast } = useToast();
 
-  // Validate token on mount
+  // Validate token on mount — supports invitation tokens and empresa_id as shareable link
   useEffect(() => {
     if (!token) return;
     const validateToken = async () => {
-      const { data } = await supabase
+      // First try as invitation token
+      const { data: invData } = await supabase
         .from('invitaciones')
         .select('empresa_id')
         .eq('token', token)
         .eq('usada', false)
         .maybeSingle();
-      if (data?.empresa_id) {
-        setTokenEmpresaId(data.empresa_id);
+      if (invData?.empresa_id) {
+        setTokenEmpresaId(invData.empresa_id);
+        return;
+      }
+      // Then try as empresa_id directly (shareable company link)
+      const { data: empData } = await supabase
+        .from('empresas')
+        .select('id')
+        .eq('id', token)
+        .maybeSingle();
+      if (empData?.id) {
+        setTokenEmpresaId(empData.id);
       }
     };
     validateToken();

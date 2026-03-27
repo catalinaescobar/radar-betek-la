@@ -176,28 +176,37 @@ export type Database = {
       invitaciones: {
         Row: {
           area: string | null
+          cargo: string | null
           created_at: string
           email: string
           empresa_id: string | null
+          expira_en: string | null
           id: string
+          nombre: string | null
           token: string
           usada: boolean | null
         }
         Insert: {
           area?: string | null
+          cargo?: string | null
           created_at?: string
           email: string
           empresa_id?: string | null
+          expira_en?: string | null
           id?: string
+          nombre?: string | null
           token?: string
           usada?: boolean | null
         }
         Update: {
           area?: string | null
+          cargo?: string | null
           created_at?: string
           email?: string
           empresa_id?: string | null
+          expira_en?: string | null
           id?: string
+          nombre?: string | null
           token?: string
           usada?: boolean | null
         }

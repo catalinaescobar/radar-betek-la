@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { RadarChart } from '@/components/RadarChart';
@@ -9,6 +9,7 @@ import { getPlan } from '@/data/planes';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
 import { trackEvento } from '@/lib/tracking';
+import { ColaboradoresSection } from '@/components/ColaboradoresSection';
 import type { User } from '@supabase/supabase-js';
 import type { Json } from '@/integrations/supabase/types';
 
@@ -114,6 +115,7 @@ export default function DashboardPage() {
   const [empresa, setEmpresa] = useState<{ nombre: string; plan: string } | null>(null);
   const [diagnosticos, setDiagnosticos] = useState<DiagnosticoOrg[]>([]);
   const [diagInds, setDiagInds] = useState<DiagnosticoInd[]>([]);
+  const [invitaciones, setInvitaciones] = useState<any[]>([]);
   const [referidos, setReferidos] = useState<Referido[]>([]);
   const [isAdminBetek, setIsAdminBetek] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -165,6 +167,13 @@ export default function DashboardPage() {
             .eq('empresa_id', perfilData.empresa_id)
             .order('created_at', { ascending: false });
           setDiagInds((indData as DiagnosticoInd[]) || []);
+
+          const { data: invData } = await supabase
+            .from('invitaciones')
+            .select('id, email, nombre, area, cargo, token, usada, created_at, expira_en')
+            .eq('empresa_id', perfilData.empresa_id)
+            .order('created_at', { ascending: false });
+          setInvitaciones(invData || []);
         }
       }
 
@@ -187,6 +196,30 @@ export default function DashboardPage() {
     };
     fetchData();
   }, [user]);
+
+  const refreshData = useCallback(() => {
+    if (user) {
+      // Re-trigger the effect by toggling a refresh flag
+      setLoading(true);
+      const refetch = async () => {
+        if (!perfil?.empresa_id) return;
+        const { data: indData } = await supabase
+          .from('diagnosticos_ind')
+          .select('id, scores, perfil_id, area, created_at')
+          .eq('empresa_id', perfil.empresa_id)
+          .order('created_at', { ascending: false });
+        setDiagInds((indData as DiagnosticoInd[]) || []);
+        const { data: invData } = await supabase
+          .from('invitaciones')
+          .select('id, email, nombre, area, cargo, token, usada, created_at, expira_en')
+          .eq('empresa_id', perfil.empresa_id)
+          .order('created_at', { ascending: false });
+        setInvitaciones(invData || []);
+        setLoading(false);
+      };
+      refetch();
+    }
+  }, [user, perfil]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -336,6 +369,18 @@ export default function DashboardPage() {
             <p className="text-muted-foreground text-sm">Aún no hay diagnósticos individuales. Invita a tu equipo a diagnosticarse.</p>
           )}
         </div>
+
+        {/* Colaboradores section */}
+        {perfil?.empresa_id && empresa && (
+          <ColaboradoresSection
+            empresaId={perfil.empresa_id}
+            empresaNombre={empresa.nombre}
+            plan={empresa.plan || 'free'}
+            invitaciones={invitaciones}
+            diagnosticosInd={diagInds as any}
+            onRefresh={refreshData}
+          />
+        )}
 
         {/* Benchmarking upsell */}
         {!plan.benchmarking && (
