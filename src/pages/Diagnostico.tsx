@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
-import { PREGUNTAS, DIMENSIONES, calcularScores, getNivelColor } from '@/data/diagnostico-preguntas';
+import { PREGUNTAS, DIMENSIONES, calcularScores, getNivelColor, getNivelOrg } from '@/data/diagnostico-preguntas';
 import { getProgramasRecomendados } from '@/data/programas';
 import { ScoreRing } from '@/components/ScoreRing';
 import { RadarChart } from '@/components/RadarChart';
@@ -24,7 +24,7 @@ const SECTORES = [
 const TAMANOS = ['50–200 personas', '200–1.000 personas', '1.000–5.000 personas', 'Más de 5.000 personas'];
 const PREFERENCIAS = ['Correo electrónico', 'WhatsApp', 'Llamada telefónica', 'Videollamada'];
 
-const DIMS_ORDER = ['L', 'C', 'D', 'I', 'T', 'F'];
+const DIMS_ORDER = ['I', 'L', 'C', 'D', 'T', 'F'];
 const TOTAL_STEPS = PREGUNTAS.length + 1; // 24 questions + 1 form
 
 function renderContexto(ctx: string) {
@@ -163,12 +163,12 @@ export default function DiagnosticoPage() {
         <main className="flex-1 flex items-center justify-center px-6 py-12">
           <div className="max-w-lg text-center">
             <span className="text-4xl mb-4 block">🏢</span>
-            <h1 className="font-heading text-3xl font-extrabold text-foreground mb-4">Diagnóstico organizacional</h1>
+            <h1 className="font-heading text-3xl font-extrabold text-foreground mb-4">Diagnóstico de Preparación para la IA</h1>
             <p className="text-muted-foreground mb-6 leading-relaxed">
               Este diagnóstico está diseñado para ser respondido por un líder (CEO, gerente, director de RRHH o CTO) con visión global de la organización.
             </p>
             <p className="text-sm text-muted-foreground mb-8">
-              Si eres colaborador y quieres diagnosticar tus habilidades personales,{' '}
+              Si eres colaborador y quieres diagnosticar tu preparación personal para la IA,{' '}
               <Link to="/diagnostico-individual" className="text-primary hover:underline">haz clic aquí para el diagnóstico individual →</Link>
             </p>
             <Button size="lg" onClick={() => setPhase('diagnostico')} className="px-8">Comenzar diagnóstico_</Button>
@@ -463,17 +463,24 @@ export default function DiagnosticoPage() {
         </header>
         <main className="max-w-5xl mx-auto p-6 space-y-8">
           <div className="text-center">
-            <h2 className="font-heading text-3xl font-extrabold text-foreground mb-2">Tu Diagnóstico de Madurez Digital</h2>
+            <h2 className="font-heading text-3xl font-extrabold text-foreground mb-2">Índice de Preparación para la IA</h2>
             <p className="text-muted-foreground mb-8">{contacto.empresa} • {contacto.sector}</p>
             <div className="relative inline-flex"><ScoreRing score={scores.overall} size={200} strokeWidth={12} /></div>
-            <div className="mt-4">
-              <span className={`inline-block px-4 py-1.5 rounded-full text-sm font-bold bg-${getNivelColor(scores.nivel)}/20 text-${getNivelColor(scores.nivel)}`}>
-                Nivel: {scores.nivel}
-              </span>
-            </div>
+            {(() => {
+              const nivelInfo = getNivelOrg(scores.overall);
+              return (
+                <div className="mt-4">
+                  <span className="text-2xl mr-2">{nivelInfo.emoji}</span>
+                  <span className={`inline-block px-4 py-1.5 rounded-full text-sm font-bold bg-${getNivelColor(scores.nivel)}/20 ${nivelInfo.color}`}>
+                    {nivelInfo.nivel}
+                  </span>
+                  <p className="text-muted-foreground mt-2 max-w-lg mx-auto text-sm">{nivelInfo.mensaje}</p>
+                </div>
+              );
+            })()}
           </div>
           <div className="rounded-lg bg-card p-6 border border-border">
-            <h3 className="font-heading text-lg font-bold text-foreground mb-4">Radar de Madurez</h3>
+            <h3 className="font-heading text-lg font-bold text-foreground mb-4">Radar de Preparación para la IA</h3>
             <RadarChart scores={scores.dimensiones} />
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">

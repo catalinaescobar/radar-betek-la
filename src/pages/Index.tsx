@@ -64,7 +64,7 @@ export default function Index() {
           <Logo size="md" linkTo="/" />
           <nav className="hidden md:flex items-center gap-6">
             <a href="/diagnostico" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Diagnóstico empresa</a>
-            <a href="/diagnostico-individual" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Diagnóstico personal</a>
+            <a href="/diagnostico-individual" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Diagnóstico personal IA</a>
             <a href="#planes" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Planes</a>
           </nav>
           <div className="flex items-center gap-3">
@@ -88,19 +88,19 @@ export default function Index() {
         <div className="max-w-3xl text-center relative z-10">
           <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-1.5 mb-6">
             <span className="text-primary text-xs">✦</span>
-            <span className="text-xs font-medium text-foreground/80">BeTek Radar · Diagnóstico de Madurez Digital</span>
+            <span className="text-xs font-medium text-foreground/80">BeTek Radar IA · Diagnóstico de Preparación para la IA</span>
           </div>
 
           <h1 className="font-heading text-4xl md:text-5xl lg:text-[3.4rem] font-extrabold text-foreground leading-[1.1] mb-5">
-            Descubra dónde está su organización
+            ¿Está su organización lista
             <br className="hidden md:block" />
-            y su equipo en la era digital
+            para trabajar con IA?
           </h1>
 
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-            BeTek Radar combina el diagnóstico estratégico de su empresa
-            con el perfil real de habilidades de cada colaborador —
-            para que sepa exactamente dónde invertir en formación.
+            BeTek Radar IA diagnostica la preparación real de su empresa
+            y de cada colaborador para adoptar inteligencia artificial —
+            y le dice exactamente dónde invertir para no quedarse atrás.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-4">
@@ -108,7 +108,7 @@ export default function Index() {
               Diagnosticar mi organización — Gratis
             </Button>
             <Button variant="outline" size="lg" onClick={() => navigate('/diagnostico-individual')}>
-              Soy colaborador — quiero mi perfil
+              Soy colaborador — quiero saber mi nivel de IA
             </Button>
           </div>
 
@@ -124,7 +124,7 @@ export default function Index() {
       <section className="px-6 py-16 md:py-20 bg-card">
         <div className="max-w-5xl mx-auto">
           <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-foreground text-center mb-3">
-            Dos instrumentos. Un solo radar.
+            Dos instrumentos. Un solo radar IA.
           </h2>
           <p className="text-muted-foreground text-center mb-10 max-w-2xl mx-auto text-sm leading-relaxed">
             El diagnóstico organizacional mide la percepción estratégica.
@@ -139,20 +139,20 @@ export default function Index() {
                 <span className="text-2xl">🏢</span>
                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Para líderes y RRHH</span>
               </div>
-              <h3 className="font-heading text-xl font-bold text-foreground mb-1">Diagnóstico organizacional</h3>
+              <h3 className="font-heading text-xl font-bold text-foreground mb-1">Diagnóstico de Preparación para la IA</h3>
               <p className="text-sm text-muted-foreground mb-4">24 preguntas · ~10 minutos · Basado en modelos de Deloitte, McKinsey, Gartner e IDC</p>
               <p className="text-sm text-foreground/70 mb-2 font-medium">Mide 6 dimensiones estratégicas:</p>
               <ul className="grid grid-cols-2 gap-1 text-sm text-foreground/70 mb-4">
-                <li>🎯 Liderazgo digital</li>
-                <li>🧬 Cultura & cambio</li>
-                <li>📊 Datos & analítica</li>
-                <li>🤖 IA & automatización</li>
-                <li>👥 Talento & desarrollo</li>
-                <li>🎓 Formación continua</li>
+                <li>🤖 IA en Operación</li>
+                <li>🎯 Liderazgo para la IA</li>
+                <li>🧬 Cultura de Adopción de IA</li>
+                <li>📊 Datos como base de la IA</li>
+                <li>👥 Talento Preparado para la IA</li>
+                <li>🎓 Aprendizaje Continuo en IA</li>
               </ul>
               <p className="text-sm text-foreground/70 mb-1 font-medium">Resultado:</p>
               <ul className="space-y-1 text-sm text-foreground/60 mb-5">
-                <li>→ Radar de madurez con score 0-100</li>
+                <li>→ Índice de Preparación para la IA 0-100</li>
                 <li>→ Brechas y fortalezas identificadas</li>
                 <li>→ Programas BeTek recomendados</li>
                 <li>→ Cotizador de inversión</li>
@@ -167,23 +167,24 @@ export default function Index() {
                 <span className="text-2xl">👤</span>
                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Para cada colaborador del equipo</span>
               </div>
-              <h3 className="font-heading text-xl font-bold text-foreground mb-1">Diagnóstico individual</h3>
-              <p className="text-sm text-muted-foreground mb-4">12 preguntas · ~5 minutos · Adaptado según el rol (líder · técnico · no técnico)</p>
-              <p className="text-sm text-foreground/70 mb-2 font-medium">Mide habilidades reales en:</p>
+              <h3 className="font-heading text-xl font-bold text-foreground mb-1">Diagnóstico individual de IA</h3>
+              <p className="text-sm text-muted-foreground mb-4">12 preguntas · ~5 minutos · Adaptado a tu rol: líder · técnico · no técnico</p>
+              <p className="text-sm text-foreground/70 mb-2 font-medium">Descubre tu nivel real de preparación para la IA:</p>
               <ul className="space-y-1 text-sm text-foreground/70 mb-4">
-                <li>💻 Habilidades digitales básicas</li>
-                <li>📊 Alfabetismo en datos & IA</li>
-                <li>🧬 Adaptabilidad y aprendizaje</li>
+                <li>💻 Habilidades digitales base</li>
+                <li>📊 Uso de datos e IA en tu trabajo</li>
+                <li>🧬 Adaptabilidad y aprendizaje continuo</li>
                 <li>+ dimensión exclusiva según rol</li>
               </ul>
               <p className="text-sm text-foreground/70 mb-1 font-medium">Resultado:</p>
               <ul className="space-y-1 text-sm text-foreground/60 mb-5">
-                <li>→ Perfil de habilidades por rol</li>
-                <li>→ Nivel: En desarrollo / Competente / Referente</li>
+                <li>→ Perfil de preparación para la IA por rol</li>
+                <li>→ Nivel: Iniciando / Explorando / Aplicando / Referente</li>
                 <li>→ Programas de formación personalizados</li>
               </ul>
-              <p className="text-xs text-green-400 font-medium mb-3">✅ 10 diagnósticos incluidos gratis</p>
-              <Button variant="secondary" className="w-full" onClick={() => navigate('/diagnostico-individual')}>Invitar a mi equipo ›</Button>
+              <p className="text-xs text-green-400 font-medium mb-1">✅ Gratis · Sin registro</p>
+              <p className="text-xs text-muted-foreground mb-3">⚠️ Para guardar el resultado, tu empresa necesita invitarte con un link</p>
+              <Button variant="secondary" className="w-full" onClick={() => navigate('/diagnostico-individual')}>Descubrir mi nivel de IA ›</Button>
             </div>
           </div>
 
@@ -204,7 +205,7 @@ export default function Index() {
       <section className="px-6 py-16 md:py-20">
         <div className="max-w-4xl mx-auto">
           <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-foreground text-center mb-12">
-            Así funciona BeTek Radar
+            Así funciona BeTek Radar IA
           </h2>
 
           <div className="grid md:grid-cols-3 gap-8">
@@ -265,7 +266,7 @@ export default function Index() {
       <section id="planes" className="px-6 py-16 md:py-20">
         <div className="max-w-5xl mx-auto">
           <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-foreground text-center mb-3">
-            Planes BeTek Radar
+            Planes BeTek Radar IA
           </h2>
           <p className="text-muted-foreground text-center mb-10">
             Empieza gratis. Escala cuando veas el valor.
@@ -305,7 +306,7 @@ export default function Index() {
       <section className="px-6 py-16 md:py-20 bg-[hsl(260,97%,17%)] relative overflow-hidden bg-stars">
         <div className="max-w-2xl mx-auto text-center relative z-10">
           <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-white mb-4">
-            ¿Listo para saber dónde está su organización?
+            ¿Listo para saber si su organización está preparada para la IA?
           </h2>
           <p className="text-white/70 mb-8">
             El diagnóstico toma 10 minutos.
@@ -331,7 +332,7 @@ export default function Index() {
       {/* Footer */}
       <footer className="border-t border-border px-6 py-4 text-center">
         <p className="text-xs text-muted-foreground">
-          BeTek Radar — Un producto de <a href="https://betek.la" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">BeTek</a> • Grupo Makaia
+          BeTek Radar IA — Un producto de <a href="https://betek.la" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">BeTek</a> • Grupo Makaia
         </p>
       </footer>
     </div>
