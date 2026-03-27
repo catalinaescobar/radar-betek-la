@@ -5,8 +5,10 @@ import { RadarChart } from '@/components/RadarChart';
 import { ScoreRing } from '@/components/ScoreRing';
 import { DimensionCard } from '@/components/DimensionCard';
 import { DIMENSIONES } from '@/data/diagnostico-preguntas';
+import { getPlan } from '@/data/planes';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
+import { trackEvento } from '@/lib/tracking';
 import type { User } from '@supabase/supabase-js';
 
 interface DiagnosticoOrg {
@@ -16,39 +18,107 @@ interface DiagnosticoOrg {
   created_at: string;
 }
 
+interface DiagnosticoInd {
+  id: string;
+  scores: Record<string, number> | null;
+  perfil_id: string | null;
+  area: string | null;
+  created_at: string;
+}
+
+function UpsellBlock({ feature, planName }: { feature: string; planName: string }) {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    trackEvento('upsell_visto', { metadata: { feature } });
+  }, [feature]);
+
+  return (
+    <div className="rounded-lg border border-primary/20 bg-primary/5 p-6 text-center">
+      <span className="text-2xl mb-2 block">🔒</span>
+      <p className="text-sm font-medium text-foreground mb-1">
+        {feature} disponible en plan {planName}
+      </p>
+      <p className="text-xs text-muted-foreground mb-4">
+        Actualiza para desbloquear esta funcionalidad.
+      </p>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => {
+          trackEvento('upsell_cliqueado', { metadata: { feature } });
+          navigate('/#planes');
+        }}
+      >
+        Ver planes ›
+      </Button>
+    </div>
+  );
+}
+
+function DiagCounter({ used, limit }: { used: number; limit: number }) {
+  const pct = Math.min((used / limit) * 100, 100);
+  const navigate = useNavigate();
+  const atLimit = used >= limit;
+
+  return (
+    <div className="rounded-lg border border-border bg-card p-4">
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-sm text-muted-foreground">Diagnósticos individuales</span>
+        <span className="text-sm font-bold text-foreground">{used} / {limit} usados</span>
+      </div>
+      <div className="w-full h-2 bg-muted rounded-full overflow-hidden mb-2">
+        <div
+          className="h-full rounded-full transition-all duration-500"
+          style={{
+            width: `${pct}%`,
+            background: atLimit ? 'hsl(var(--destructive))' : 'linear-gradient(90deg, hsl(var(--primary)), hsl(var(--secondary)))',
+          }}
+        />
+      </div>
+      {atLimit ? (
+        <div className="text-center mt-3">
+          <p className="text-xs text-destructive font-medium mb-2">Has alcanzado el límite de tu plan Free.</p>
+          <div className="flex gap-2 justify-center">
+            <Button size="sm" onClick={() => navigate('/#planes')}>Actualizar ahora</Button>
+            <Button size="sm" variant="outline" onClick={() => window.open('https://wa.me/573005171997?text=Hola%20Ingrid%2C%20quiero%20actualizar%20mi%20plan%20BeTek%20Radar', '_blank')}>
+              Hablar con un especialista
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">Cuando llegues a {limit}, actualiza para seguir creciendo.</p>
+      )}
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   const [user, setUser] = useState<User | null>(null);
   const [perfil, setPerfil] = useState<{ nombre: string; empresa_id: string } | null>(null);
-  const [empresa, setEmpresa] = useState<{ nombre: string } | null>(null);
+  const [empresa, setEmpresa] = useState<{ nombre: string; plan: string } | null>(null);
   const [diagnosticos, setDiagnosticos] = useState<DiagnosticoOrg[]>([]);
+  const [diagInds, setDiagInds] = useState<DiagnosticoInd[]>([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) {
-        navigate('/login');
-        return;
-      }
+      if (!session) { navigate('/login'); return; }
       setUser(session.user);
     });
-
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
-        navigate('/login');
-        return;
-      }
+      if (!session) { navigate('/login'); return; }
       setUser(session.user);
     });
-
     return () => subscription.unsubscribe();
   }, [navigate]);
 
   useEffect(() => {
     if (!user) return;
+    trackEvento('dashboard_visitado', { perfil_id: user.id });
 
     const fetchData = async () => {
-      // Get perfil
       const { data: perfilData } = await supabase
         .from('perfiles')
         .select('nombre, empresa_id')
@@ -57,29 +127,31 @@ export default function DashboardPage() {
 
       if (perfilData) {
         setPerfil(perfilData);
-
         if (perfilData.empresa_id) {
-          // Get empresa
           const { data: empData } = await supabase
             .from('empresas')
-            .select('nombre')
+            .select('nombre, plan')
             .eq('id', perfilData.empresa_id)
             .single();
           setEmpresa(empData);
 
-          // Get diagnosticos
           const { data: diagData } = await supabase
             .from('diagnosticos_org')
             .select('id, scores, nivel, created_at')
             .eq('empresa_id', perfilData.empresa_id)
             .order('created_at', { ascending: false });
-
           setDiagnosticos((diagData as DiagnosticoOrg[]) || []);
+
+          const { data: indData } = await supabase
+            .from('diagnosticos_ind')
+            .select('id, scores, perfil_id, area, created_at')
+            .eq('empresa_id', perfilData.empresa_id)
+            .order('created_at', { ascending: false });
+          setDiagInds((indData as DiagnosticoInd[]) || []);
         }
       }
       setLoading(false);
     };
-
     fetchData();
   }, [user]);
 
@@ -96,16 +168,21 @@ export default function DashboardPage() {
     );
   }
 
+  const plan = getPlan(empresa?.plan || 'free');
   const lastDiag = diagnosticos[0];
   const lastScores = lastDiag?.scores as Record<string, number> | undefined;
+  const indCount = diagInds.length;
+  const avgIndScore = indCount > 0
+    ? Math.round(diagInds.reduce((sum, d) => sum + ((d.scores as any)?.overall || 0), 0) / indCount)
+    : null;
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="border-b border-border px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <Logo size="md" linkTo="/dashboard" />
           <div className="flex items-center gap-4">
+            <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">{plan.nombre}</span>
             <span className="text-sm text-muted-foreground">{perfil?.nombre}</span>
             <Button variant="ghost" size="sm" onClick={handleLogout}>Cerrar sesión</Button>
           </div>
@@ -113,8 +190,7 @@ export default function DashboardPage() {
       </header>
 
       <main className="max-w-6xl mx-auto p-6 space-y-8">
-        {/* Title */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
             <h2 className="font-heading text-2xl font-bold text-foreground">{empresa?.nombre || 'Mi empresa'}</h2>
             <p className="text-muted-foreground text-sm">Dashboard de madurez digital</p>
@@ -125,20 +201,22 @@ export default function DashboardPage() {
           </div>
         </div>
 
+        {/* Diagnostic counter for free plan */}
+        {plan.id === 'free' && (
+          <DiagCounter used={indCount} limit={plan.diagnosticos_ind} />
+        )}
+
         {lastDiag && lastScores ? (
           <>
             {/* Main score + radar */}
             <div className="grid lg:grid-cols-2 gap-6">
               <div className="rounded-lg bg-card p-6 border border-border flex flex-col items-center justify-center">
                 <h3 className="font-heading text-lg font-bold text-foreground mb-4">Score general</h3>
-                <div className="relative inline-flex">
-                  <ScoreRing score={lastScores.overall ?? 0} size={180} strokeWidth={10} />
-                </div>
+                <ScoreRing score={lastScores.overall ?? 0} size={180} strokeWidth={10} />
                 <div className="mt-4">
                   <span className="text-sm font-medium text-muted-foreground">Nivel: {lastDiag.nivel}</span>
                 </div>
               </div>
-
               <div className="rounded-lg bg-card p-6 border border-border">
                 <h3 className="font-heading text-lg font-bold text-foreground mb-4">Radar de madurez</h3>
                 <RadarChart scores={lastScores} />
@@ -148,13 +226,7 @@ export default function DashboardPage() {
             {/* Dimension cards */}
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               {Object.entries(DIMENSIONES).map(([key, dim]) => (
-                <DimensionCard
-                  key={key}
-                  icon={dim.icon}
-                  nombre={dim.nombre}
-                  score={lastScores[key] ?? 0}
-                  accentColor={dim.color}
-                />
+                <DimensionCard key={key} icon={dim.icon} nombre={dim.nombre} score={lastScores[key] ?? 0} accentColor={dim.color} />
               ))}
             </div>
           </>
@@ -165,7 +237,65 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Historial */}
+        {/* Individual diagnostics section */}
+        <div className="rounded-lg bg-card p-6 border border-border">
+          <h3 className="font-heading text-lg font-bold text-foreground mb-4">Diagnósticos individuales del equipo</h3>
+          {indCount > 0 ? (
+            <>
+              {avgIndScore !== null && (
+                <div className="mb-4 p-4 rounded-lg bg-background border border-border text-center">
+                  <p className="text-sm text-muted-foreground mb-1">Score promedio del equipo</p>
+                  <p className="text-3xl font-heading font-extrabold text-foreground">{avgIndScore}</p>
+                </div>
+              )}
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-border">
+                      <th className="text-left py-2 text-muted-foreground font-medium">Colaborador</th>
+                      <th className="text-left py-2 text-muted-foreground font-medium">Score</th>
+                      <th className="text-left py-2 text-muted-foreground font-medium">Fecha</th>
+                      {plan.dashboard === 'completo' && (
+                        <th className="text-left py-2 text-muted-foreground font-medium">Área</th>
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {diagInds.map(d => {
+                      const s = d.scores as Record<string, number> | null;
+                      return (
+                        <tr key={d.id} className="border-b border-border/50">
+                          <td className="py-3 text-foreground">{d.perfil_id?.slice(0, 8) || 'Anónimo'}</td>
+                          <td className="py-3 font-bold text-foreground">{s?.overall ?? '—'}</td>
+                          <td className="py-3 text-muted-foreground">{new Date(d.created_at).toLocaleDateString('es-CO')}</td>
+                          {plan.dashboard === 'completo' && (
+                            <td className="py-3 text-muted-foreground">{d.area || '—'}</td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Upsell for area segmentation on free */}
+              {plan.dashboard === 'basico' && (
+                <div className="mt-6">
+                  <UpsellBlock feature="Vista por área y dimensiones" planName="Starter" />
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="text-muted-foreground text-sm">Aún no hay diagnósticos individuales. Invita a tu equipo a diagnosticarse.</p>
+          )}
+        </div>
+
+        {/* Benchmarking upsell */}
+        {!plan.benchmarking && (
+          <UpsellBlock feature="Benchmarking sectorial" planName="Growth" />
+        )}
+
+        {/* Historial org */}
         {diagnosticos.length > 0 && (
           <div className="rounded-lg bg-card p-6 border border-border">
             <h3 className="font-heading text-lg font-bold text-foreground mb-4">Historial de diagnósticos</h3>

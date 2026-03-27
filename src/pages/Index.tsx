@@ -1,159 +1,329 @@
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
+import { PricingTable } from '@/components/PricingTable';
+import { useState } from 'react';
+
+const FAQ_ITEMS = [
+  {
+    q: '¿El diagnóstico organizacional siempre es gratis?',
+    a: 'Sí, sin límite de veces. Puede rediagnosticar su empresa cada vez que quiera y comparar la evolución.',
+  },
+  {
+    q: '¿Qué pasa cuando se agotan los 10 diagnósticos individuales del plan Free?',
+    a: 'Puede seguir usando el diagnóstico organizacional sin límite. Para invitar más colaboradores, solo necesita actualizar a un plan de pago. Los resultados de los 10 diagnósticos ya hechos se conservan.',
+  },
+  {
+    q: '¿Los colaboradores necesitan crear una cuenta?',
+    a: 'No es obligatorio. Pueden completar el diagnóstico individual con solo un link. Si quieren guardar su historial personal, pueden crear una cuenta gratuita.',
+  },
+];
+
+const PERSONAS = [
+  {
+    icon: '👔',
+    title: 'Para el liderazgo',
+    items: [
+      'Visibilidad de la madurez digital de la organización en 6 dimensiones',
+      'Benchmark vs el sector',
+      'Reporte ejecutivo para presentar a junta directiva',
+      'Decisiones de inversión en formación basadas en datos, no en intuición',
+    ],
+  },
+  {
+    icon: '🧑‍💼',
+    title: 'Para talento humano',
+    items: [
+      'Brechas de habilidades por área antes de diseñar el plan de formación',
+      'Invita colaboradores con un link — ellos completan en 5 minutos',
+      'Mide el impacto real de los programas con rediagnósticos',
+      'Plan de formación recomendado con programas BeTek y cotización',
+    ],
+  },
+  {
+    icon: '💻',
+    title: 'Para el colaborador',
+    items: [
+      'Conoce tu perfil de habilidades digitales según tu rol específico',
+      'Recibe recomendaciones de formación personalizadas para tu carrera',
+      'Guarda tu historial y observa cómo creces en el tiempo',
+      'Gratis — no necesitas que tu empresa tenga cuenta pagada',
+    ],
+  },
+];
 
 export default function Index() {
   const navigate = useNavigate();
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
-      <header className="border-b border-border px-6 py-4">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
+      <header className="border-b border-border px-6 py-4 sticky top-0 z-50 bg-background/80 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
           <Logo size="md" linkTo="/" />
+          <nav className="hidden md:flex items-center gap-6">
+            <a href="/diagnostico" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Diagnóstico empresa</a>
+            <a href="/diagnostico-individual" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Diagnóstico personal</a>
+            <a href="#planes" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Planes</a>
+          </nav>
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
+            <Button variant="ghost" size="sm" onClick={() => navigate('/login')} className="hidden sm:inline-flex">
               Iniciar sesión
             </Button>
-            <Button size="sm" onClick={() => navigate('/registro')}>
-              Registrarse
+            <Button size="sm" onClick={() => navigate('/diagnostico')}>
+              Empezar gratis
             </Button>
           </div>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="flex-1 flex items-center justify-center px-6 py-16 bg-stars relative">
+      {/* S1 — Hero */}
+      <section className="relative flex items-center justify-center px-6 py-20 md:py-28 bg-stars overflow-hidden">
+        {/* Decorative isotipo */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
+          <span className="text-[280px] md:text-[400px] font-heading font-extrabold text-primary/[0.04] leading-none">{'>*<'}</span>
+        </div>
+
         <div className="max-w-3xl text-center relative z-10">
-          <h1 className="font-heading text-4xl md:text-5xl font-extrabold text-foreground leading-tight mb-4">
+          <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-1.5 mb-6">
+            <span className="text-primary text-xs">✦</span>
+            <span className="text-xs font-medium text-foreground/80">BeTek Radar · Diagnóstico de Madurez Digital</span>
+          </div>
+
+          <h1 className="font-heading text-4xl md:text-5xl lg:text-[3.4rem] font-extrabold text-foreground leading-[1.1] mb-5">
             Descubra dónde está su organización
-            <br />y su equipo en la era digital<span className="text-accent">_</span>
+            <br className="hidden md:block" />
+            y su equipo en la era digital
           </h1>
 
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
             BeTek Radar combina el diagnóstico estratégico de su empresa
-            con el perfil de habilidades de cada colaborador —
+            con el perfil real de habilidades de cada colaborador —
             para que sepa exactamente dónde invertir en formación.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-4">
             <Button size="lg" onClick={() => navigate('/diagnostico')} className="px-8">
-              Diagnosticar mi organización_
+              Diagnosticar mi organización — Gratis
             </Button>
             <Button variant="outline" size="lg" onClick={() => navigate('/diagnostico-individual')}>
-              Soy colaborador — diagnosticarme
+              Soy colaborador — quiero mi perfil
             </Button>
           </div>
+
+          <p className="text-xs text-muted-foreground">
+            El diagnóstico organizacional es siempre gratuito.
+            <br />
+            10 diagnósticos individuales incluidos sin costo.
+          </p>
         </div>
       </section>
 
-      {/* Two-track explainer */}
-      <section className="px-6 py-16 bg-card">
+      {/* S2 — Two-track */}
+      <section className="px-6 py-16 md:py-20 bg-card">
         <div className="max-w-5xl mx-auto">
           <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-foreground text-center mb-3">
-            ¿Cómo funciona?
+            Dos instrumentos. Un solo radar.
           </h2>
-          <p className="text-muted-foreground text-center mb-10 max-w-xl mx-auto">
-            Dos diagnósticos complementarios. Un solo panorama de madurez digital.
+          <p className="text-muted-foreground text-center mb-10 max-w-2xl mx-auto text-sm leading-relaxed">
+            El diagnóstico organizacional mide la percepción estratégica.
+            El individual mide las habilidades reales de cada persona.
+            Juntos revelan la brecha más importante que ninguna encuesta detecta.
           </p>
 
           <div className="grid md:grid-cols-2 gap-6">
-            {/* Org */}
+            {/* Org card */}
             <div className="rounded-lg bg-background border border-border p-6 card-accent-top">
               <div className="flex items-center gap-2 mb-4">
                 <span className="text-2xl">🏢</span>
                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Para líderes y RRHH</span>
               </div>
-              <h3 className="font-heading text-xl font-bold text-foreground mb-2">Diagnóstico organizacional</h3>
-              <p className="text-sm text-muted-foreground mb-4">24 preguntas · 10 min</p>
-              <ul className="space-y-2 text-sm text-foreground/80 mb-6">
-                <li>Mide la madurez digital de la empresa en 6 dimensiones estratégicas</li>
-                <li>Resultado: radar de madurez + brechas + programas recomendados</li>
+              <h3 className="font-heading text-xl font-bold text-foreground mb-1">Diagnóstico organizacional</h3>
+              <p className="text-sm text-muted-foreground mb-4">24 preguntas · ~10 minutos · Basado en modelos de Deloitte, McKinsey, Gartner e IDC</p>
+              <p className="text-sm text-foreground/70 mb-2 font-medium">Mide 6 dimensiones estratégicas:</p>
+              <ul className="grid grid-cols-2 gap-1 text-sm text-foreground/70 mb-4">
+                <li>🎯 Liderazgo digital</li>
+                <li>🧬 Cultura & cambio</li>
+                <li>📊 Datos & analítica</li>
+                <li>🤖 IA & automatización</li>
+                <li>👥 Talento & desarrollo</li>
+                <li>🎓 Formación continua</li>
               </ul>
-              <Button className="w-full" onClick={() => navigate('/diagnostico')}>
-                Empezar_
-              </Button>
+              <p className="text-sm text-foreground/70 mb-1 font-medium">Resultado:</p>
+              <ul className="space-y-1 text-sm text-foreground/60 mb-5">
+                <li>→ Radar de madurez con score 0-100</li>
+                <li>→ Brechas y fortalezas identificadas</li>
+                <li>→ Programas BeTek recomendados</li>
+                <li>→ Cotizador de inversión</li>
+              </ul>
+              <p className="text-xs text-green-400 font-medium mb-3">✅ Siempre gratuito</p>
+              <Button className="w-full" onClick={() => navigate('/diagnostico')}>Empezar diagnóstico ›</Button>
             </div>
 
-            {/* Individual */}
+            {/* Individual card */}
             <div className="rounded-lg bg-background border border-border p-6 card-accent-top card-accent-top-secondary">
               <div className="flex items-center gap-2 mb-4">
                 <span className="text-2xl">👤</span>
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Para cada colaborador</span>
+                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Para cada colaborador del equipo</span>
               </div>
-              <h3 className="font-heading text-xl font-bold text-foreground mb-2">Diagnóstico individual</h3>
-              <p className="text-sm text-muted-foreground mb-4">9–12 preguntas · 5 min</p>
-              <ul className="space-y-2 text-sm text-foreground/80 mb-6">
-                <li>Mide las habilidades reales de cada persona según su rol</li>
-                <li>Resultado: perfil individual + programas recomendados para su rol</li>
+              <h3 className="font-heading text-xl font-bold text-foreground mb-1">Diagnóstico individual</h3>
+              <p className="text-sm text-muted-foreground mb-4">12 preguntas · ~5 minutos · Adaptado según el rol (líder · técnico · no técnico)</p>
+              <p className="text-sm text-foreground/70 mb-2 font-medium">Mide habilidades reales en:</p>
+              <ul className="space-y-1 text-sm text-foreground/70 mb-4">
+                <li>💻 Habilidades digitales básicas</li>
+                <li>📊 Alfabetismo en datos & IA</li>
+                <li>🧬 Adaptabilidad y aprendizaje</li>
+                <li>+ dimensión exclusiva según rol</li>
               </ul>
-              <Button variant="secondary" className="w-full" onClick={() => navigate('/diagnostico-individual')}>
-                Empezar_
-              </Button>
+              <p className="text-sm text-foreground/70 mb-1 font-medium">Resultado:</p>
+              <ul className="space-y-1 text-sm text-foreground/60 mb-5">
+                <li>→ Perfil de habilidades por rol</li>
+                <li>→ Nivel: En desarrollo / Competente / Referente</li>
+                <li>→ Programas de formación personalizados</li>
+              </ul>
+              <p className="text-xs text-green-400 font-medium mb-3">✅ 10 diagnósticos incluidos gratis</p>
+              <Button variant="secondary" className="w-full" onClick={() => navigate('/diagnostico-individual')}>Invitar a mi equipo ›</Button>
             </div>
           </div>
 
-          {/* Connection text */}
+          {/* Connection */}
           <div className="text-center mt-8 px-4">
+            <p className="text-muted-foreground text-lg mb-1">↓</p>
+            <p className="text-sm font-medium text-foreground/70 mb-1">En el dashboard, los resultados se cruzan</p>
             <p className="text-sm text-muted-foreground italic max-w-lg mx-auto">
-              Los resultados no se suman — se cruzan.
-              La brecha entre lo que el liderazgo percibe y lo que el equipo
-              realmente sabe es, en sí misma, el insight más valioso.
+              "Percepción directiva" vs "Habilidades reales del equipo"
+              <br />
+              La brecha entre ambos es el insight más valioso.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Value by persona */}
-      <section className="px-6 py-16">
+      {/* S3 — Cómo funciona */}
+      <section className="px-6 py-16 md:py-20">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-foreground text-center mb-12">
+            Así funciona BeTek Radar
+          </h2>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              {
+                num: '①',
+                title: 'Diagnóstica',
+                desc: 'El líder completa el diagnóstico organizacional (gratis). El equipo recibe un link para el diagnóstico individual.',
+              },
+              {
+                num: '②',
+                title: 'Descubre',
+                desc: 'El dashboard cruza ambos resultados: radar de madurez, brechas por área, brecha entre percepción y realidad.',
+              },
+              {
+                num: '③',
+                title: 'Actúa',
+                desc: 'BeTek recomienda los programas más relevantes para cerrar las brechas detectadas. El cotizador da un estimado de inversión.',
+              },
+            ].map(step => (
+              <div key={step.num} className="text-center">
+                <span className="text-4xl mb-3 block">{step.num}</span>
+                <h3 className="font-heading text-lg font-bold text-foreground mb-2">{step.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* S4 — Valor por perfil */}
+      <section className="px-6 py-16 md:py-20 bg-card">
         <div className="max-w-5xl mx-auto">
           <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-foreground text-center mb-10">
-            ¿Qué obtiene cada perfil?
+            ¿Qué obtiene cada quien?
           </h2>
 
           <div className="grid md:grid-cols-3 gap-6">
-            {[
-              {
-                icon: '👔',
-                title: 'CEO / Directivo',
-                items: [
-                  'Sepa exactamente en qué dimensiones su organización está rezagada vs el mercado',
-                  'Tome decisiones de inversión en formación basadas en datos, no en intuición',
-                  'Presente un reporte de madurez digital a su junta directiva',
-                ],
-              },
-              {
-                icon: '🧑‍💼',
-                title: 'RRHH / Talento Humano',
-                items: [
-                  'Identifique las brechas de habilidades de cada área antes de diseñar el plan de formación',
-                  'Mida el impacto real de los programas BeTek con rediagnósticos periódicos',
-                  'Invite a sus colaboradores con un link — ellos completan en 5 minutos',
-                ],
-              },
-              {
-                icon: '💻',
-                title: 'Colaborador',
-                items: [
-                  'Conozca su perfil de habilidades digitales según su rol específico',
-                  'Reciba recomendaciones de formación personalizadas para su momento de carrera',
-                  'Guarde su historial y observe cómo crece con el tiempo',
-                ],
-              },
-            ].map(persona => (
-              <div key={persona.title} className="rounded-lg bg-card border border-border p-6">
+            {PERSONAS.map(persona => (
+              <div key={persona.title} className="rounded-lg bg-background border border-border p-6">
                 <span className="text-2xl mb-3 block">{persona.icon}</span>
                 <h3 className="font-heading text-lg font-bold text-foreground mb-4">{persona.title}</h3>
                 <ul className="space-y-3">
                   {persona.items.map((item, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-foreground/80">
-                      <span className="text-accent mt-0.5 shrink-0">›</span>
+                      <span className="text-accent mt-0.5 shrink-0">→</span>
                       {item}
                     </li>
                   ))}
                 </ul>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* S5 — Planes */}
+      <section id="planes" className="px-6 py-16 md:py-20">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-foreground text-center mb-3">
+            Planes BeTek Radar
+          </h2>
+          <p className="text-muted-foreground text-center mb-10">
+            Empieza gratis. Escala cuando veas el valor.
+          </p>
+          <PricingTable />
+        </div>
+      </section>
+
+      {/* S6 — FAQ */}
+      <section className="px-6 py-16 md:py-20 bg-card">
+        <div className="max-w-2xl mx-auto">
+          <h2 className="font-heading text-2xl font-extrabold text-foreground text-center mb-8">
+            Preguntas frecuentes
+          </h2>
+          <div className="space-y-3">
+            {FAQ_ITEMS.map((faq, i) => (
+              <div key={i} className="rounded-lg border border-border bg-background">
+                <button
+                  className="w-full text-left px-5 py-4 flex items-center justify-between"
+                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                >
+                  <span className="text-sm font-medium text-foreground pr-4">{faq.q}</span>
+                  <span className="text-muted-foreground shrink-0">{openFaq === i ? '−' : '+'}</span>
+                </button>
+                {openFaq === i && (
+                  <div className="px-5 pb-4">
+                    <p className="text-sm text-muted-foreground leading-relaxed">{faq.a}</p>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* S7 — CTA final */}
+      <section className="px-6 py-16 md:py-20 bg-[hsl(260,97%,17%)] relative overflow-hidden bg-stars">
+        <div className="max-w-2xl mx-auto text-center relative z-10">
+          <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-white mb-4">
+            ¿Listo para saber dónde está su organización?
+          </h2>
+          <p className="text-white/70 mb-8">
+            El diagnóstico toma 10 minutos.
+            <br />
+            El resultado puede cambiar cómo invierte en formación.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Button size="lg" onClick={() => navigate('/diagnostico')} className="px-8">
+              Empezar diagnóstico — Gratis
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              className="border-white/30 text-white hover:bg-white/10"
+              onClick={() => window.open('https://wa.me/573005171997?text=Hola%20Ingrid%2C%20quiero%20saber%20m%C3%A1s%20sobre%20BeTek%20Radar', '_blank')}
+            >
+              Hablar con un especialista
+            </Button>
           </div>
         </div>
       </section>
