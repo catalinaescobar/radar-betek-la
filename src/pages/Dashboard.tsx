@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { RadarChart } from '@/components/RadarChart';
@@ -9,6 +9,7 @@ import { getPlan } from '@/data/planes';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
 import { trackEvento } from '@/lib/tracking';
+import { ColaboradoresSection } from '@/components/ColaboradoresSection';
 import type { User } from '@supabase/supabase-js';
 import type { Json } from '@/integrations/supabase/types';
 
