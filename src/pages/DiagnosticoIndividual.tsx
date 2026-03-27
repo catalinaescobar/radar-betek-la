@@ -73,8 +73,8 @@ export default function DiagnosticoIndividualPage() {
         await supabase.from('diagnosticos_ind').insert([{
           perfil_id: session.user.id,
           empresa_id: perfil?.empresa_id ?? null,
-          respuestas: finalResp as unknown as Record<string, unknown>,
-          scores: { ...scores.dimensiones, overall: scores.overall, tipo_rol: rol } as unknown as Record<string, unknown>,
+          respuestas: JSON.parse(JSON.stringify(finalResp)),
+          scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall, tipo_rol: rol })),
           area: ROLES_INFO[rol].titulo,
         }]);
       }
@@ -278,7 +278,7 @@ export default function DiagnosticoIndividualPage() {
         {/* Radar */}
         <div className="bg-card rounded-lg border border-border p-6">
           <h3 className="font-heading font-bold text-foreground mb-4">Tu radar de competencias</h3>
-          <RadarChart data={radarData} />
+          <RadarChartInd data={radarData} />
         </div>
 
         {/* Alertas */}
@@ -311,14 +311,16 @@ export default function DiagnosticoIndividualPage() {
               const dimScore = scores.dimensiones[dim.id] ?? 0;
               const dimNivel = getNivelInd(dimScore);
               return (
-                <DimensionCard
-                  key={dim.id}
-                  id={dim.id}
-                  nombre={dim.nombre}
-                  score={dimScore}
-                  nivel={`${dimNivel.emoji} ${dimNivel.nivel}`}
-                  color={dimNivel.color}
-                />
+                <div key={dim.id} className="bg-card rounded-lg border border-border p-4 card-accent-top">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="font-heading font-bold text-sm text-foreground">{dim.icono} {dim.nombre}</h4>
+                    <span className={`text-sm font-bold ${dimNivel.color}`}>{dimScore}%</span>
+                  </div>
+                  <div className="h-2 bg-card-secondary rounded-full overflow-hidden">
+                    <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${dimScore}%` }} />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">{dimNivel.emoji} {dimNivel.nivel}</p>
+                </div>
               );
             })}
           </div>
