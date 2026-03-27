@@ -370,6 +370,18 @@ export default function DashboardPage() {
           )}
         </div>
 
+        {/* Colaboradores section */}
+        {perfil?.empresa_id && empresa && (
+          <ColaboradoresSection
+            empresaId={perfil.empresa_id}
+            empresaNombre={empresa.nombre}
+            plan={empresa.plan || 'free'}
+            invitaciones={invitaciones}
+            diagnosticosInd={diagInds as any}
+            onRefresh={refreshData}
+          />
+        )}
+
         {/* Benchmarking upsell */}
         {!plan.benchmarking && (
           <UpsellBlock feature="Benchmarking sectorial" planName="Growth" />
