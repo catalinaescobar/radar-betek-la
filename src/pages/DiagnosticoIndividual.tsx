@@ -3,6 +3,22 @@ import { Link } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
 import { ScoreRing } from '@/components/ScoreRing';
+import { Radar, RadarChart as RechartsRadar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from 'recharts';
+
+function RadarChartInd({ data }: { data: { dimension: string; label: string; value: number }[] }) {
+  const chartData = data.map(d => ({ dimension: d.label, short: d.dimension, score: d.value, fullMark: 100 }));
+  return (
+    <ResponsiveContainer width="100%" height={300}>
+      <RechartsRadar cx="50%" cy="50%" outerRadius="75%" data={chartData}>
+        <PolarGrid stroke="hsl(217 35% 13%)" />
+        <PolarAngleAxis dataKey="short" tick={{ fill: 'hsl(215 30% 54%)', fontSize: 12 }} />
+        <PolarRadiusAxis angle={90} domain={[0, 100]} tick={false} axisLine={false} />
+        <Radar name="Score" dataKey="score" stroke="hsl(255 82% 60%)" fill="hsl(255 82% 60%)" fillOpacity={0.25} strokeWidth={2} />
+        <Tooltip contentStyle={{ backgroundColor: 'hsl(216 40% 9%)', border: '1px solid hsl(255 82% 60% / 0.2)', borderRadius: '8px', color: '#fff' }} />
+      </RechartsRadar>
+    </ResponsiveContainer>
+  );
+}
 import {
   TipoRol,
   ROLES_INFO,
