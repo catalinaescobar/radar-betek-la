@@ -193,6 +193,20 @@ export default function DashboardPage() {
     navigate('/login');
   };
 
+  const timeAgo = (dateStr: string) => {
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const hours = Math.floor(diff / 3600000);
+    if (hours < 1) return 'hace minutos';
+    if (hours < 24) return `hace ${hours}h`;
+    const days = Math.floor(hours / 24);
+    return `hace ${days}d`;
+  };
+
+  const updateReferidoEstado = async (id: string, estado: string) => {
+    await supabase.from('referidos' as any).update({ estado } as any).eq('id', id);
+    setReferidos(prev => prev.map(r => r.id === id ? { ...r, estado } : r));
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
