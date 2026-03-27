@@ -61,14 +61,15 @@ export default function DiagnosticoPage() {
       if (empError) throw empError;
 
       // Save diagnostico
+      const diagInsert: Record<string, unknown> = {
+        empresa_id: empresa.id,
+        respuestas: respuestas,
+        scores: { ...scores.dimensiones, overall: scores.overall },
+        nivel: scores.nivel,
+      };
       const { error: diagError } = await supabase
         .from('diagnosticos_org')
-        .insert({
-          empresa_id: empresa.id,
-          respuestas: respuestas as unknown as Record<string, unknown>,
-          scores: { ...scores.dimensiones, overall: scores.overall } as unknown as Record<string, unknown>,
-          nivel: scores.nivel,
-        });
+        .insert(diagInsert as never);
 
       if (diagError) throw diagError;
 
