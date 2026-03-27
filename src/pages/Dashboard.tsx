@@ -197,6 +197,30 @@ export default function DashboardPage() {
     fetchData();
   }, [user]);
 
+  const refreshData = useCallback(() => {
+    if (user) {
+      // Re-trigger the effect by toggling a refresh flag
+      setLoading(true);
+      const refetch = async () => {
+        if (!perfil?.empresa_id) return;
+        const { data: indData } = await supabase
+          .from('diagnosticos_ind')
+          .select('id, scores, perfil_id, area, created_at')
+          .eq('empresa_id', perfil.empresa_id)
+          .order('created_at', { ascending: false });
+        setDiagInds((indData as DiagnosticoInd[]) || []);
+        const { data: invData } = await supabase
+          .from('invitaciones')
+          .select('id, email, nombre, area, cargo, token, usada, created_at, expira_en')
+          .eq('empresa_id', perfil.empresa_id)
+          .order('created_at', { ascending: false });
+        setInvitaciones(invData || []);
+        setLoading(false);
+      };
+      refetch();
+    }
+  }, [user, perfil]);
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate('/login');
