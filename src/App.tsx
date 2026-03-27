@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import DiagnosticoPage from "./pages/Diagnostico";
+import DiagnosticoIndividualPage from "./pages/DiagnosticoIndividual";
 import RegistroPage from "./pages/Registro";
 import LoginPage from "./pages/Login";
 import DashboardPage from "./pages/Dashboard";
