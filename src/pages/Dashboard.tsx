@@ -167,6 +167,22 @@ export default function DashboardPage() {
           setDiagInds((indData as DiagnosticoInd[]) || []);
         }
       }
+
+      // Check if admin_betek and fetch referidos
+      const { data: roles } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id);
+      const isBetek = roles?.some(r => r.role === 'admin_betek') ?? false;
+      setIsAdminBetek(isBetek);
+      if (isBetek) {
+        const { data: refData } = await supabase
+          .from('referidos' as any)
+          .select('*')
+          .order('created_at', { ascending: false });
+        setReferidos((refData as Referido[]) || []);
+      }
+
       setLoading(false);
     };
     fetchData();
