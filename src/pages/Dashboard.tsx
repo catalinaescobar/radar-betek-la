@@ -114,6 +114,8 @@ export default function DashboardPage() {
   const [empresa, setEmpresa] = useState<{ nombre: string; plan: string } | null>(null);
   const [diagnosticos, setDiagnosticos] = useState<DiagnosticoOrg[]>([]);
   const [diagInds, setDiagInds] = useState<DiagnosticoInd[]>([]);
+  const [referidos, setReferidos] = useState<Referido[]>([]);
+  const [isAdminBetek, setIsAdminBetek] = useState(false);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
