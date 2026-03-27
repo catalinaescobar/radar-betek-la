@@ -1,77 +1,376 @@
+export type QuestionType = 'scale' | 'single' | 'form';
+
+export interface Opcion {
+  emoji: string;
+  label: string;
+  subtexto: string;
+}
+
 export interface Pregunta {
   id: string;
   dimension: string;
   dimensionNombre: string;
+  subdimension: string;
   texto: string;
-  opciones: string[];
+  contexto: string;
+  tipo: QuestionType;
+  opciones: Opcion[];
 }
 
 export const DIMENSIONES: Record<string, { nombre: string; icon: string; color: string }> = {
-  L: { nombre: 'Liderazgo Digital', icon: '🎯', color: 'primary' },
-  C: { nombre: 'Cultura & Cambio', icon: '🔄', color: 'secondary' },
-  D: { nombre: 'Datos & Analítica', icon: '📊', color: 'success' },
-  I: { nombre: 'IA & Automatización', icon: '🤖', color: 'warning' },
-  T: { nombre: 'Talento & Desarrollo', icon: '👥', color: 'destructive' },
-  F: { nombre: 'Formación Continua', icon: '📚', color: 'accent' },
+  L: { nombre: 'Liderazgo Digital', icon: '🎯', color: '#6C46EB' },
+  C: { nombre: 'Cultura & Cambio', icon: '🧬', color: '#00C98D' },
+  D: { nombre: 'Datos & Analítica', icon: '📊', color: '#F9B32A' },
+  I: { nombre: 'IA & Automatización', icon: '🤖', color: '#FF6B8A' },
+  T: { nombre: 'Talento & Desarrollo', icon: '👥', color: '#00C98D' },
+  F: { nombre: 'Formación Continua', icon: '🎓', color: '#A78BFA' },
 };
 
 export const PREGUNTAS: Pregunta[] = [
-  // L — Liderazgo Digital
-  { id: 'L1', dimension: 'L', dimensionNombre: 'Liderazgo Digital', texto: '¿Hasta dónde llega el compromiso real de su alta dirección con la transformación digital?', opciones: ['Lo enuncian', 'Lo planean', 'Lo financian', 'Lo protagonizan'] },
-  { id: 'L2', dimension: 'L', dimensionNombre: 'Liderazgo Digital', texto: 'Cuando el equipo directivo toma decisiones estratégicas, ¿qué tan presentes están los datos?', opciones: ['Intuición', 'Datos para validar', 'Datos como insumo', 'Cultura data-driven'] },
-  { id: 'L3', dimension: 'L', dimensionNombre: 'Liderazgo Digital', texto: '¿Cómo gestiona su liderazgo la resistencia al cambio tecnológico?', opciones: ['No la gestiona', 'Comunica sin acompañar', 'Destina recursos', 'Liderazgo activo y visible'] },
-  { id: 'L4', dimension: 'L', dimensionNombre: 'Liderazgo Digital', texto: '¿Qué porción del presupuesto de formación va a capacidades digitales?', opciones: ['Menos del 10%', '10-25%', '25-50%', 'Más del 50%'] },
+  // ─── L — Liderazgo Digital ───
+  {
+    id: 'L1', dimension: 'L', dimensionNombre: 'Liderazgo Digital',
+    subdimension: 'Visión y compromiso ejecutivo',
+    tipo: 'scale',
+    texto: '¿Hasta dónde llega el compromiso real de su alta dirección con la transformación digital?',
+    contexto: '**Deloitte (2024)** identifica el liderazgo como el factor #1 diferenciador entre organizaciones de alta y baja madurez. No se mide en discursos — se mide en decisiones, inversión y comportamientos visibles.',
+    opciones: [
+      { emoji: '💬', label: 'Lo enuncian', subtexto: 'Discurso sin inversión estructurada' },
+      { emoji: '📋', label: 'Lo planean', subtexto: 'Hoja de ruta, ejecución esporádica' },
+      { emoji: '💰', label: 'Lo financian', subtexto: 'Presupuesto asignado y roles dedicados' },
+      { emoji: '🚀', label: 'Lo protagonizan', subtexto: 'C-level rinde cuentas del avance digital' },
+    ],
+  },
+  {
+    id: 'L2', dimension: 'L', dimensionNombre: 'Liderazgo Digital',
+    subdimension: 'Decisiones basadas en datos',
+    tipo: 'single',
+    texto: 'Cuando el equipo directivo toma decisiones estratégicas, ¿qué tan presentes están los datos y la evidencia?',
+    contexto: '**McKinsey Digital Quotient** evalúa si el liderazgo decide con datos como indicador central de madurez — no si "tienen dashboards", sino si los usan para decidir de verdad.',
+    opciones: [
+      { emoji: '🤔', label: 'Intuición y experiencia', subtexto: 'Los datos no llegan estructurados a la mesa directiva' },
+      { emoji: '📈', label: 'Datos para validar lo ya decidido', subtexto: 'Se usan cifras que confirman la posición previa' },
+      { emoji: '🔍', label: 'Datos como insumo regular', subtexto: 'Informan buena parte de las decisiones estratégicas' },
+      { emoji: '🧠', label: 'Cultura data-driven en el liderazgo', subtexto: 'Ninguna decisión relevante se toma sin evidencia' },
+    ],
+  },
+  {
+    id: 'L3', dimension: 'L', dimensionNombre: 'Liderazgo Digital',
+    subdimension: 'Gestión activa del cambio',
+    tipo: 'single',
+    texto: '¿Cómo gestiona su liderazgo la resistencia interna cuando se implementan cambios tecnológicos o culturales?',
+    contexto: 'Según **Prosci (2025)**, el patrocinio ejecutivo activo es el factor #1 de éxito en transformaciones. La mayoría falla no por tecnología — sino por ausencia de liderazgo visible del cambio.',
+    opciones: [
+      { emoji: '🙈', label: 'No la gestiona activamente', subtexto: 'El cambio se anuncia y se espera adaptación' },
+      { emoji: '📧', label: 'Comunica pero no acompaña', subtexto: 'Hay mensajes pero poca presencia en el proceso' },
+      { emoji: '🛠️', label: 'Destina recursos y metodología', subtexto: 'Plan de gestión del cambio con líderes asignados' },
+      { emoji: '🌟', label: 'Liderazgo activo y visible', subtexto: 'Directivos son embajadores del cambio sostenidamente' },
+    ],
+  },
+  {
+    id: 'L4', dimension: 'L', dimensionNombre: 'Liderazgo Digital',
+    subdimension: 'Inversión en capacidades digitales',
+    tipo: 'single',
+    texto: '¿Qué porción del presupuesto de formación y desarrollo está orientada a capacidades digitales este año?',
+    contexto: '**IDC MaturityScape** incluye la inversión en talento digital como variable cuantificable. Las organizaciones avanzadas destinan entre el 30% y 50% de su L&D a capacidades digitales.',
+    opciones: [
+      { emoji: '⬜', label: 'Menos del 10%', subtexto: 'Inversión digital en formación marginal o inexistente' },
+      { emoji: '🟨', label: 'Entre 10% y 25%', subtexto: 'Hay iniciativas aisladas, no es prioridad presupuestal' },
+      { emoji: '🟧', label: 'Entre 25% y 50%', subtexto: 'Lo digital tiene peso real en el plan de L&D' },
+      { emoji: '🟩', label: 'Más del 50%', subtexto: 'Capacidades digitales son el eje central del desarrollo' },
+    ],
+  },
 
-  // C — Cultura & Cambio
-  { id: 'C1', dimension: 'C', dimensionNombre: 'Cultura & Cambio', texto: '¿Cómo reacciona la organización cuando un proyecto digital falla?', opciones: ['Consecuencias negativas', 'Silencio', 'Se analiza', 'Cultura de iteración'] },
-  { id: 'C2', dimension: 'C', dimensionNombre: 'Cultura & Cambio', texto: '¿Cómo colaboran las áreas ante retos digitales?', opciones: ['Silos', 'Formal y lento', 'Ágil en proyectos', 'Cultura de red'] },
-  { id: 'C3', dimension: 'C', dimensionNombre: 'Cultura & Cambio', texto: 'Si pregunta a colaboradores sobre su última formación digital, ¿qué responderían?', opciones: ['No hemos tenido', 'Hace meses', 'Estoy en un programa', 'Usé algo nuevo esta semana'] },
-  { id: 'C4', dimension: 'C', dimensionNombre: 'Cultura & Cambio', texto: '¿Cómo percibe su organización frente a perfiles de talento digital?', opciones: ['Nos cuesta atraerlos', 'Los perdemos rápido', 'Somos opción interesante', 'Somos referentes'] },
+  // ─── C — Cultura & Cambio ───
+  {
+    id: 'C1', dimension: 'C', dimensionNombre: 'Cultura & Cambio',
+    subdimension: 'Tolerancia al error y experimentación',
+    tipo: 'single',
+    texto: '¿Cómo reacciona su organización cuando un proyecto digital no da los resultados esperados?',
+    contexto: '**BCG Digital Acceleration Index** mide la cultura de experimentación como diferenciador clave. Las organizaciones que sancionan el error desaceleran su transformación — las que aprenden de él, la aceleran.',
+    opciones: [
+      { emoji: '❄️', label: 'El fracaso tiene consecuencias negativas', subtexto: 'Hay temor a probar cosas nuevas' },
+      { emoji: '🤫', label: 'Se guarda silencio y se sigue adelante', subtexto: 'No se castiga, pero tampoco se aprende' },
+      { emoji: '📝', label: 'Se analiza y documenta el aprendizaje', subtexto: 'Proceso para extraer lecciones de los fracasos' },
+      { emoji: '🔄', label: 'Cultura de iteración y mejora', subtexto: 'Fallar rápido y aprender es parte del ADN' },
+    ],
+  },
+  {
+    id: 'C2', dimension: 'C', dimensionNombre: 'Cultura & Cambio',
+    subdimension: 'Colaboración cross-funcional',
+    tipo: 'single',
+    texto: 'Cuando distintas áreas enfrentan un reto digital que requiere colaboración, ¿qué ocurre habitualmente?',
+    contexto: '**MIT Sloan / Capgemini** encontraron que la colaboración transversal es el principal predictor de éxito en transformación digital — más que la tecnología disponible.',
+    opciones: [
+      { emoji: '🏝️', label: 'Silos: cada área trabaja sola', subtexto: 'Colaboración entre áreas escasa y llena de fricción' },
+      { emoji: '📧', label: 'Comunicación formal y lenta', subtexto: 'Se colabora pero a través de procesos burocráticos' },
+      { emoji: '🤝', label: 'Colaboración ágil en proyectos', subtexto: 'Hay equipos cross-funcionales que trabajan bien juntos' },
+      { emoji: '🌐', label: 'Cultura de red integrada', subtexto: 'Colaboración fluye naturalmente entre áreas y jerarquías' },
+    ],
+  },
+  {
+    id: 'C3', dimension: 'C', dimensionNombre: 'Cultura & Cambio',
+    subdimension: 'Mentalidad de aprendizaje continuo',
+    tipo: 'single',
+    texto: 'Si le preguntara a sus colaboradores sobre su última actividad de aprendizaje digital, ¿qué responderían?',
+    contexto: '**Gartner (2024):** el 58% de los empleados no ha actualizado sus habilidades digitales en el último año. La mentalidad de aprendizaje continuo es escasa — y una ventaja competitiva cuando existe.',
+    opciones: [
+      { emoji: '🤷', label: '"¿Formación digital? No hemos tenido"', subtexto: 'La actualización digital no es hábito ni expectativa' },
+      { emoji: '📅', label: '"Hubo algo hace unos meses"', subtexto: 'Formación esporádica, no es prioritaria' },
+      { emoji: '📚', label: '"Estoy en un programa de la empresa"', subtexto: 'Hay iniciativas activas aunque no todos participan' },
+      { emoji: '🚀', label: '"Esta semana usé una herramienta nueva"', subtexto: 'El aprendizaje es hábito visible individual y organizacional' },
+    ],
+  },
+  {
+    id: 'C4', dimension: 'C', dimensionNombre: 'Cultura & Cambio',
+    subdimension: 'Atracción y retención de talento digital',
+    tipo: 'single',
+    texto: '¿Cómo percibe su organización frente a perfiles de talento digital (analistas, devs, especialistas en IA)?',
+    contexto: '**Korn Ferry (2026)** proyecta escasez de 85 millones de perfiles tech para 2030. La marca empleadora digital ya es ventaja competitiva — o barrera — para atraer el talento que se necesita.',
+    opciones: [
+      { emoji: '😰', label: 'Nos cuesta mucho atraerlos', subtexto: 'Pocos perfiles digitales quieren trabajar aquí' },
+      { emoji: '🔄', label: 'Los conseguimos pero los perdemos rápido', subtexto: 'Alta rotación en roles digitales' },
+      { emoji: '🌱', label: 'Somos una opción interesante', subtexto: 'Logramos atraer talento digital con esfuerzo' },
+      { emoji: '⭐', label: 'Somos referentes como empleador digital', subtexto: 'Talento digital nos busca; marca empleadora sólida' },
+    ],
+  },
 
-  // D — Datos & Analítica
-  { id: 'D1', dimension: 'D', dimensionNombre: 'Datos & Analítica', texto: '¿En qué estado están los datos de la organización para decisiones?', opciones: ['Dispersos e inconfiables', 'Centralizados sin estándares', 'Gobernanza incipiente', 'Datos como activo estratégico'] },
-  { id: 'D2', dimension: 'D', dimensionNombre: 'Datos & Analítica', texto: '¿Hasta qué nivel de analítica llegan?', opciones: ['Descriptiva', 'Diagnóstica', 'Predictiva', 'Prescriptiva'] },
-  { id: 'D3', dimension: 'D', dimensionNombre: 'Datos & Analítica', texto: '¿Qué tan capaces son líderes y equipos de interpretar datos?', opciones: ['Solo técnicos', 'Mandos medios', 'Mayoría de líderes', 'Toda la organización'] },
-  { id: 'D4', dimension: 'D', dimensionNombre: 'Datos & Analítica', texto: '¿Cómo manejan privacidad, compliance y ética del dato?', opciones: ['Sin política', 'Políticas básicas', 'Cumplimiento activo', 'Cultura de data ethics'] },
+  // ─── D — Datos & Analítica ───
+  {
+    id: 'D1', dimension: 'D', dimensionNombre: 'Datos & Analítica',
+    subdimension: 'Calidad y gobernanza del dato',
+    tipo: 'single',
+    texto: '¿En qué estado están los datos de su organización como insumo para decisiones?',
+    contexto: '**Gartner** estima que los datos de baja calidad cuestan en promedio USD 12.9 millones anuales a las organizaciones. Antes de analítica avanzada, se necesita confianza en el dato.',
+    opciones: [
+      { emoji: '🌫️', label: 'Dispersos y poco confiables', subtexto: 'Datos en distintos lugares y nadie confía en ellos' },
+      { emoji: '📂', label: 'Centralizados sin estándares', subtexto: 'Hay repositorio pero con problemas de calidad' },
+      { emoji: '🔧', label: 'Gobernanza incipiente', subtexto: 'Procesos de calidad del dato en áreas clave' },
+      { emoji: '🏆', label: 'Datos como activo estratégico', subtexto: 'Gobernanza formal, diccionario de datos, ownership definido' },
+    ],
+  },
+  {
+    id: 'D2', dimension: 'D', dimensionNombre: 'Datos & Analítica',
+    subdimension: 'Nivel de analítica en uso',
+    tipo: 'single',
+    texto: '¿Hasta qué nivel de analítica llega su organización en la práctica cotidiana?',
+    contexto: '**Digitopia DAIMI** distingue cuatro niveles: descriptiva (qué pasó), diagnóstica (por qué), predictiva (qué pasará) y prescriptiva (qué hacer). Cada nivel multiplica el valor extraído del dato.',
+    opciones: [
+      { emoji: '📊', label: 'Descriptiva: reportes de lo que pasó', subtexto: 'Dashboards e informes históricos básicos' },
+      { emoji: '🔍', label: 'Diagnóstica: se analiza el porqué', subtexto: 'Se investigan causas y cruces de variables' },
+      { emoji: '🔮', label: 'Predictiva: se anticipan tendencias', subtexto: 'Modelos de predicción en al menos un área' },
+      { emoji: '⚙️', label: 'Prescriptiva: el dato recomienda acción', subtexto: 'Sistemas sugieren o automatizan decisiones en tiempo real' },
+    ],
+  },
+  {
+    id: 'D3', dimension: 'D', dimensionNombre: 'Datos & Analítica',
+    subdimension: 'Alfabetismo de datos en toda la organización',
+    tipo: 'scale',
+    texto: 'Más allá del área de analytics, ¿qué tan capaces son sus líderes y equipos de interpretar y usar datos?',
+    contexto: '**Gartner (2024):** el 53% de los CDOs identifica el bajo alfabetismo en datos fuera del área técnica como su principal obstáculo. La analítica no escala si solo unos pocos la entienden.',
+    opciones: [
+      { emoji: '🙈', label: 'Solo los técnicos', subtexto: 'Solo el data team interpreta datos' },
+      { emoji: '👔', label: 'Mandos medios', subtexto: 'Algunos gerentes consultan reportes' },
+      { emoji: '📋', label: 'Mayoría de líderes', subtexto: 'Líderes deciden con datos regularmente' },
+      { emoji: '🌐', label: 'Toda la organización', subtexto: 'Cualquier colaborador lee datos de su rol' },
+    ],
+  },
+  {
+    id: 'D4', dimension: 'D', dimensionNombre: 'Datos & Analítica',
+    subdimension: 'Privacidad, seguridad y ética del dato',
+    tipo: 'single',
+    texto: '¿Cómo maneja su organización la privacidad de los datos, el compliance y el uso ético de la información?',
+    contexto: '**PwC Digital IQ** incluye la gobernanza ética del dato como dimensión de madurez. Con regulaciones crecientes (Ley 1581 en Colombia, GDPR), esto ya no es opcional para ninguna organización.',
+    opciones: [
+      { emoji: '⚠️', label: 'Sin política formal', subtexto: 'No hay lineamientos de privacidad o seguridad' },
+      { emoji: '📄', label: 'Políticas básicas documentadas', subtexto: 'Documentación existe pero poca aplicación real' },
+      { emoji: '🔐', label: 'Cumplimiento activo', subtexto: 'Se cumple normativa, hay roles responsables y auditorías' },
+      { emoji: '🛡️', label: 'Cultura de data ethics', subtexto: 'Privacidad y uso ético son valores organizacionales activos' },
+    ],
+  },
 
-  // I — IA & Automatización
-  { id: 'I1', dimension: 'I', dimensionNombre: 'IA & Automatización', texto: '¿Nivel de adopción de IA generativa hoy?', opciones: ['No está en agenda', 'Uso individual espontáneo', 'Pilotos corporativos', 'Integrada en flujos'] },
-  { id: 'I2', dimension: 'I', dimensionNombre: 'IA & Automatización', texto: '¿Nivel de automatización de procesos internos?', opciones: ['Mayoritariamente manuales', 'Automatización básica', 'Integrados digitalmente', 'Hiperautomatización'] },
-  { id: 'I3', dimension: 'I', dimensionNombre: 'IA & Automatización', texto: '¿Qué tan preparados están los colaboradores para trabajar con IA?', opciones: ['No preparados', 'Solo técnicos', 'Habilidades crecientes', 'IA como amplificador'] },
-  { id: 'I4', dimension: 'I', dimensionNombre: 'IA & Automatización', texto: '¿Tienen postura formal sobre uso responsable de IA?', opciones: ['Sin postura', 'Conversaciones iniciales', 'Política documentada', 'Gobernanza de IA activa'] },
+  // ─── I — IA & Automatización ───
+  {
+    id: 'I1', dimension: 'I', dimensionNombre: 'IA & Automatización',
+    subdimension: 'Adopción de IA generativa',
+    tipo: 'single',
+    texto: '¿Cómo describe el nivel de adopción de herramientas de inteligencia artificial generativa en su organización hoy?',
+    contexto: '**McKinsey (2024):** el 65% de las organizaciones ya usa IA generativa en al menos una función. La brecha entre quienes la adoptan y quienes la ignoran se amplía cada trimestre.',
+    opciones: [
+      { emoji: '😶', label: 'No está en la agenda', subtexto: 'La IA es tema de noticias, no de herramientas en uso' },
+      { emoji: '🛠️', label: 'Uso individual espontáneo', subtexto: 'Algunos la usan por cuenta propia, sin lineamiento' },
+      { emoji: '🏢', label: 'Pilotos corporativos activos', subtexto: 'Proyectos piloto formales en una o más áreas' },
+      { emoji: '⚡', label: 'Integrada en flujos de trabajo', subtexto: 'La IA ya hace parte del trabajo cotidiano de varios equipos' },
+    ],
+  },
+  {
+    id: 'I2', dimension: 'I', dimensionNombre: 'IA & Automatización',
+    subdimension: 'Automatización de procesos internos',
+    tipo: 'single',
+    texto: '¿En qué nivel está la automatización de procesos en su organización?',
+    contexto: '**Deloitte Digital Pivots** incluye la automatización como uno de los 3 pilares fundacionales de la madurez digital. Sin ella, el talento gasta energía en tareas que no generan valor.',
+    opciones: [
+      { emoji: '📋', label: 'Procesos mayoritariamente manuales', subtexto: 'Flujos internos dependen de trabajo manual repetitivo' },
+      { emoji: '⚙️', label: 'Automatización básica', subtexto: 'Automatizaciones puntuales sin estrategia integral' },
+      { emoji: '🔗', label: 'Procesos integrados digitalmente', subtexto: 'Principales flujos digitalizados y parcialmente automatizados' },
+      { emoji: '🤖', label: 'Hiperautomatización en marcha', subtexto: 'IA, RPA y orquestación de procesos en varias áreas' },
+    ],
+  },
+  {
+    id: 'I3', dimension: 'I', dimensionNombre: 'IA & Automatización',
+    subdimension: 'Preparación del equipo para trabajar con IA',
+    tipo: 'scale',
+    texto: '¿Qué tan preparados están sus colaboradores para trabajar junto a sistemas de inteligencia artificial?',
+    contexto: '**World Economic Forum (2025):** el 44% de las habilidades actuales quedarán obsoletas en 5 años. Preparar a los equipos para colaborar con IA es la habilidad más urgente del mercado laboral.',
+    opciones: [
+      { emoji: '😰', label: 'No están preparados', subtexto: 'La mayoría teme a la IA o no sabe usarla' },
+      { emoji: '🌱', label: 'Solo los técnicos', subtexto: 'Solo perfiles de TI tienen capacidad real' },
+      { emoji: '📈', label: 'Habilidades crecientes', subtexto: 'Hay programas activos en marcha' },
+      { emoji: '🚀', label: 'IA como amplificador', subtexto: 'El equipo usa IA para potenciar productividad' },
+    ],
+  },
+  {
+    id: 'I4', dimension: 'I', dimensionNombre: 'IA & Automatización',
+    subdimension: 'Gobernanza y ética de IA',
+    tipo: 'single',
+    texto: '¿Su organización tiene una postura formal sobre cómo usar la IA de manera responsable?',
+    contexto: '**Gartner (2024):** el 79% de los líderes esperan políticas de IA responsable, pero menos del 30% las tiene formalizadas. Esta brecha crea riesgo reputacional y operativo creciente.',
+    opciones: [
+      { emoji: '🌫️', label: 'Sin postura definida', subtexto: 'No hay lineamientos sobre cuándo y cómo usar IA' },
+      { emoji: '💬', label: 'Conversaciones iniciales', subtexto: 'Se discute pero sin política formal aún' },
+      { emoji: '📄', label: 'Política documentada', subtexto: 'Guía de uso de IA aprobada y comunicada' },
+      { emoji: '🏛️', label: 'Gobernanza de IA activa', subtexto: 'Comité, principios éticos, auditorías y formación en uso responsable' },
+    ],
+  },
 
-  // T — Talento & Desarrollo
-  { id: 'T1', dimension: 'T', dimensionNombre: 'Talento & Desarrollo', texto: '¿Cómo identifican brechas de habilidades digitales?', opciones: ['No formalmente', 'Feedback informal', 'Evaluaciones periódicas', 'Monitoreo continuo'] },
-  { id: 'T2', dimension: 'T', dimensionNombre: 'Talento & Desarrollo', texto: 'Si necesitan cubrir un rol crítico digital mañana, ¿qué tan preparados están?', opciones: ['Sin alternativas internas', 'Potencial sin desarrollar', 'Planes de sucesión activos', 'Ecosistema propio'] },
-  { id: 'T3', dimension: 'T', dimensionNombre: 'Talento & Desarrollo', texto: '¿Qué tan integradas están las competencias digitales en evaluaciones de desempeño?', opciones: ['No incluidas', 'Mencionadas sin peso', 'Con peso significativo', 'Eje central'] },
-  { id: 'T4', dimension: 'T', dimensionNombre: 'Talento & Desarrollo', texto: '¿Qué rol juega RRHH en la agenda de transformación digital?', opciones: ['Administrativo', 'Ejecutor', 'Socio estratégico', 'Líder de la agenda'] },
+  // ─── T — Talento & Desarrollo ───
+  {
+    id: 'T1', dimension: 'T', dimensionNombre: 'Talento & Desarrollo',
+    subdimension: 'Identificación de brechas de habilidades',
+    tipo: 'single',
+    texto: '¿Cómo identifica su organización las brechas de habilidades digitales de sus equipos?',
+    contexto: '**IDC MaturityScape** evalúa la visibilidad de brechas como prerrequisito para cualquier estrategia de desarrollo. Sin diagnóstico, la formación es disparo al azar.',
+    opciones: [
+      { emoji: '🌫️', label: 'No lo hacemos formalmente', subtexto: 'Las brechas se conocen por intuición o cuando ya son problema' },
+      { emoji: '💬', label: 'Por feedback informal de líderes', subtexto: 'Jefes reportan necesidades sin metodología estructurada' },
+      { emoji: '📊', label: 'Con evaluaciones periódicas', subtexto: 'Hay assessments con cierta regularidad' },
+      { emoji: '🔄', label: 'Monitoreo continuo y sistemático', subtexto: 'Datos de desempeño, skills assessments y señales del mercado' },
+    ],
+  },
+  {
+    id: 'T2', dimension: 'T', dimensionNombre: 'Talento & Desarrollo',
+    subdimension: 'Banco de talento y movilidad interna',
+    tipo: 'scale',
+    texto: 'Si mañana necesita cubrir un rol crítico en tecnología o transformación digital, ¿qué tan preparada está internamente?',
+    contexto: '**Korn Ferry (2026):** la movilidad interna será la ventaja más subestimada de la próxima década. Desarrollar internamente es hasta 6x más rápido y rentable que contratar afuera.',
+    opciones: [
+      { emoji: '🔴', label: 'Sin alternativas internas', subtexto: 'Siempre buscamos afuera' },
+      { emoji: '🟡', label: 'Potencial sin desarrollar', subtexto: 'Hay talento pero sin planes formales' },
+      { emoji: '🔵', label: 'Planes de sucesión activos', subtexto: 'Rutas de carrera definidas para roles clave' },
+      { emoji: '⭐', label: 'Ecosistema propio', subtexto: 'Formamos internamente perfiles que el mercado busca' },
+    ],
+  },
+  {
+    id: 'T3', dimension: 'T', dimensionNombre: 'Talento & Desarrollo',
+    subdimension: 'Competencias digitales en evaluaciones de desempeño',
+    tipo: 'single',
+    texto: '¿Qué tan integradas están las competencias digitales en los procesos de evaluación de desempeño?',
+    contexto: '**McKinsey (2024):** menos del 20% de organizaciones tiene competencias digitales formalmente en sus evaluaciones. Lo que no se mide, no se desarrolla.',
+    opciones: [
+      { emoji: '❌', label: 'No están incluidas', subtexto: 'Las evaluaciones no contemplan habilidades digitales' },
+      { emoji: '📝', label: 'Mencionadas sin peso real', subtexto: 'Aparecen en el formulario pero no impactan decisiones' },
+      { emoji: '⚖️', label: 'Con peso significativo', subtexto: 'Criterios claros que afectan el desempeño medido' },
+      { emoji: '🏆', label: 'Eje central del desarrollo', subtexto: 'Guían planes individuales, promociones y compensación' },
+    ],
+  },
+  {
+    id: 'T4', dimension: 'T', dimensionNombre: 'Talento & Desarrollo',
+    subdimension: 'Rol estratégico de RRHH / Talento Humano',
+    tipo: 'single',
+    texto: '¿Qué rol juega su área de Recursos Humanos en la agenda de transformación digital?',
+    contexto: '**Deloitte Global Human Capital Trends (2024):** las organizaciones más maduras tienen un área de RRHH que diseña la estrategia de talento digital como palanca del negocio — no solo la administra.',
+    opciones: [
+      { emoji: '📂', label: 'Rol administrativo', subtexto: 'RRHH gestiona nómina y contratos, no lidera agenda digital' },
+      { emoji: '🎓', label: 'Ejecutor de formación', subtexto: 'Coordina programas que el negocio solicita' },
+      { emoji: '🔧', label: 'Socio estratégico en construcción', subtexto: 'RRHH está en la conversación digital con influencia creciente' },
+      { emoji: '🚀', label: 'Líder de la agenda de talento digital', subtexto: 'RRHH diseña la estrategia de capacidades alineada al negocio' },
+    ],
+  },
 
-  // F — Formación Continua
-  { id: 'F1', dimension: 'F', dimensionNombre: 'Formación Continua', texto: '¿Cómo describe el estado actual del aprendizaje?', opciones: ['Reactiva', 'Anual y puntual', 'Programas periódicos', 'Aprendizaje continuo integrado'] },
-  { id: 'F2', dimension: 'F', dimensionNombre: 'Formación Continua', texto: '¿Cómo miden impacto de la formación?', opciones: ['Encuesta de satisfacción', 'Prueba de conocimiento', 'Seguimiento en el puesto', 'Impacto en indicadores de negocio'] },
-  { id: 'F3', dimension: 'F', dimensionNombre: 'Formación Continua', texto: '¿Qué tan personalizada es la formación?', opciones: ['Un programa para todos', 'Segmentado por área', 'Rutas por rol y nivel', 'Personalización individual'] },
-  { id: 'F4', dimension: 'F', dimensionNombre: 'Formación Continua', texto: '¿El conocimiento se comparte entre colaboradores?', opciones: ['No circula', 'Conversaciones informales', 'Espacios formales de sharing', 'Organización que aprende junta'] },
+  // ─── F — Formación Continua ───
+  {
+    id: 'F1', dimension: 'F', dimensionNombre: 'Formación Continua',
+    subdimension: 'Estructura y frecuencia de la formación',
+    tipo: 'single',
+    texto: '¿Cómo describe el estado actual del aprendizaje en su organización? Piense en frecuencia, acceso y continuidad.',
+    contexto: '**Deloitte (2024):** las organizaciones de alta madurez tienen 5x más probabilidad de contar con aprendizaje continuo estructurado. La formación episódica no construye capacidades reales.',
+    opciones: [
+      { emoji: '❄️', label: 'Reactiva: solo cuando hay un problema', subtexto: 'Se capacita cuando ya es tarde o hay un requisito legal' },
+      { emoji: '📅', label: 'Anual y puntual', subtexto: 'Uno o dos eventos al año sin seguimiento' },
+      { emoji: '🗓️', label: 'Programas periódicos por área', subtexto: 'Planes con cierta regularidad y estructura' },
+      { emoji: '🔄', label: 'Aprendizaje continuo integrado', subtexto: 'Microlearning, comunidades, mentoring y actualización permanente' },
+    ],
+  },
+  {
+    id: 'F2', dimension: 'F', dimensionNombre: 'Formación Continua',
+    subdimension: 'Medición del impacto de la formación',
+    tipo: 'single',
+    texto: '¿Cómo mide su organización si los programas de formación generaron cambio real en el desempeño?',
+    contexto: '**Modelo Kirkpatrick** (estándar global de evaluación L&D): el 90% de organizaciones solo mide satisfacción (nivel 1). Las que miden impacto en negocio (nivel 4) obtienen hasta 3x más retorno de su inversión en formación.',
+    opciones: [
+      { emoji: '😊', label: 'Encuesta de satisfacción al final', subtexto: '"¿Le gustó el curso?" — el nivel más básico' },
+      { emoji: '📝', label: 'Prueba de conocimiento post-formación', subtexto: 'Se mide si aprendieron, no si lo aplican' },
+      { emoji: '📈', label: 'Seguimiento de aplicación en el puesto', subtexto: 'Se monitorea si el comportamiento cambió' },
+      { emoji: '💼', label: 'Impacto medido en indicadores de negocio', subtexto: 'La formación se vincula a métricas de productividad' },
+    ],
+  },
+  {
+    id: 'F3', dimension: 'F', dimensionNombre: 'Formación Continua',
+    subdimension: 'Personalización de rutas de aprendizaje',
+    tipo: 'scale',
+    texto: '¿Qué tan personalizada es la formación según el rol, nivel y brecha individual de cada colaborador?',
+    contexto: '**LinkedIn Learning Report (2025):** el 94% de los empleados permanecería más tiempo en una empresa que invierte en su desarrollo personalizado. Un programa para todos desperdicia presupuesto y pierde talento.',
+    opciones: [
+      { emoji: '📦', label: 'Un programa para todos', subtexto: 'Misma formación sin distinción de rol o nivel' },
+      { emoji: '📂', label: 'Segmentado por área', subtexto: 'Algo de diferenciación por departamento' },
+      { emoji: '🗺️', label: 'Rutas por rol y nivel', subtexto: 'Cada perfil tiene ruta de desarrollo definida' },
+      { emoji: '🎯', label: 'Personalización individual', subtexto: 'Planes ajustados a brechas y metas de cada persona' },
+    ],
+  },
+  {
+    id: 'F4', dimension: 'F', dimensionNombre: 'Formación Continua',
+    subdimension: 'Aprendizaje entre pares',
+    tipo: 'single',
+    texto: '¿En qué medida el conocimiento se comparte horizontalmente entre colaboradores, más allá de programas formales?',
+    contexto: '**BCG (2024):** el aprendizaje social entre pares genera hasta el 70% del desarrollo real de habilidades en organizaciones de alto rendimiento. Es el activo más subutilizado en L&D.',
+    opciones: [
+      { emoji: '🏝️', label: 'El conocimiento no circula', subtexto: 'Cada quien aprende solo; no hay cultura de compartir' },
+      { emoji: '💬', label: 'Conversaciones informales', subtexto: 'Se comparte espontáneamente pero sin estructura' },
+      { emoji: '🎙️', label: 'Espacios formales de sharing', subtexto: 'Comunidades de práctica, talks internos, mentoring estructurado' },
+      { emoji: '🌐', label: 'Organización que aprende junta', subtexto: 'Aprendizaje entre pares es cultura medida y fomentada' },
+    ],
+  },
 ];
 
+// ─── Scoring ───
 export function calcularScores(respuestas: Record<string, number>): { dimensiones: Record<string, number>; overall: number; nivel: string } {
   const dims = ['L', 'C', 'D', 'I', 'T', 'F'];
   const dimensiones: Record<string, number> = {};
-  
+
   for (const dim of dims) {
     const keys = [1, 2, 3, 4].map(i => `${dim}${i}`);
     const total = keys.reduce((sum, k) => sum + (respuestas[k] ?? 0), 0);
-    // Max per dimension = 4 questions * 3 = 12, normalize to 100
     dimensiones[dim] = Math.round((total / 12) * 100);
   }
-  
+
   const overall = Math.round(Object.values(dimensiones).reduce((a, b) => a + b, 0) / 6);
-  
+
   let nivel: string;
   if (overall < 25) nivel = 'Emergente';
   else if (overall < 50) nivel = 'En Transición';
   else if (overall < 75) nivel = 'En Desarrollo';
   else nivel = 'Avanzado';
-  
+
   return { dimensiones, overall, nivel };
 }
 
