@@ -287,11 +287,87 @@ export const PREGUNTAS_IND: PreguntaKSA[] = [
 
 // ═══════════════ SCORING ═══════════════
 
-const PESOS: Record<TipoPregunta, number> = { K: 0.25, S: 0.50, A: 0.25 };
-
 export function scoreDimension(respK: number, respS: number, respA: number): number {
-  const raw = respK * PESOS.K + respS * PESOS.S + respA * PESOS.A;
+  const raw = respK * 0.25 + respS * 0.50 + respA * 0.25;
   return Math.round((raw / 3) * 100);
+}
+
+// DIA has special scoring with prompt (P) component
+export function scoreDIA(K: number, P: number, S: number, A: number): number {
+  return Math.round(((K * 0.20) + (P * 0.30) + (S * 0.35) + (A * 0.15)) / 3 * 100);
+}
+
+// ═══════════════ PROMPT EVALUATION ═══════════════
+
+export interface PromptEvaluation {
+  criterios: { c1: number; c2: number; c3: number; c4: number; c5: number };
+  total: number;
+  score: number;
+}
+
+export function evaluarPrompt(texto: string): PromptEvaluation {
+  const palabras = texto.trim().split(/\s+/).filter(w => w.length > 0);
+  const lower = texto.toLowerCase();
+
+  const c1 = palabras.length >= 30 ? 1 : 0;
+
+  const ctxPalabras = ['para','porque','ya que','con el fin','audiencia',
+    'gerente','equipo','cliente','propósito','objetivo','contexto',
+    'trimestre','resultados','ventas','presentación','dirigido'];
+  const c2 = ctxPalabras.some(p => lower.includes(p)) ? 1 : 0;
+
+  const fmtPalabras = ['formato','estructura','puntos','bullet','lista',
+    'párrafo','tabla','resumen','máximo','mínimo','palabras','secciones',
+    'incluye','incluir','organiza','divide','título','corto','breve',
+    'detallado','conciso'];
+  const c3 = fmtPalabras.some(p => lower.includes(p)) ? 1 : 0;
+
+  const tonoPalabras = ['tono','formal','informal','profesional','ejecutivo',
+    'claro','directo','simple','técnico','persuasivo','neutral','amigable',
+    'serio','objetivo','lenguaje','estilo','actúa como','eres un','eres una',
+    'actua como','imagina que'];
+  const c4 = tonoPalabras.some(p => lower.includes(p)) ? 1 : 0;
+
+  const tieneVariables = /\[.*?\]|\{.*?\}|<.*?>/.test(texto);
+  const datosPalabras = ['último trimestre','q1','q2','q3','q4','%',
+    'millones','miles','cifras','datos','métricas','kpi','indicadores','números'];
+  const c5 = (tieneVariables || datosPalabras.some(p => lower.includes(p))) ? 1 : 0;
+
+  const total = c1 + c2 + c3 + c4 + c5;
+  const score = total <= 1 ? 0 : total === 2 ? 1 : total === 3 ? 2 : 3;
+
+  return { criterios: { c1, c2, c3, c4, c5 }, total, score };
+}
+
+export const PROMPT_CRITERIOS_LABELS = [
+  { key: 'c1', label: 'Longitud y desarrollo' },
+  { key: 'c2', label: 'Contexto explícito (propósito, audiencia)' },
+  { key: 'c3', label: 'Formato o estructura solicitada' },
+  { key: 'c4', label: 'Tono o estilo especificado' },
+  { key: 'c5', label: 'Datos o variables concretas' },
+];
+
+export const PROMPT_NIVELES: Record<number, { nivel: string; mensaje: string }> = {
+  0: {
+    nivel: 'Iniciando en prompting',
+    mensaje: 'Tu prompt es muy básico para esta tarea. Los prompts efectivos van más allá de describir la tarea — especifican el formato, el tono, la audiencia y los datos relevantes. ¿Para quién es el resumen? ¿Cuántas páginas? ¿Qué tono debe tener?',
+  },
+  1: {
+    nivel: 'Prompting básico',
+    mensaje: 'Buen comienzo. Tu prompt da algo de contexto, pero le falta especificar el formato esperado y el tono de la respuesta.',
+  },
+  2: {
+    nivel: 'Prompting intermedio',
+    mensaje: 'Sólido. Tu prompt tiene varios elementos que ayudan a la IA a entender la tarea. Para llevarlo al siguiente nivel, especifica el tono exacto o usa marcadores de variables [como estos].',
+  },
+  3: {
+    nivel: 'Prompting avanzado',
+    mensaje: 'Excelente prompt. Tienes claro cómo comunicarte con una IA — contexto, formato, tono y datos específicos. Eso te pone por encima del 80% de los usuarios de IA en el mercado.',
+  },
+};
+
+export function getPromptNivelLabel(score: number): string {
+  return score === 0 ? 'Iniciando' : score === 1 ? 'Básico' : score === 2 ? 'Intermedio' : 'Avanzado';
 }
 
 export function scoreGeneral(scores: Record<string, number>): number {
