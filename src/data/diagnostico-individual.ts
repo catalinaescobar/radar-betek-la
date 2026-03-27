@@ -387,7 +387,12 @@ export function calcularScoresInd(
     const K = respuestas[`${dim.id}-K`] ?? 0;
     const S = respuestas[`${dim.id}-S`] ?? 0;
     const A = respuestas[`${dim.id}-A`] ?? 0;
-    dimensiones[dim.id] = scoreDimension(K, S, A);
+    if (dim.id === 'DIA') {
+      const P = respuestas[`${dim.id}-P`] ?? 0;
+      dimensiones[dim.id] = scoreDIA(K, P, S, A);
+    } else {
+      dimensiones[dim.id] = scoreDimension(K, S, A);
+    }
   }
 
   return { dimensiones, overall: scoreGeneral(dimensiones) };
