@@ -17,13 +17,13 @@ export interface Pregunta {
   opciones: Opcion[];
 }
 
-export const DIMENSIONES: Record<string, { nombre: string; icon: string; color: string }> = {
-  L: { nombre: 'Liderazgo Digital', icon: '🎯', color: '#6C46EB' },
-  C: { nombre: 'Cultura & Cambio', icon: '🧬', color: '#00C98D' },
-  D: { nombre: 'Datos & Analítica', icon: '📊', color: '#F9B32A' },
-  I: { nombre: 'IA & Automatización', icon: '🤖', color: '#FF6B8A' },
-  T: { nombre: 'Talento & Desarrollo', icon: '👥', color: '#00C98D' },
-  F: { nombre: 'Formación Continua', icon: '🎓', color: '#A78BFA' },
+export const DIMENSIONES: Record<string, { nombre: string; icon: string; color: string; central?: boolean }> = {
+  I: { nombre: 'IA en Operación', icon: '🤖', color: '#FF6B8A', central: true },
+  L: { nombre: 'Liderazgo para la Era de la IA', icon: '🎯', color: '#6C46EB' },
+  C: { nombre: 'Cultura de Adopción de IA', icon: '🧬', color: '#00C98D' },
+  D: { nombre: 'Alfabetismo en Datos como base de la IA', icon: '📊', color: '#F9B32A' },
+  T: { nombre: 'Talento Preparado para la IA', icon: '👥', color: '#00C98D' },
+  F: { nombre: 'Aprendizaje Continuo en IA', icon: '🎓', color: '#A78BFA' },
 };
 
 export const PREGUNTAS: Pregunta[] = [
@@ -366,20 +366,27 @@ export function calcularScores(respuestas: Record<string, number>): { dimensione
   const overall = Math.round(Object.values(dimensiones).reduce((a, b) => a + b, 0) / 6);
 
   let nivel: string;
-  if (overall < 25) nivel = 'Emergente';
-  else if (overall < 50) nivel = 'En Transición';
-  else if (overall < 75) nivel = 'En Desarrollo';
-  else nivel = 'Avanzado';
+  if (overall <= 27) nivel = 'IA Ausente';
+  else if (overall <= 51) nivel = 'IA Explorando';
+  else if (overall <= 74) nivel = 'IA Adoptando';
+  else nivel = 'IA Liderando';
 
   return { dimensiones, overall, nivel };
 }
 
+export function getNivelOrg(score: number): { emoji: string; nivel: string; mensaje: string; color: string } {
+  if (score <= 27) return { emoji: '🔴', nivel: 'IA Ausente', mensaje: 'Su organización aún no ha incorporado la IA en sus procesos ni en su cultura', color: 'text-red-400' };
+  if (score <= 51) return { emoji: '🟡', nivel: 'IA Explorando', mensaje: 'Hay iniciativas aisladas pero sin estrategia ni preparación del equipo', color: 'text-warning' };
+  if (score <= 74) return { emoji: '🔵', nivel: 'IA Adoptando', mensaje: 'Tienen bases sólidas pero las brechas de talento frenan el potencial real', color: 'text-primary' };
+  return { emoji: '🟢', nivel: 'IA Liderando', mensaje: 'Su organización está entre las más preparadas del mercado latinoamericano', color: 'text-success' };
+}
+
 export function getNivelColor(nivel: string): string {
   switch (nivel) {
-    case 'Emergente': return 'destructive';
-    case 'En Transición': return 'warning';
-    case 'En Desarrollo': return 'primary';
-    case 'Avanzado': return 'success';
+    case 'IA Ausente': return 'destructive';
+    case 'IA Explorando': return 'warning';
+    case 'IA Adoptando': return 'primary';
+    case 'IA Liderando': return 'success';
     default: return 'muted';
   }
 }
