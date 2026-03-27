@@ -234,18 +234,29 @@ export default function DiagnosticoIndividualPage() {
   const [linkSaving, setLinkSaving] = useState(false);
   const { toast } = useToast();
 
-  // Validate token on mount
+  // Validate token on mount — supports invitation tokens and empresa_id as shareable link
   useEffect(() => {
     if (!token) return;
     const validateToken = async () => {
-      const { data } = await supabase
+      // First try as invitation token
+      const { data: invData } = await supabase
         .from('invitaciones')
         .select('empresa_id')
         .eq('token', token)
         .eq('usada', false)
         .maybeSingle();
-      if (data?.empresa_id) {
-        setTokenEmpresaId(data.empresa_id);
+      if (invData?.empresa_id) {
+        setTokenEmpresaId(invData.empresa_id);
+        return;
+      }
+      // Then try as empresa_id directly (shareable company link)
+      const { data: empData } = await supabase
+        .from('empresas')
+        .select('id')
+        .eq('id', token)
+        .maybeSingle();
+      if (empData?.id) {
+        setTokenEmpresaId(empData.id);
       }
     };
     validateToken();
