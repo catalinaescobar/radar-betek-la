@@ -10,6 +10,21 @@ import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
 import { trackEvento } from '@/lib/tracking';
 import type { User } from '@supabase/supabase-js';
+import type { Json } from '@/integrations/supabase/types';
+
+interface Referido {
+  id: string;
+  nombre_colaborador: string;
+  nombre_empresa: string;
+  contacto_nombre: string | null;
+  contacto_email: string;
+  contacto_whatsapp: string | null;
+  score_colaborador: number | null;
+  nivel_colaborador: string | null;
+  tipo_rol: string | null;
+  estado: string | null;
+  created_at: string;
+}
 
 interface DiagnosticoOrg {
   id: string;
@@ -99,6 +114,8 @@ export default function DashboardPage() {
   const [empresa, setEmpresa] = useState<{ nombre: string; plan: string } | null>(null);
   const [diagnosticos, setDiagnosticos] = useState<DiagnosticoOrg[]>([]);
   const [diagInds, setDiagInds] = useState<DiagnosticoInd[]>([]);
+  const [referidos, setReferidos] = useState<Referido[]>([]);
+  const [isAdminBetek, setIsAdminBetek] = useState(false);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
@@ -150,6 +167,22 @@ export default function DashboardPage() {
           setDiagInds((indData as DiagnosticoInd[]) || []);
         }
       }
+
+      // Check if admin_betek and fetch referidos
+      const { data: roles } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id);
+      const isBetek = roles?.some(r => r.role === 'admin_betek') ?? false;
+      setIsAdminBetek(isBetek);
+      if (isBetek) {
+        const { data: refData } = await supabase
+          .from('referidos' as any)
+          .select('*')
+          .order('created_at', { ascending: false });
+        setReferidos((refData as unknown as Referido[]) || []);
+      }
+
       setLoading(false);
     };
     fetchData();
@@ -158,6 +191,20 @@ export default function DashboardPage() {
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate('/login');
+  };
+
+  const timeAgo = (dateStr: string) => {
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const hours = Math.floor(diff / 3600000);
+    if (hours < 1) return 'hace minutos';
+    if (hours < 24) return `hace ${hours}h`;
+    const days = Math.floor(hours / 24);
+    return `hace ${days}d`;
+  };
+
+  const updateReferidoEstado = async (id: string, estado: string) => {
+    await supabase.from('referidos' as any).update({ estado } as any).eq('id', id);
+    setReferidos(prev => prev.map(r => r.id === id ? { ...r, estado } : r));
   };
 
   if (loading) {
@@ -325,6 +372,64 @@ export default function DashboardPage() {
                       </tr>
                     );
                   })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+        {/* Referidos panel for admin_betek */}
+        {isAdminBetek && referidos.length > 0 && (
+          <div className="rounded-lg bg-card p-6 border border-border">
+            <h3 className="font-heading text-lg font-bold text-foreground mb-4">🎯 Referidos por contactar</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-left py-2 text-muted-foreground font-medium">Empresa</th>
+                    <th className="text-left py-2 text-muted-foreground font-medium">Contacto</th>
+                    <th className="text-left py-2 text-muted-foreground font-medium">Email</th>
+                    <th className="text-left py-2 text-muted-foreground font-medium">Score</th>
+                    <th className="text-left py-2 text-muted-foreground font-medium">Estado</th>
+                    <th className="text-left py-2 text-muted-foreground font-medium">Fecha</th>
+                    <th className="text-left py-2 text-muted-foreground font-medium">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {referidos.map(r => (
+                    <tr key={r.id} className="border-b border-border/50">
+                      <td className="py-3 text-foreground font-medium">{r.nombre_empresa}</td>
+                      <td className="py-3 text-foreground">{r.contacto_nombre || r.nombre_colaborador}</td>
+                      <td className="py-3 text-muted-foreground">{r.contacto_email}</td>
+                      <td className="py-3 font-bold text-foreground">
+                        {r.score_colaborador !== null ? `${r.score_colaborador}/100` : '—'}
+                        {r.nivel_colaborador && <span className="text-xs text-muted-foreground ml-1">— {r.nivel_colaborador}</span>}
+                      </td>
+                      <td className="py-3">
+                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                          r.estado === 'pendiente' ? 'bg-warning/10 text-warning' :
+                          r.estado === 'contactado' ? 'bg-primary/10 text-primary' :
+                          'bg-success/10 text-success'
+                        }`}>
+                          {r.estado}
+                        </span>
+                      </td>
+                      <td className="py-3 text-muted-foreground">{timeAgo(r.created_at)}</td>
+                      <td className="py-3">
+                        <div className="flex gap-1">
+                          {r.estado === 'pendiente' && (
+                            <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => updateReferidoEstado(r.id, 'contactado')}>
+                              Contactado
+                            </Button>
+                          )}
+                          {(r.estado === 'pendiente' || r.estado === 'contactado') && (
+                            <Button size="sm" variant="outline" className="text-xs h-7" onClick={() => updateReferidoEstado(r.id, 'convertido')}>
+                              Convertido
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

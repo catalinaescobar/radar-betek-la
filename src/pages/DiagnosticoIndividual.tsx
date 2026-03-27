@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { trackEvento } from '@/lib/tracking';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,189 @@ function RadarChartInd({ data }: { data: { dimension: string; label: string; val
         <Tooltip contentStyle={{ backgroundColor: 'hsl(216, 40%, 7%)', border: '1px solid hsl(255, 82%, 60%, 0.2)', borderRadius: '8px', color: '#fff', fontFamily: 'DM Sans' }} />
       </RechartsRadar>
     </ResponsiveContainer>
+  );
+}
+
+type ReferidoState = 'idle' | 'form' | 'sending' | 'sent';
+
+interface QueSigueSectionProps {
+  linkInput: string;
+  setLinkInput: (v: string) => void;
+  linkError: string;
+  setLinkError: (v: string) => void;
+  linkSaving: boolean;
+  handleLinkSubmit: () => void;
+  getWhatsAppUrl: () => string;
+  getMailtoUrl: () => string;
+  resultados: { scores: ReturnType<typeof calcularScoresInd>; nivel: ReturnType<typeof getNivelInd>; alertas: any[] } | null;
+  rol: TipoRol | null;
+  respuestas: Record<string, number>;
+}
+
+function QueSigueSection({
+  linkInput, setLinkInput, linkError, setLinkError, linkSaving, handleLinkSubmit,
+  getWhatsAppUrl, getMailtoUrl, resultados, rol, respuestas,
+}: QueSigueSectionProps) {
+  const [referidoState, setReferidoState] = useState<ReferidoState>('idle');
+  const [referidoEmail, setReferidoEmail] = useState('');
+  const [formData, setFormData] = useState({
+    nombre: '', empresa: '', contacto_nombre: '', email: '', whatsapp: '',
+  });
+  const { toast } = useToast();
+
+  const activeDims = rol ? DIMENSIONES_IND.filter(d => d.roles.includes(rol)) : [];
+  const weakestDim = activeDims.length > 0 && resultados
+    ? activeDims.reduce((min, d) => {
+        const score = resultados.scores.dimensiones[d.id] ?? 100;
+        const minScore = resultados.scores.dimensiones[min.id] ?? 100;
+        return score < minScore ? d : min;
+      }, activeDims[0])
+    : null;
+
+  const handleReferidoSubmit = async () => {
+    if (!formData.nombre.trim() || !formData.empresa.trim() || !formData.email.trim()) {
+      toast({ title: 'Completa los campos obligatorios', variant: 'destructive' });
+      return;
+    }
+    setReferidoState('sending');
+    try {
+      await supabase.from('referidos' as any).insert([{
+        nombre_colaborador: formData.nombre.trim(),
+        nombre_empresa: formData.empresa.trim(),
+        contacto_nombre: formData.contacto_nombre.trim() || null,
+        contacto_email: formData.email.trim(),
+        contacto_whatsapp: formData.whatsapp.trim() || null,
+        score_colaborador: resultados?.scores.overall ?? null,
+        nivel_colaborador: resultados?.nivel.nivel ?? null,
+        tipo_rol: rol,
+        scores_dimensiones: resultados?.scores.dimensiones ?? null,
+      }]);
+      setReferidoEmail(formData.email.trim());
+      setReferidoState('sent');
+      trackEvento('referido_enviado', { metadata: { empresa: formData.empresa } });
+    } catch {
+      toast({ title: 'Error al enviar', description: 'Intenta de nuevo.', variant: 'destructive' });
+      setReferidoState('form');
+    }
+  };
+
+  return (
+    <div className="rounded-lg border border-border bg-card p-8">
+      <h3 className="font-heading text-xl font-bold text-foreground mb-2">
+        Tu diagnóstico está listo — pero no está guardado
+      </h3>
+      <p className="text-muted-foreground mb-6 leading-relaxed">
+        Si cierras esta pestaña, tu resultado desaparece. Para guardarlo, compararte con tu equipo y recibir un plan de formación personalizado en IA, tu empresa necesita tener una cuenta en BeTek Radar IA.
+      </p>
+
+      <div className="grid md:grid-cols-2 gap-6">
+        {/* Left: Enter link */}
+        <div className="rounded-lg border border-border bg-background p-5">
+          <h4 className="font-heading font-bold text-foreground mb-2">¿Ya tienes el link de tu empresa?</h4>
+          <p className="text-sm text-muted-foreground mb-3">Pégalo aquí para guardar tu resultado automáticamente.</p>
+          <div className="space-y-3">
+            <Input
+              placeholder="Pega tu link o token aquí"
+              value={linkInput}
+              onChange={e => { setLinkInput(e.target.value); setLinkError(''); }}
+            />
+            {linkError && <p className="text-xs text-destructive">{linkError}</p>}
+            <Button className="w-full" onClick={handleLinkSubmit} disabled={!linkInput.trim() || linkSaving}>
+              {linkSaving ? 'Verificando...' : 'Ingresar link ›'}
+            </Button>
+          </div>
+        </div>
+
+        {/* Right: Two options */}
+        <div className="rounded-lg border border-border bg-background p-5">
+          <h4 className="font-heading font-bold text-foreground mb-4">¿Tu empresa aún no tiene cuenta en BeTek Radar IA?</h4>
+
+          {referidoState === 'idle' && (
+            <div className="grid grid-cols-2 gap-3">
+              <div className="text-center">
+                <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
+                  Te abrimos un mensaje listo para enviar a tu área de RRHH o a quien toma decisiones de formación.
+                </p>
+                <div className="space-y-2">
+                  <Button variant="outline" size="sm" className="w-full text-xs" onClick={() => window.open(getWhatsAppUrl(), '_blank')}>
+                    📱 WhatsApp ›
+                  </Button>
+                  <Button variant="outline" size="sm" className="w-full text-xs" onClick={() => window.open(getMailtoUrl(), '_blank')}>
+                    ✉️ Correo ›
+                  </Button>
+                </div>
+                <p className="text-[10px] text-muted-foreground mt-2">Avisar a mi RRHH</p>
+              </div>
+              <div className="text-center border-l border-border pl-3">
+                <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
+                  Déjanos el contacto de tu empresa y un especialista BeTek los llamará con tu resultado.
+                </p>
+                <Button size="sm" className="w-full text-xs" onClick={() => setReferidoState('form')}>
+                  Que BeTek los contacte ›
+                </Button>
+                <p className="text-[10px] text-muted-foreground mt-2">Un especialista los llama</p>
+              </div>
+            </div>
+          )}
+
+          {referidoState === 'form' && (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground mb-2">Cuéntanos sobre tu empresa</p>
+              <div>
+                <label className="text-xs text-muted-foreground">Tu nombre *</label>
+                <Input value={formData.nombre} onChange={e => setFormData(p => ({ ...p, nombre: e.target.value }))} placeholder="Tu nombre" />
+              </div>
+              <div>
+                <label className="text-xs text-muted-foreground">Nombre de la empresa *</label>
+                <Input value={formData.empresa} onChange={e => setFormData(p => ({ ...p, empresa: e.target.value }))} placeholder="Nombre de la empresa" />
+              </div>
+              <div>
+                <label className="text-xs text-muted-foreground">¿Quién toma decisiones de formación?</label>
+                <Input value={formData.contacto_nombre} onChange={e => setFormData(p => ({ ...p, contacto_nombre: e.target.value }))} placeholder="Nombre del contacto (opcional)" />
+              </div>
+              <div>
+                <label className="text-xs text-muted-foreground">Correo de contacto de RRHH o ese líder *</label>
+                <Input type="email" value={formData.email} onChange={e => setFormData(p => ({ ...p, email: e.target.value }))} placeholder="correo@empresa.com" />
+              </div>
+              <div>
+                <label className="text-xs text-muted-foreground">WhatsApp de contacto (opcional)</label>
+                <Input value={formData.whatsapp} onChange={e => setFormData(p => ({ ...p, whatsapp: e.target.value }))} placeholder="+57 300 ..." />
+              </div>
+              <Button className="w-full" onClick={handleReferidoSubmit} disabled={!formData.nombre.trim() || !formData.empresa.trim() || !formData.email.trim()}>
+                Enviar — que los contacten ›
+              </Button>
+              <p className="text-[10px] text-muted-foreground text-center">🔒 Solo usamos esta información para contactar a tu empresa. No hacemos spam.</p>
+              <button className="text-xs text-muted-foreground hover:text-foreground text-center w-full" onClick={() => setReferidoState('idle')}>← Volver</button>
+            </div>
+          )}
+
+          {referidoState === 'sending' && (
+            <div className="text-center py-6">
+              <p className="text-sm text-muted-foreground">Enviando...</p>
+            </div>
+          )}
+
+          {referidoState === 'sent' && (
+            <div className="text-center py-4 space-y-3">
+              <span className="text-3xl block">✅</span>
+              <h4 className="font-heading font-bold text-foreground">¡Listo! Le avisamos a tu empresa.</h4>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Un especialista BeTek contactará a <span className="text-foreground font-medium">{referidoEmail}</span> en las próximas 24 horas con tu resultado y una propuesta para diagnosticar a todo el equipo.
+              </p>
+              <p className="text-xs text-muted-foreground mt-3">Mientras tanto, puedes compartir también este resultado directamente con tu RRHH:</p>
+              <div className="flex gap-2 justify-center">
+                <Button variant="outline" size="sm" onClick={() => window.open(getWhatsAppUrl(), '_blank')}>
+                  📱 WhatsApp
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => window.open(getMailtoUrl(), '_blank')}>
+                  ✉️ Correo
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -489,60 +673,19 @@ export default function DiagnosticoIndividualPage() {
 
         {/* ═══════════════ "QUÉ SIGUE" SECTION (Route A only) ═══════════════ */}
         {!savedToCompany && (
-          <div className="rounded-lg border border-border bg-card p-8">
-            <h3 className="font-heading text-xl font-bold text-foreground mb-2">
-              Tu diagnóstico está listo — pero no está guardado
-            </h3>
-            <p className="text-muted-foreground mb-6 leading-relaxed">
-              Si cierras esta pestaña, tu resultado desaparece. Para guardarlo, compararte con tu equipo y recibir un plan de formación personalizado en IA, tu empresa necesita tener una cuenta en BeTek Radar IA.
-            </p>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Left: Enter link */}
-              <div className="rounded-lg border border-border bg-background p-5">
-                <h4 className="font-heading font-bold text-foreground mb-3">¿Ya tienes el link de tu empresa?</h4>
-                <div className="space-y-3">
-                  <Input
-                    placeholder="Pega tu link o token aquí"
-                    value={linkInput}
-                    onChange={e => { setLinkInput(e.target.value); setLinkError(''); }}
-                  />
-                  {linkError && <p className="text-xs text-destructive">{linkError}</p>}
-                  <Button
-                    className="w-full"
-                    onClick={handleLinkSubmit}
-                    disabled={!linkInput.trim() || linkSaving}
-                  >
-                    {linkSaving ? 'Verificando...' : 'Ingresar link ›'}
-                  </Button>
-                </div>
-              </div>
-
-              {/* Right: Send to HR */}
-              <div className="rounded-lg border border-border bg-background p-5">
-                <h4 className="font-heading font-bold text-foreground mb-3">¿Tu empresa aún no tiene cuenta?</h4>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Comparte tu resultado con tu área de RRHH para que conozcan BeTek Radar IA.
-                </p>
-                <div className="space-y-2">
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => window.open(getWhatsAppUrl(), '_blank')}
-                  >
-                    📱 Enviar por WhatsApp ›
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => window.open(getMailtoUrl(), '_blank')}
-                  >
-                    ✉️ Enviar por correo ›
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <QueSigueSection
+            linkInput={linkInput}
+            setLinkInput={setLinkInput}
+            linkError={linkError}
+            setLinkError={setLinkError}
+            linkSaving={linkSaving}
+            handleLinkSubmit={handleLinkSubmit}
+            getWhatsAppUrl={getWhatsAppUrl}
+            getMailtoUrl={getMailtoUrl}
+            resultados={resultados}
+            rol={rol}
+            respuestas={respuestas}
+          />
         )}
 
         {savedToCompany && (

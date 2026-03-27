@@ -288,6 +288,51 @@ export type Database = {
           },
         ]
       }
+      referidos: {
+        Row: {
+          contacto_email: string
+          contacto_nombre: string | null
+          contacto_whatsapp: string | null
+          created_at: string | null
+          estado: string | null
+          id: string
+          nivel_colaborador: string | null
+          nombre_colaborador: string
+          nombre_empresa: string
+          score_colaborador: number | null
+          scores_dimensiones: Json | null
+          tipo_rol: string | null
+        }
+        Insert: {
+          contacto_email: string
+          contacto_nombre?: string | null
+          contacto_whatsapp?: string | null
+          created_at?: string | null
+          estado?: string | null
+          id?: string
+          nivel_colaborador?: string | null
+          nombre_colaborador: string
+          nombre_empresa: string
+          score_colaborador?: number | null
+          scores_dimensiones?: Json | null
+          tipo_rol?: string | null
+        }
+        Update: {
+          contacto_email?: string
+          contacto_nombre?: string | null
+          contacto_whatsapp?: string | null
+          created_at?: string | null
+          estado?: string | null
+          id?: string
+          nivel_colaborador?: string | null
+          nombre_colaborador?: string
+          nombre_empresa?: string
+          score_colaborador?: number | null
+          scores_dimensiones?: Json | null
+          tipo_rol?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
