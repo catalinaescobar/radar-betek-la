@@ -124,7 +124,7 @@ export default function Index() {
       <section className="px-6 py-16 md:py-20 bg-card">
         <div className="max-w-5xl mx-auto">
           <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-foreground text-center mb-3">
-            Dos instrumentos. Un solo radar.
+            Dos instrumentos. Un solo radar IA.
           </h2>
           <p className="text-muted-foreground text-center mb-10 max-w-2xl mx-auto text-sm leading-relaxed">
             El diagnóstico organizacional mide la percepción estratégica.
@@ -205,7 +205,7 @@ export default function Index() {
       <section className="px-6 py-16 md:py-20">
         <div className="max-w-4xl mx-auto">
           <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-foreground text-center mb-12">
-            Así funciona BeTek Radar
+            Así funciona BeTek Radar IA
           </h2>
 
           <div className="grid md:grid-cols-3 gap-8">
@@ -266,7 +266,7 @@ export default function Index() {
       <section id="planes" className="px-6 py-16 md:py-20">
         <div className="max-w-5xl mx-auto">
           <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-foreground text-center mb-3">
-            Planes BeTek Radar
+            Planes BeTek Radar IA
           </h2>
           <p className="text-muted-foreground text-center mb-10">
             Empieza gratis. Escala cuando veas el valor.

@@ -218,7 +218,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className="rounded-lg bg-card p-6 border border-border">
-                <h3 className="font-heading text-lg font-bold text-foreground mb-4">Radar de madurez</h3>
+                <h3 className="font-heading text-lg font-bold text-foreground mb-4">Radar de preparación para la IA</h3>
                 <RadarChart scores={lastScores} />
               </div>
             </div>
