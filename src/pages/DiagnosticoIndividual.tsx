@@ -220,7 +220,8 @@ type Phase = 'intro' | 'rol' | 'preguntas' | 'resultado';
 
 export default function DiagnosticoIndividualPage() {
   const [searchParams] = useSearchParams();
-  const token = searchParams.get('token');
+  const { companyToken } = useParams<{ companyToken?: string }>();
+  const token = searchParams.get('token') || companyToken || null;
   const [phase, setPhase] = useState<Phase>('intro');
   const [rol, setRol] = useState<TipoRol | null>(null);
   const [currentQ, setCurrentQ] = useState(0);
