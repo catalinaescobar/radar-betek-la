@@ -483,7 +483,10 @@ export default function DiagnosticoIndividualPage() {
                 ¿Qué tan preparado/a estás para trabajar con IA?
               </h1>
               <p className="text-muted-foreground leading-relaxed">
-                Descubre tu perfil de habilidades digitales según tu rol — en 5 minutos y de forma gratuita.
+                El mercado laboral está cambiando más rápido que nunca. ¿Sabes exactamente dónde estás parado frente a la IA?
+              </p>
+              <p className="text-muted-foreground leading-relaxed mt-2">
+                En 5 minutos descubres tu nivel real — y qué necesitas para no quedarte atrás.
               </p>
             </div>
 
@@ -833,6 +836,19 @@ export default function DiagnosticoIndividualPage() {
             </h2>
           </div>
           <p className="text-muted-foreground mt-2 max-w-lg mx-auto">{nivel.mensaje}</p>
+
+          {/* Urgency message by level */}
+          <div className="mt-4 max-w-lg mx-auto rounded-lg border border-primary/20 bg-primary/5 p-4">
+            <p className="text-sm text-foreground/90 leading-relaxed">
+              {scores.overall <= 30
+                ? 'El 67% de los trabajadores en tu sector ya está usando IA en su día a día. Hay una brecha concreta que cerrar — y BeTek tiene los programas para hacerlo.'
+                : scores.overall <= 55
+                ? 'Estás por encima del promedio, pero el 44% de las habilidades actuales quedarán obsoletas en 5 años (WEF, 2025). El momento de profundizar es ahora.'
+                : scores.overall <= 75
+                ? 'Tienes un perfil sólido. El siguiente nivel es convertirte en referente de IA en tu equipo — y multiplicar ese conocimiento.'
+                : 'Estás entre el 20% más preparado del mercado laboral para la era de la IA. ¿Tu empresa sabe lo que tiene en ti?'}
+            </p>
+          </div>
         </div>
 
         {/* Radar */}
@@ -840,6 +856,43 @@ export default function DiagnosticoIndividualPage() {
           <h3 className="font-heading font-bold text-foreground mb-4">Tu radar de preparación para la IA</h3>
           <RadarChartInd data={radarData} />
         </div>
+
+        {/* How do you compare section */}
+        {!savedToCompany && (
+          <div className="rounded-lg border border-border bg-card p-6 space-y-4">
+            <h3 className="font-heading text-lg font-bold text-foreground">¿Cómo estás vs tu equipo?</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Tu resultado es solo una parte del panorama. Las empresas que más crecen son las que conocen el nivel real de todo su equipo — no solo el de uno.
+            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Si tu empresa aún no usa BeTek Radar IA, puedes ser tú quien lo proponga.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => {
+                  const msg = encodeURIComponent(
+                    `Hola, acabo de hacer el diagnóstico de preparación para la IA de BeTek Radar y obtuve un score de ${scores.overall}/100 — nivel ${nivel.nivel}.\n\n¿Sabías que podemos ver el nivel de todo el equipo y compararlo? Es gratis para empezar. Mira esto: ${window.location.origin}`
+                  );
+                  window.open(`https://wa.me/?text=${msg}`, '_blank');
+                }}
+              >
+                📱 Compartir mi resultado con mi RRHH ›
+              </Button>
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => {
+                  const section = document.getElementById('referido-section');
+                  section?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                🏢 Quiero que BeTek contacte a mi empresa
+              </Button>
+            </div>
+          </div>
+        )}
 
         {/* Alertas */}
         {alertas.length > 0 && (
@@ -956,6 +1009,48 @@ export default function DiagnosticoIndividualPage() {
             </p>
           </div>
         )}
+
+        {/* Share buttons */}
+        <div className="rounded-lg border border-border bg-card p-6">
+          <h3 className="font-heading font-bold text-foreground mb-4">Comparte tu resultado:</h3>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => {
+                const text = encodeURIComponent(
+                  `Acabo de descubrir mi nivel de preparación para la IA con BeTek Radar IA — obtuve ${scores.overall}/100. ¿Ya sabes cuál es el tuyo? ${window.location.origin}/diagnostico-individual #IAenelTrabajo #FuturoDelTrabajo #BeTek`
+                );
+                window.open(`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(window.location.origin + '/diagnostico-individual')}&summary=${text}`, '_blank');
+              }}
+            >
+              💼 LinkedIn
+            </Button>
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => {
+                const msg = encodeURIComponent(
+                  `Mira qué interesante — hice este diagnóstico de IA y me salió ${nivel.nivel} con ${scores.overall}/100. Tú también puedes hacerlo gratis: ${window.location.origin}/diagnostico-individual`
+                );
+                window.open(`https://wa.me/?text=${msg}`, '_blank');
+              }}
+            >
+              📱 WhatsApp
+            </Button>
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => {
+                const url = `${window.location.origin}/diagnostico-individual`;
+                navigator.clipboard.writeText(`Mi score de preparación para la IA: ${scores.overall}/100 — nivel ${nivel.nivel}. Haz el tuyo gratis: ${url}`);
+                toast({ title: '✅ Copiado al portapapeles' });
+              }}
+            >
+              🔗 Copiar link
+            </Button>
+          </div>
+        </div>
 
         {/* Repeat or go home */}
         <div className="text-center pb-8">
