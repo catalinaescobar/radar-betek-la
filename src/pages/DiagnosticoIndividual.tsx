@@ -1061,47 +1061,7 @@ export default function DiagnosticoIndividualPage() {
           </div>
         )}
 
-        {/* Share buttons */}
-        <div className="rounded-lg border border-border bg-card p-6">
-          <h3 className="font-heading font-bold text-foreground mb-4">Comparte tu resultado:</h3>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => {
-                const text = encodeURIComponent(
-                  `Acabo de descubrir mi nivel de preparación para la IA con BeTek Radar IA — obtuve ${scores.overall}/100. ¿Ya sabes cuál es el tuyo? ${window.location.origin}/diagnostico-individual #IAenelTrabajo #FuturoDelTrabajo #BeTek`
-                );
-                window.open(`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(window.location.origin + '/diagnostico-individual')}&summary=${text}`, '_blank');
-              }}
-            >
-              💼 LinkedIn
-            </Button>
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => {
-                const msg = encodeURIComponent(
-                  `Mira qué interesante — hice este diagnóstico de IA y me salió ${nivel.nivel} con ${scores.overall}/100. Tú también puedes hacerlo gratis: ${window.location.origin}/diagnostico-individual`
-                );
-                window.open(`https://wa.me/?text=${msg}`, '_blank');
-              }}
-            >
-              📱 WhatsApp
-            </Button>
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => {
-                const url = `${window.location.origin}/diagnostico-individual`;
-                navigator.clipboard.writeText(`Mi score de preparación para la IA: ${scores.overall}/100 — nivel ${nivel.nivel}. Haz el tuyo gratis: ${url}`);
-                toast({ title: '✅ Copiado al portapapeles' });
-              }}
-            >
-              🔗 Copiar link
-            </Button>
-          </div>
-        </div>
+        {/* old share section removed — now above radar */}
 
         {/* Repeat or go home */}
         <div className="text-center pb-8">
