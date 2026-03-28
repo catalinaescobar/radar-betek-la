@@ -61,6 +61,13 @@ export function ColaboradoresSection({
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
 
+  // Listen for open-invite-panel event from dashboard button
+  useState(() => {
+    const handler = () => setInviteOpen(true);
+    window.addEventListener('open-invite-panel', handler);
+    return () => window.removeEventListener('open-invite-panel', handler);
+  });
+
   const areas = useMemo(() => {
     const set = new Set<string>();
     invitaciones.forEach(i => { if (i.area) set.add(i.area); });
