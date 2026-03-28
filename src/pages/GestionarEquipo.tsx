@@ -198,7 +198,7 @@ export default function GestionarEquipoPage() {
         </div>
 
         {/* Filters */}
-        <div className="flex gap-3 flex-wrap">
+        <div className="flex gap-3 flex-wrap items-center">
           <Input placeholder="Buscar por nombre o correo..." value={search} onChange={e => setSearch(e.target.value)} className="max-w-xs" />
           {areas.length > 0 && (
             <Select value={areaFilter} onValueChange={setAreaFilter}>
@@ -219,6 +219,11 @@ export default function GestionarEquipoPage() {
               <SelectItem value="expirada">Expirada</SelectItem>
             </SelectContent>
           </Select>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+            <Checkbox checked={showExpired} onCheckedChange={(v) => setShowExpired(!!v)} />
+            Mostrar expiradas antiguas
+          </label>
+        </div>
         </div>
 
         {/* Bulk actions */}
