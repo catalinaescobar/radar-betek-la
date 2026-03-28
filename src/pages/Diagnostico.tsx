@@ -105,17 +105,26 @@ export default function DiagnosticoPage() {
       // Authenticated: skip form, save directly
       setSaving(true);
       try {
+        const userId = (await supabase.auth.getUser()).data.user?.id;
         const diagInsert: Record<string, unknown> = {
           empresa_id: authUserData.empresaId,
-          creado_por: (await supabase.auth.getUser()).data.user?.id,
+          creado_por: userId,
           respuestas: newRespuestas,
           scores: { ...result.dimensiones, overall: result.overall },
           nivel: result.nivel,
         };
-        await supabase.from('diagnosticos_org').insert(diagInsert as never);
-        toast({ title: '¡Diagnóstico guardado!', description: 'Resultados almacenados en tu cuenta.' });
+        console.log('Guardando diagnóstico org...', diagInsert);
+        console.log('Usuario:', userId);
+        console.log('Empresa:', authUserData.empresaId);
+        const { data, error } = await supabase.from('diagnosticos_org').insert(diagInsert as never).select();
+        console.log('Resultado insert diagnosticos_org:', { data, error });
+        if (error) {
+          toast({ title: 'Error al guardar', description: error.message, variant: 'destructive' });
+        } else {
+          toast({ title: '¡Diagnóstico guardado!', description: 'Resultados almacenados en tu cuenta.' });
+        }
       } catch (err) {
-        console.error(err);
+        console.error('Error catch diagnosticos_org:', err);
       } finally {
         setSaving(false);
       }
