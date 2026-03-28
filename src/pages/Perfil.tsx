@@ -14,6 +14,7 @@ export default function PerfilPage() {
   const [form, setForm] = useState({ nombre: '', cargo: '', area: '' });
   const [email, setEmail] = useState('');
   const [empresaNombre, setEmpresaNombre] = useState('');
+  const [planInfo, setPlanInfo] = useState({ nombre: '', slug: '' });
   const [passwords, setPasswords] = useState({ current: '', new: '', confirm: '' });
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -33,8 +34,9 @@ export default function PerfilPage() {
       if (perfil) {
         setForm({ nombre: perfil.nombre || '', cargo: perfil.cargo || '', area: perfil.area || '' });
         if (perfil.empresa_id) {
-          const { data: emp } = await supabase.from('empresas').select('nombre').eq('id', perfil.empresa_id).single();
+          const { data: emp } = await supabase.from('empresas').select('nombre, plan').eq('id', perfil.empresa_id).single();
           setEmpresaNombre(emp?.nombre || '');
+          if (emp) { const p = getPlan(emp.plan || 'free'); setPlanInfo({ nombre: p.nombre, slug: emp.plan || 'free' }); }
         }
       }
       setLoading(false);
@@ -91,7 +93,7 @@ export default function PerfilPage() {
       <header className="border-b border-border px-6 py-4">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <Logo size="md" linkTo="/" />
-          <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')}>← Dashboard</Button>
+          <UserMenu userName={form.nombre} userEmail={email} empresaNombre={empresaNombre} planNombre={planInfo.nombre} planSlug={planInfo.slug} />
         </div>
       </header>
 
