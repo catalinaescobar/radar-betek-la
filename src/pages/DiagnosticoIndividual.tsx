@@ -14,7 +14,12 @@ import {
   calcularScoresInd,
   getNivelInd,
   detectarAlertas,
+  evaluarPrompt,
+  PROMPT_CRITERIOS_LABELS,
+  PROMPT_NIVELES,
+  getPromptNivelLabel,
 } from '@/data/diagnostico-individual';
+import type { PromptEvaluation } from '@/data/diagnostico-individual';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
