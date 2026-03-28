@@ -554,6 +554,9 @@ export default function DiagnosticoIndividualPage() {
     const pregunta = preguntas[currentQ];
     const dimInfo = DIMENSIONES_IND.find(d => d.id === pregunta.dimension);
     const progress = ((currentQ) / preguntas.length) * 100;
+    const isPromptQ = pregunta.isPrompt === true;
+    const promptWordCount = promptText.trim().split(/\s+/).filter(w => w.length > 0).length;
+    const canEvaluate = promptWordCount >= 15;
 
     return (
       <div className="min-h-screen bg-background flex flex-col">
@@ -565,7 +568,7 @@ export default function DiagnosticoIndividualPage() {
           <div className="max-w-3xl mx-auto flex items-center justify-between">
             <div className="flex items-center gap-3">
               {currentQ > 0 ? (
-                <button onClick={() => setCurrentQ(c => c - 1)} className="text-sm text-muted-foreground hover:text-foreground transition-colors">← Anterior</button>
+                <button onClick={() => { setCurrentQ(c => c - 1); setPromptEval(null); }} className="text-sm text-muted-foreground hover:text-foreground transition-colors">← Anterior</button>
               ) : (
                 <button onClick={() => setPhase('rol')} className="text-sm text-muted-foreground hover:text-foreground transition-colors">← Cambiar rol</button>
               )}
@@ -579,45 +582,156 @@ export default function DiagnosticoIndividualPage() {
           <div className="max-w-2xl w-full">
             <div className="flex items-center gap-2 mb-6">
               <span className="text-lg">{dimInfo?.icono}</span>
-              <span className="text-xs font-medium text-primary uppercase tracking-wider">{dimInfo?.nombre}</span>
+              <span className="text-xs font-medium text-primary uppercase tracking-wider">
+                {dimInfo?.nombre} · Prompt engineering aplicado
+              </span>
             </div>
 
-            {pregunta.contexto && (
-              <p className="text-muted-foreground italic mb-4 text-sm leading-relaxed">{pregunta.contexto}</p>
-            )}
+            {isPromptQ ? (
+              <>
+                {/* Special prompt question */}
+                <div className="rounded-lg border-2 border-accent/30 bg-accent/5 p-4 mb-6">
+                  <p className="font-heading font-bold text-accent text-sm">
+                    ✨ Ahora una pregunta diferente — pon en práctica lo que sabes
+                  </p>
+                </div>
 
-            <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground mb-2">{pregunta.pregunta}</h2>
+                <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground mb-2">
+                  {pregunta.pregunta}
+                </h2>
 
-            {pregunta.instruccion && (
-              <p className="text-xs text-muted-foreground mb-6">{pregunta.instruccion}</p>
-            )}
+                {pregunta.contexto && (
+                  <div className="rounded-lg border border-border bg-card p-4 mb-4">
+                    <p className="text-sm text-foreground font-medium italic leading-relaxed">{pregunta.contexto}</p>
+                  </div>
+                )}
 
-            {pregunta.tipo === 'A' && pregunta.pregunta.includes('últimos 3 meses') && (
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/10 text-accent text-xs font-medium mb-6">
-                📅 Últimos 3 meses
-              </div>
-            )}
+                {pregunta.instruccion && (
+                  <p className="text-xs text-muted-foreground mb-4">{pregunta.instruccion}</p>
+                )}
 
-            {!pregunta.instruccion && !pregunta.contexto && <div className="mb-6" />}
+                <textarea
+                  className="w-full h-36 rounded-lg border border-input bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none"
+                  placeholder="Escribe aquí tu prompt..."
+                  value={promptText}
+                  onChange={e => setPromptText(e.target.value)}
+                  disabled={!!promptEval}
+                />
 
-            <div className="grid gap-3 mt-4">
-              {pregunta.opciones.map((opcion, idx) => {
-                const isSelected = respuestas[pregunta.id] === idx;
-                return (
-                  <button
-                    key={idx}
-                    onClick={() => handleAnswer(idx)}
-                    className={`text-left p-4 rounded-lg border transition-all duration-200 ${
-                      isSelected
-                        ? 'border-primary bg-primary/10 text-foreground'
-                        : 'border-border bg-card hover:border-primary/30 text-foreground/90 hover:text-foreground'
-                    }`}
+                <div className="flex items-center justify-between mt-2 mb-4">
+                  <span className={`text-xs ${promptWordCount >= 15 ? 'text-success' : 'text-muted-foreground'}`}>
+                    {promptWordCount} palabras
+                  </span>
+                  {promptWordCount > 0 && promptWordCount < 15 && (
+                    <span className="text-xs text-muted-foreground">Mínimo 15 palabras</span>
+                  )}
+                </div>
+
+                {!promptEval && (
+                  <Button
+                    className="w-full"
+                    disabled={!canEvaluate}
+                    style={{ opacity: canEvaluate ? 1 : 0.35 }}
+                    onClick={handlePromptEvaluate}
                   >
-                    <span className="text-sm leading-relaxed">{opcion}</span>
-                  </button>
-                );
-              })}
-            </div>
+                    Evaluar mi prompt ›
+                  </Button>
+                )}
+
+                {/* Prompt feedback */}
+                {promptEval && (
+                  <div className="mt-6 rounded-lg border border-border bg-card p-6 space-y-4 animate-in fade-in duration-500">
+                    <div className="space-y-2">
+                      {PROMPT_CRITERIOS_LABELS.map(c => {
+                        const val = promptEval.criterios[c.key as keyof typeof promptEval.criterios];
+                        return (
+                          <div key={c.key} className="flex items-center gap-2 text-sm">
+                            <span className={val ? 'text-success' : 'text-destructive'}>
+                              {val ? '✓' : '✗'}
+                            </span>
+                            <span className={val ? 'text-foreground' : 'text-muted-foreground'}>{c.label}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className={`rounded-lg p-4 ${
+                      promptEval.score === 0 ? 'bg-destructive/10 border border-destructive/20' :
+                      promptEval.score === 1 ? 'bg-warning/10 border border-warning/20' :
+                      promptEval.score === 2 ? 'bg-primary/10 border border-primary/20' :
+                      'bg-success/10 border border-success/20'
+                    }`}>
+                      <h4 className="font-heading font-bold text-foreground text-sm mb-1">
+                        {PROMPT_NIVELES[promptEval.score].nivel}
+                      </h4>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        {PROMPT_NIVELES[promptEval.score].mensaje}
+                      </p>
+                    </div>
+
+                    <div className="flex gap-3">
+                      {promptAttempts < 3 ? (
+                        <Button variant="outline" className="flex-1" onClick={handlePromptRetry}>
+                          Intentar de nuevo
+                        </Button>
+                      ) : (
+                        <p className="flex-1 text-xs text-muted-foreground self-center">
+                          Continuemos — tu resultado ya está registrado.
+                        </p>
+                      )}
+                      <Button className="flex-1" onClick={handlePromptContinue}>
+                        Continuar el diagnóstico ›
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                {/* Standard question rendering */}
+                {pregunta.contexto && (
+                  <p className="text-muted-foreground italic mb-4 text-sm leading-relaxed">{pregunta.contexto}</p>
+                )}
+
+                <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground mb-2">{pregunta.pregunta}</h2>
+
+                {pregunta.instruccion && (
+                  <p className="text-xs text-muted-foreground mb-6">{pregunta.instruccion}</p>
+                )}
+
+                {pregunta.tipo === 'A' && pregunta.pregunta.includes('últimos 3 meses') && (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/10 text-accent text-xs font-medium mb-6">
+                    📅 Últimos 3 meses
+                  </div>
+                )}
+
+                {!pregunta.instruccion && !pregunta.contexto && <div className="mb-6" />}
+
+                <div className="grid gap-3 mt-4">
+                  {pregunta.opciones.map((opcion, idx) => {
+                    const isSelected = respuestas[pregunta.id] === idx;
+                    return (
+                      <button
+                        key={idx}
+                        onClick={() => handleAnswer(idx)}
+                        className={`text-left p-4 rounded-lg border transition-all duration-200 ${
+                          isSelected
+                            ? 'border-primary bg-primary/10 text-foreground'
+                            : 'border-border bg-card hover:border-primary/30 text-foreground/90 hover:text-foreground'
+                        }`}
+                      >
+                        <span className="text-sm leading-relaxed">{opcion}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        </main>
+      </div>
+    );
+  }
           </div>
         </main>
       </div>
