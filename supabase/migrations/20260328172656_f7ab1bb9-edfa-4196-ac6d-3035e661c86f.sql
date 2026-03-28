@@ -1,0 +1,1 @@
+ALTER TABLE public.diagnosticos_ind ADD COLUMN completado_en TIMESTAMP WITH TIME ZONE DEFAULT NULL;
