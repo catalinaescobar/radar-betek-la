@@ -263,10 +263,10 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <Logo size="md" linkTo="/dashboard" />
+          <Logo size="md" linkTo="/" />
           <div className="flex items-center gap-4">
             <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">{plan.nombre}</span>
-            <span className="text-sm text-muted-foreground">{perfil?.nombre}</span>
+            <button onClick={() => navigate('/perfil')} className="text-sm text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2">{perfil?.nombre}</button>
             <Button variant="ghost" size="sm" onClick={handleLogout}>Cerrar sesión</Button>
           </div>
         </div>

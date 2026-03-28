@@ -10,6 +10,7 @@ import DiagnosticoIndividualPage from "./pages/DiagnosticoIndividual";
 import RegistroPage from "./pages/Registro";
 import LoginPage from "./pages/Login";
 import DashboardPage from "./pages/Dashboard";
+import PerfilPage from "./pages/Perfil";
 
 const queryClient = new QueryClient();
 
@@ -27,6 +28,7 @@ const App = () => (
           <Route path="/registro" element={<RegistroPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/perfil" element={<PerfilPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

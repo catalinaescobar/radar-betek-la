@@ -1,0 +1,151 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Logo } from '@/components/Logo';
+import { useToast } from '@/hooks/use-toast';
+
+export default function PerfilPage() {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ nombre: '', cargo: '', area: '' });
+  const [email, setEmail] = useState('');
+  const [empresaNombre, setEmpresaNombre] = useState('');
+  const [passwords, setPasswords] = useState({ current: '', new: '', confirm: '' });
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const load = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) { navigate('/login'); return; }
+      setEmail(session.user.email || '');
+
+      const { data: perfil } = await supabase
+        .from('perfiles')
+        .select('nombre, cargo, area, empresa_id')
+        .eq('id', session.user.id)
+        .single();
+
+      if (perfil) {
+        setForm({ nombre: perfil.nombre || '', cargo: perfil.cargo || '', area: perfil.area || '' });
+        if (perfil.empresa_id) {
+          const { data: emp } = await supabase.from('empresas').select('nombre').eq('id', perfil.empresa_id).single();
+          setEmpresaNombre(emp?.nombre || '');
+        }
+      }
+      setLoading(false);
+    };
+    load();
+  }, [navigate]);
+
+  const handleSaveProfile = async () => {
+    setSaving(true);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return;
+    const { error } = await supabase
+      .from('perfiles')
+      .update({ nombre: form.nombre, cargo: form.cargo, area: form.area })
+      .eq('id', session.user.id);
+    if (error) {
+      toast({ title: 'Error al guardar', variant: 'destructive' });
+    } else {
+      toast({ title: '✅ Perfil actualizado' });
+    }
+    setSaving(false);
+  };
+
+  const handleChangePassword = async () => {
+    if (passwords.new !== passwords.confirm) {
+      toast({ title: 'Las contraseñas no coinciden', variant: 'destructive' });
+      return;
+    }
+    if (passwords.new.length < 6) {
+      toast({ title: 'La contraseña debe tener al menos 6 caracteres', variant: 'destructive' });
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase.auth.updateUser({ password: passwords.new });
+    if (error) {
+      toast({ title: 'Error al cambiar contraseña', description: error.message, variant: 'destructive' });
+    } else {
+      toast({ title: '✅ Contraseña actualizada' });
+      setPasswords({ current: '', new: '', confirm: '' });
+    }
+    setSaving(false);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p className="text-muted-foreground">Cargando...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border px-6 py-4">
+        <div className="max-w-2xl mx-auto flex items-center justify-between">
+          <Logo size="md" linkTo="/" />
+          <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')}>← Dashboard</Button>
+        </div>
+      </header>
+
+      <main className="max-w-2xl mx-auto p-6 space-y-8">
+        <h1 className="font-heading text-2xl font-bold text-foreground">Mi perfil</h1>
+
+        {/* Profile info */}
+        <div className="rounded-lg bg-card border border-border p-6 space-y-4">
+          <h2 className="font-heading text-lg font-bold text-foreground">Información personal</h2>
+
+          <div className="space-y-3">
+            <div>
+              <label className="text-sm text-muted-foreground block mb-1">Correo electrónico</label>
+              <Input value={email} disabled className="bg-muted" />
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground block mb-1">Nombre</label>
+              <Input value={form.nombre} onChange={e => setForm(f => ({ ...f, nombre: e.target.value }))} />
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground block mb-1">Cargo</label>
+              <Input value={form.cargo} onChange={e => setForm(f => ({ ...f, cargo: e.target.value }))} />
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground block mb-1">Área</label>
+              <Input value={form.area} onChange={e => setForm(f => ({ ...f, area: e.target.value }))} />
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground block mb-1">Empresa</label>
+              <Input value={empresaNombre} disabled className="bg-muted" />
+            </div>
+          </div>
+
+          <Button onClick={handleSaveProfile} disabled={saving}>
+            {saving ? 'Guardando...' : 'Guardar cambios'}
+          </Button>
+        </div>
+
+        {/* Change password */}
+        <div className="rounded-lg bg-card border border-border p-6 space-y-4">
+          <h2 className="font-heading text-lg font-bold text-foreground">Cambiar contraseña</h2>
+          <div className="space-y-3">
+            <div>
+              <label className="text-sm text-muted-foreground block mb-1">Nueva contraseña</label>
+              <Input type="password" value={passwords.new} onChange={e => setPasswords(p => ({ ...p, new: e.target.value }))} />
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground block mb-1">Confirmar contraseña</label>
+              <Input type="password" value={passwords.confirm} onChange={e => setPasswords(p => ({ ...p, confirm: e.target.value }))} />
+            </div>
+          </div>
+          <Button variant="outline" onClick={handleChangePassword} disabled={saving || !passwords.new}>
+            {saving ? 'Guardando...' : 'Cambiar contraseña'}
+          </Button>
+        </div>
+      </main>
+    </div>
+  );
+}
