@@ -446,7 +446,7 @@ export default function DiagnosticoIndividualPage() {
 
   const handleFinish = async (finalResp: Record<string, number>) => {
     setSaving(true);
-    // Only save if entering via token (Route B)
+    // Save BEFORE showing results so data is persisted even if user closes tab
     let savedOk = false;
     if (hasToken && tokenEmpresaId) {
       const saved = await saveToSupabase(finalResp, tokenEmpresaId);
@@ -468,7 +468,6 @@ export default function DiagnosticoIndividualPage() {
         promptData,
         timestamp: Date.now(),
       }));
-      // If saved to Supabase successfully, we can clear sessionStorage
       if (savedOk) {
         sessionStorage.removeItem('diagnostico_individual');
       }
