@@ -86,12 +86,21 @@ export default function Index() {
             <a href="#planes" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Planes</a>
           </nav>
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" onClick={() => navigate('/login')} className="hidden sm:inline-flex">
-              Iniciar sesión
-            </Button>
-            <Button size="sm" onClick={() => navigate('/diagnostico')}>
-              Empezar gratis
-            </Button>
+            {user ? (
+              <>
+                <button onClick={() => navigate('/perfil')} className="text-sm text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2">{userName}</button>
+                <Button size="sm" onClick={() => navigate('/dashboard')}>Ir a mi dashboard</Button>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" size="sm" onClick={() => navigate('/login')} className="hidden sm:inline-flex">
+                  Iniciar sesión
+                </Button>
+                <Button size="sm" onClick={() => navigate('/diagnostico')}>
+                  Empezar gratis
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </header>
