@@ -479,6 +479,70 @@ export default function DashboardPage() {
           </div>
         )}
 
+        {/* ═══════════════════════════════════════════ */}
+        {/* TAB 3 — Cursos recomendados                */}
+        {/* ═══════════════════════════════════════════ */}
+        {activeTab === 'cursos' && (
+          <div className="space-y-6">
+            {lastDiag && lastScores ? (() => {
+              const recommended = getProgramasRecomendados(lastScores);
+              const worstLabels = getWorstDimLabels(lastScores);
+              return (
+                <>
+                  <div>
+                    <h3 className="font-heading text-xl font-bold text-foreground mb-1">
+                      Programas recomendados para {empresa?.nombre || 'tu empresa'}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      Basados en las brechas detectadas en su diagnóstico — dimensiones más bajas: {worstLabels.join(' y ')}
+                    </p>
+                  </div>
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {recommended.map(p => {
+                      const matchDim = p.dimLabels.find(d => worstLabels.includes(d));
+                      return (
+                        <div key={p.id} className="rounded-xl border border-border bg-card p-5 flex flex-col">
+                          {matchDim && (
+                            <span className="self-start text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary mb-2">
+                              Recomendado para tu brecha en {matchDim}
+                            </span>
+                          )}
+                          <span
+                            className="self-start text-[10px] font-bold px-2 py-0.5 rounded-full mb-2"
+                            style={{ backgroundColor: `${p.lineaColor}20`, color: p.lineaColor }}
+                          >
+                            {p.linea}
+                          </span>
+                          <h4 className="text-base font-bold text-foreground mb-2">{p.nombre}</h4>
+                          <p className="text-sm text-muted-foreground mb-3 flex-1">{p.descripcion}</p>
+                          <p className="text-xs text-muted-foreground mb-1">Duración: {p.duraciones.map(d => `${d}h`).join(' / ')}</p>
+                          <p className="text-sm font-bold text-foreground mb-3">Desde {formatCOP(p.precioBase)} / grupo</p>
+                          <Button variant="outline" size="sm" onClick={() => navigate(`/cursos`)}>
+                            Cotizar ›
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="text-center pt-4">
+                    <p className="text-sm text-muted-foreground mb-3">¿Quieres ver todos los programas disponibles?</p>
+                    <Button variant="outline" onClick={() => navigate('/cursos')}>Ver catálogo completo ›</Button>
+                  </div>
+                </>
+              );
+            })() : (
+              <div className="rounded-lg bg-card p-12 border border-border text-center space-y-4">
+                <span className="text-4xl block">🎓</span>
+                <p className="text-foreground font-bold text-lg">Haz primero el diagnóstico de tu empresa</p>
+                <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                  Para recibir recomendaciones personalizadas, necesitamos conocer las brechas de tu organización.
+                </p>
+                <Button onClick={() => navigate('/diagnostico')}>Hacer diagnóstico ahora ›</Button>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Referidos panel for admin_betek — always visible below tabs */}
         {isAdminBetek && referidos.length > 0 && (
           <div className="rounded-lg bg-card p-6 border border-border">
