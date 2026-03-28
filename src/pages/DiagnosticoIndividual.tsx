@@ -280,17 +280,21 @@ export default function DiagnosticoIndividualPage() {
         }
         if (invData.empresa_id) {
           setTokenEmpresaId(invData.empresa_id);
+          // Fetch empresa name
+          const { data: emp } = await supabase.from('empresas').select('nombre').eq('id', invData.empresa_id).maybeSingle();
+          if (emp?.nombre) setEmpresaNombre(emp.nombre);
           return;
         }
       }
       // Then try as empresa_id directly (shareable company link)
       const { data: empData } = await supabase
         .from('empresas')
-        .select('id')
+        .select('id, nombre')
         .eq('id', token)
         .maybeSingle();
       if (empData?.id) {
         setTokenEmpresaId(empData.id);
+        if (empData.nombre) setEmpresaNombre(empData.nombre);
       } else {
         setTokenError('Este link no es válido o ya expiró. Pide uno nuevo a tu empresa.');
       }
