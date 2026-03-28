@@ -235,7 +235,22 @@ export default function DiagnosticoIndividualPage() {
   const [searchParams] = useSearchParams();
   const { companyToken } = useParams<{ companyToken?: string }>();
   const token = searchParams.get('token') || companyToken || null;
-  const [phase, setPhase] = useState<Phase>('intro');
+  const [phase, setPhase] = useState<Phase>(() => {
+    // Check sessionStorage for saved results on mount
+    const saved = sessionStorage.getItem('diagnostico_individual');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        // Only restore if less than 24 hours old
+        if (parsed.timestamp && Date.now() - parsed.timestamp < 24 * 60 * 60 * 1000) {
+          return 'resultado';
+        } else {
+          sessionStorage.removeItem('diagnostico_individual');
+        }
+      } catch { /* ignore */ }
+    }
+    return 'intro';
+  });
   const [rol, setRol] = useState<TipoRol | null>(null);
   const [currentQ, setCurrentQ] = useState(0);
   const [respuestas, setRespuestas] = useState<Record<string, number>>({});
@@ -407,12 +422,32 @@ export default function DiagnosticoIndividualPage() {
   const handleFinish = async (finalResp: Record<string, number>) => {
     setSaving(true);
     // Only save if entering via token (Route B)
+    let savedOk = false;
     if (hasToken && tokenEmpresaId) {
       const saved = await saveToSupabase(finalResp, tokenEmpresaId);
       setSavedToCompany(saved);
+      savedOk = saved;
     }
     setSaving(false);
     setPhase('resultado');
+
+    // Save result to sessionStorage for persistence on back-navigation
+    if (rol) {
+      const scores = calcularScoresInd(finalResp, rol);
+      const nivel = getNivelInd(scores.overall);
+      sessionStorage.setItem('diagnostico_individual', JSON.stringify({
+        scores,
+        nivel,
+        tipo_rol: rol,
+        respuestas: finalResp,
+        promptData,
+        timestamp: Date.now(),
+      }));
+      // If saved to Supabase successfully, we can clear sessionStorage
+      if (savedOk) {
+        sessionStorage.removeItem('diagnostico_individual');
+      }
+    }
   };
 
   const handleLinkSubmit = async () => {
