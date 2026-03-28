@@ -260,29 +260,56 @@ export default function DiagnosticoPage() {
 
         {/* Dimension pills */}
         <div className="px-6 py-3 border-b border-border/50">
-          <div className="max-w-3xl mx-auto flex gap-2 overflow-x-auto scrollbar-none">
-            {DIMS_ORDER.map(d => {
-              const dim = DIMENSIONES[d];
-              const isActive = d === currentDim;
-              const isDone = completedDims.has(d);
-              return (
+          <div className="max-w-3xl mx-auto">
+            {/* Desktop: wrapped flex */}
+            <div className="hidden sm:flex flex-wrap gap-2">
+              {DIMS_ORDER.map(d => {
+                const dim = DIMENSIONES[d];
+                const isActive = d === currentDim;
+                const isDone = completedDims.has(d);
+                return (
+                  <span
+                    key={d}
+                    className="flex items-center gap-1.5 whitespace-nowrap transition-all"
+                    style={{
+                      padding: '6px 14px',
+                      borderRadius: '20px',
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      ...(isActive
+                        ? { backgroundColor: '#6C46EB', color: '#FFFFFF', border: 'none' }
+                        : { backgroundColor: '#1E2D45', color: '#A0B0C8', border: '1px solid rgba(255,255,255,0.12)' }),
+                    }}
+                  >
+                    {isDone && <span style={{ color: '#00C98D' }}>✓</span>}
+                    <span>{dim.icon}</span>
+                    <span>{dim.nombre}</span>
+                  </span>
+                );
+              })}
+            </div>
+            {/* Mobile: active chip + indicator */}
+            <div className="flex sm:hidden items-center justify-between">
+              {currentDim && (
                 <span
-                  key={d}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
-                    isActive
-                      ? 'text-primary-foreground'
-                      : isDone
-                        ? 'bg-muted/50 text-muted-foreground'
-                        : 'bg-transparent text-muted-foreground/50'
-                  }`}
-                  style={isActive ? { backgroundColor: dim.color } : undefined}
+                  className="flex items-center gap-1.5"
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: '20px',
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    backgroundColor: '#6C46EB',
+                    color: '#FFFFFF',
+                  }}
                 >
-                  {isDone && <span className="text-success">✓</span>}
-                  <span>{dim.icon}</span>
-                  <span className="hidden sm:inline">{dim.nombre}</span>
+                  <span>{DIMENSIONES[currentDim].icon}</span>
+                  <span>{DIMENSIONES[currentDim].nombre}</span>
                 </span>
-              );
-            })}
+              )}
+              <span className="text-xs text-muted-foreground">
+                {DIMS_ORDER.indexOf(currentDim || '') + 1} de {DIMS_ORDER.length}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -328,18 +355,31 @@ export default function DiagnosticoPage() {
                     <button
                       key={i}
                       onClick={() => handleAnswer(i)}
-                      className={`relative flex flex-col items-center text-center p-4 rounded-xl border-2 transition-all ${
-                        selected
-                          ? 'border-primary bg-primary/10'
-                          : 'border-border bg-card hover:border-primary/30'
-                      }`}
+                      className="relative flex flex-col items-center text-center p-4 transition-all"
+                      style={{
+                        borderRadius: '12px',
+                        border: selected ? '2px solid #6C46EB' : '1px solid rgba(255,255,255,0.15)',
+                        backgroundColor: selected ? 'rgba(108,70,235,0.15)' : '#1E2D45',
+                      }}
+                      onMouseEnter={e => {
+                        if (!selected) {
+                          (e.currentTarget as HTMLElement).style.borderColor = 'rgba(108,70,235,0.6)';
+                          (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(108,70,235,0.08)';
+                        }
+                      }}
+                      onMouseLeave={e => {
+                        if (!selected) {
+                          (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.15)';
+                          (e.currentTarget as HTMLElement).style.backgroundColor = '#1E2D45';
+                        }
+                      }}
                     >
                       {selected && (
                         <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center text-white text-xs">✓</span>
                       )}
                       <span className="text-[28px] mb-2">{op.emoji}</span>
-                      <span className="text-sm font-bold text-foreground mb-1">{op.label}</span>
-                      <span className="text-xs text-muted-foreground leading-tight">{op.subtexto}</span>
+                      <span style={{ color: '#FFFFFF', fontWeight: 700, fontSize: '14px', marginBottom: '4px' }}>{op.label}</span>
+                      <span style={{ color: '#A0B0C8', fontSize: '13px', lineHeight: '1.4' }}>{op.subtexto}</span>
                     </button>
                   );
                 })}
@@ -352,18 +392,34 @@ export default function DiagnosticoPage() {
                     <button
                       key={i}
                       onClick={() => handleAnswer(i)}
-                      className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-xl border-2 transition-all text-left group ${
-                        selected
-                          ? 'border-primary bg-primary/10'
-                          : 'border-border bg-card hover:border-primary/30 hover:translate-x-[3px]'
-                      }`}
+                      className="w-full flex items-center gap-4 text-left group transition-all"
+                      style={{
+                        padding: '14px 16px',
+                        borderRadius: '12px',
+                        border: selected ? '2px solid #6C46EB' : '1px solid rgba(255,255,255,0.15)',
+                        backgroundColor: selected ? 'rgba(108,70,235,0.15)' : '#1E2D45',
+                      }}
+                      onMouseEnter={e => {
+                        if (!selected) {
+                          (e.currentTarget as HTMLElement).style.borderColor = 'rgba(108,70,235,0.6)';
+                          (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(108,70,235,0.08)';
+                          (e.currentTarget as HTMLElement).style.transform = 'translateX(3px)';
+                        }
+                      }}
+                      onMouseLeave={e => {
+                        if (!selected) {
+                          (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.15)';
+                          (e.currentTarget as HTMLElement).style.backgroundColor = '#1E2D45';
+                          (e.currentTarget as HTMLElement).style.transform = 'translateX(0)';
+                        }
+                      }}
                     >
-                      <span className="w-9 h-9 rounded-full bg-muted/50 flex items-center justify-center text-lg flex-shrink-0">
+                      <span className="w-9 h-9 rounded-full flex items-center justify-center text-lg flex-shrink-0" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
                         {op.emoji}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <span className="text-sm font-bold text-foreground">{op.label}</span>
-                        <span className="text-xs text-muted-foreground ml-2">{op.subtexto}</span>
+                        <span style={{ color: '#FFFFFF', fontWeight: 700, fontSize: '14px' }}>{op.label}</span>
+                        <span style={{ color: '#A0B0C8', fontSize: '13px', marginLeft: '8px' }}>{op.subtexto}</span>
                       </div>
                       {selected && (
                         <span className="w-5 h-5 rounded-full bg-primary flex items-center justify-center text-white text-xs flex-shrink-0">✓</span>
