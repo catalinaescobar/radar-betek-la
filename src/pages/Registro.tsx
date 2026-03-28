@@ -63,7 +63,7 @@ export default function RegistroPage() {
         for (let attempt = 0; attempt < 3; attempt++) {
           const { error: perfilErr, count } = await supabase
             .from('perfiles')
-            .update({ empresa_id: empresaId, cargo: form.cargo, nombre: form.nombre } as never)
+            .update({ empresa_id: empresaId, cargo: form.cargo, nombre: form.nombre, whatsapp: form.whatsapp || null } as never)
             .eq('id', data.user.id);
 
           if (!perfilErr) {
