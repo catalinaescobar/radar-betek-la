@@ -833,21 +833,30 @@ export default function DiagnosticoIndividualPage() {
               const K = respuestas[`${dim.id}-K`] ?? 0;
               const S = respuestas[`${dim.id}-S`] ?? 0;
               const A = respuestas[`${dim.id}-A`] ?? 0;
+              const P = dim.id === 'DIA' ? (respuestas[`${dim.id}-P`] ?? 0) : null;
+              const items = dim.id === 'DIA'
+                ? [
+                    { label: 'Conocimiento', value: K, weight: '20%', max: 3 },
+                    { label: 'Prompt', value: P ?? 0, weight: '30%', max: 3 },
+                    { label: 'Habilidad', value: S, weight: '35%', max: 3 },
+                    { label: 'Actitud', value: A, weight: '15%', max: 3 },
+                  ]
+                : [
+                    { label: 'Conocimiento', value: K, weight: '25%', max: 3 },
+                    { label: 'Habilidad', value: S, weight: '50%', max: 3 },
+                    { label: 'Actitud', value: A, weight: '25%', max: 3 },
+                  ];
               return (
                 <div key={dim.id} className="bg-card rounded-lg border border-border p-4">
                   <h4 className="font-heading font-bold text-sm text-foreground mb-3">{dim.icono} {dim.nombre}</h4>
                   <div className="space-y-2">
-                    {[
-                      { label: 'Conocimiento', value: K, weight: '25%' },
-                      { label: 'Habilidad', value: S, weight: '50%' },
-                      { label: 'Actitud', value: A, weight: '25%' },
-                    ].map(item => (
+                    {items.map(item => (
                       <div key={item.label} className="flex items-center gap-3">
                         <span className="text-xs text-muted-foreground w-24">{item.label} <span className="opacity-50">({item.weight})</span></span>
                         <div className="flex-1 h-2 bg-card-secondary rounded-full overflow-hidden">
-                          <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${(item.value / 3) * 100}%` }} />
+                          <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${(item.value / item.max) * 100}%` }} />
                         </div>
-                        <span className="text-xs font-medium text-foreground w-6 text-right">{item.value}/3</span>
+                        <span className="text-xs font-medium text-foreground w-6 text-right">{item.value}/{item.max}</span>
                       </div>
                     ))}
                   </div>
