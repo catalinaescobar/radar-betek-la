@@ -851,6 +851,55 @@ export default function DiagnosticoIndividualPage() {
           </div>
         </div>
 
+        {/* Share section — right after score */}
+        <div className="rounded-lg border border-border bg-card p-6">
+          <h3 className="font-heading font-bold text-foreground mb-1">¿Cómo te fue? Cuéntale a tu red</h3>
+          <p className="text-sm text-muted-foreground mb-4">El 78% de los reclutadores busca activamente perfiles con habilidades en IA. Compártelo.</p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Button
+              className="flex-1 text-white font-semibold text-base py-3"
+              style={{ backgroundColor: '#0A66C2' }}
+              onClick={() => {
+                const urlDiag = `${window.location.origin}/diagnostico-individual`;
+                const textos: Record<string, string> = {
+                  iniciando: `Acabo de hacer el diagnóstico de preparación para la IA de BeTek Radar — y el resultado me sorprendió.\n\nMi score: ${scores.overall}/100 — Nivel: Iniciando 🌱\n\nHay brechas concretas que cerrar, y prefiero saberlo ahora que cuando sea tarde.\n\n¿Ya sabes cuál es tu nivel de preparación para la IA? El diagnóstico es gratuito:\n${urlDiag}\n\n#FuturoDelTrabajo #InteligenciaArtificial #HabilidadesDigitales #BeTekRadar`,
+                  explorando: `El 44% de las habilidades laborales actuales quedarán obsoletas en 5 años (WEF, 2025).\n\nAcabo de medir mi preparación para la IA con BeTek Radar:\n\nMi score: ${scores.overall}/100 — Nivel: Explorando ⚡\n\nTengo bases sólidas, pero hay espacio para crecer. Lo importante es saber exactamente dónde.\n\n¿Cuál es tu nivel? Diagnóstico gratuito:\n${urlDiag}\n\n#FuturoDelTrabajo #InteligenciaArtificial #HabilidadesDigitales #BeTekRadar`,
+                  aplicando: `La IA ya hace parte de mi trabajo diario — pero quería saber qué tan bien lo estoy haciendo.\n\nBeTek Radar me dio la respuesta:\n\nMi score: ${scores.overall}/100 — Nivel: Aplicando 🎯\n\nEstoy por encima del promedio, pero el siguiente nivel es ser referente en mi equipo.\n\n¿Ya mediste el tuyo? Es gratis:\n${urlDiag}\n\n#FuturoDelTrabajo #InteligenciaArtificial #HabilidadesDigitales #BeTekRadar`,
+                  referente: `Acabo de confirmar algo que sentía pero no había medido:\n\nBeTek Radar IA: ${scores.overall}/100 — Referente 🚀\n\nEstoy entre el 20% más preparado del mercado laboral para trabajar con IA.\n\nSi quieres saber dónde estás tú, el diagnóstico es gratuito:\n${urlDiag}\n\n¿Tu empresa sabe el nivel de preparación de su equipo? Eso ya tiene solución también.\n\n#FuturoDelTrabajo #InteligenciaArtificial #HabilidadesDigitales #BeTekRadar`,
+                };
+                const nivelKey = scores.overall <= 30 ? 'iniciando' : scores.overall <= 55 ? 'explorando' : scores.overall <= 75 ? 'aplicando' : 'referente';
+                const texto = textos[nivelKey];
+                window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(urlDiag)}&summary=${encodeURIComponent(texto)}`, '_blank');
+              }}
+            >
+              💼 Publicar en LinkedIn
+            </Button>
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => {
+                const msg = encodeURIComponent(
+                  `Mira qué interesante — hice este diagnóstico de IA y me salió ${nivel.nivel} con ${scores.overall}/100. Tú también puedes hacerlo gratis: ${window.location.origin}/diagnostico-individual`
+                );
+                window.open(`https://wa.me/?text=${msg}`, '_blank');
+              }}
+            >
+              💬 WhatsApp
+            </Button>
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => {
+                const url = `${window.location.origin}/diagnostico-individual`;
+                navigator.clipboard.writeText(`Mi score de preparación para la IA: ${scores.overall}/100 — nivel ${nivel.nivel}. Haz el tuyo gratis: ${url}`);
+                toast({ title: '✅ Copiado al portapapeles' });
+              }}
+            >
+              🔗 Copiar link
+            </Button>
+          </div>
+        </div>
+
         {/* Radar */}
         <div className="bg-card rounded-lg border border-border p-6">
           <h3 className="font-heading font-bold text-foreground mb-4">Tu radar de preparación para la IA</h3>
@@ -1012,47 +1061,7 @@ export default function DiagnosticoIndividualPage() {
           </div>
         )}
 
-        {/* Share buttons */}
-        <div className="rounded-lg border border-border bg-card p-6">
-          <h3 className="font-heading font-bold text-foreground mb-4">Comparte tu resultado:</h3>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => {
-                const text = encodeURIComponent(
-                  `Acabo de descubrir mi nivel de preparación para la IA con BeTek Radar IA — obtuve ${scores.overall}/100. ¿Ya sabes cuál es el tuyo? ${window.location.origin}/diagnostico-individual #IAenelTrabajo #FuturoDelTrabajo #BeTek`
-                );
-                window.open(`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(window.location.origin + '/diagnostico-individual')}&summary=${text}`, '_blank');
-              }}
-            >
-              💼 LinkedIn
-            </Button>
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => {
-                const msg = encodeURIComponent(
-                  `Mira qué interesante — hice este diagnóstico de IA y me salió ${nivel.nivel} con ${scores.overall}/100. Tú también puedes hacerlo gratis: ${window.location.origin}/diagnostico-individual`
-                );
-                window.open(`https://wa.me/?text=${msg}`, '_blank');
-              }}
-            >
-              📱 WhatsApp
-            </Button>
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => {
-                const url = `${window.location.origin}/diagnostico-individual`;
-                navigator.clipboard.writeText(`Mi score de preparación para la IA: ${scores.overall}/100 — nivel ${nivel.nivel}. Haz el tuyo gratis: ${url}`);
-                toast({ title: '✅ Copiado al portapapeles' });
-              }}
-            >
-              🔗 Copiar link
-            </Button>
-          </div>
-        </div>
+        {/* old share section removed — now above radar */}
 
         {/* Repeat or go home */}
         <div className="text-center pb-8">
