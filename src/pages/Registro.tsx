@@ -53,7 +53,8 @@ export default function RegistroPage() {
         navigate('/dashboard');
       }
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Error al crear cuenta';
+      console.error(err);
+      const message = err instanceof Error ? err.message : JSON.stringify(err);
       toast({ title: 'Error', description: message, variant: 'destructive' });
     } finally {
       setLoading(false);
