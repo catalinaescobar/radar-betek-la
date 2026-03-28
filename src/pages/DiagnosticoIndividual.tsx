@@ -245,7 +245,7 @@ export default function DiagnosticoIndividualPage() {
   const { toast } = useToast();
 
   const [tokenError, setTokenError] = useState<string | null>(null);
-
+  const [introLinkInput, setIntroLinkInput] = useState('');
   // Validate token on mount — supports invitation tokens and empresa_id as shareable link
   useEffect(() => {
     if (!token) return;
@@ -454,6 +454,17 @@ export default function DiagnosticoIndividualPage() {
 
   // ═══════════════ PHASE: INTRO ═══════════════
   if (phase === 'intro') {
+    const handleIntroLinkGo = () => {
+      const val = introLinkInput.trim();
+      if (!val) return;
+      // If it's a full URL, navigate to it; otherwise treat as token
+      if (val.startsWith('http')) {
+        window.location.href = val;
+      } else {
+        window.location.href = `/diagnostico-individual?token=${val}`;
+      }
+    };
+
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <header className="border-b border-border px-6 py-4">
@@ -465,32 +476,16 @@ export default function DiagnosticoIndividualPage() {
         </header>
 
         <main className="flex-1 flex items-center justify-center px-6 py-12">
-          <div className="max-w-lg text-center">
-            <span className="text-4xl mb-4 block">👤</span>
-            <h1 className="font-heading text-3xl font-extrabold text-foreground mb-4">
-              Tu Perfil de Preparación para la IA
-            </h1>
-
-            {/* Public route note (Route A) */}
-            {!hasToken && (
-              <div className="rounded-lg border border-border bg-card p-4 mb-6 text-left">
-                <p className="text-sm text-foreground font-medium mb-2">📋 Diagnóstico individual — libre y gratuito</p>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  Este diagnóstico mide tu preparación real para trabajar con IA según tu rol. Son 12 preguntas y toma ~5 minutos.
-                </p>
-                <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                  Tu resultado será visible al finalizar. Para guardarlo y compararlo con tu equipo, tu empresa debe invitarte con un link.
-                </p>
-                <p className="text-xs text-muted-foreground mt-3">
-                  ¿Ya tienes el link de tu empresa?{' '}
-                  <span className="text-primary">→ Úsalo en lugar de esta URL</span>
-                </p>
-              </div>
-            )}
-
-            {hasToken && (
-              <p className="text-sm text-success mb-6">✅ Link de empresa validado — tu resultado se guardará automáticamente</p>
-            )}
+          <div className="max-w-lg">
+            <div className="text-center mb-8">
+              <span className="text-4xl mb-4 block">👤</span>
+              <h1 className="font-heading text-3xl font-extrabold text-foreground mb-3">
+                ¿Qué tan preparado/a estás para trabajar con IA?
+              </h1>
+              <p className="text-muted-foreground leading-relaxed">
+                Descubre tu perfil de habilidades digitales según tu rol — en 5 minutos y de forma gratuita.
+              </p>
+            </div>
 
             {tokenError && (
               <div className="rounded-lg border p-6 mb-6 text-center" style={{ borderColor: '#F9B32A', backgroundColor: 'rgba(249,179,42,0.08)' }}>
@@ -502,22 +497,58 @@ export default function DiagnosticoIndividualPage() {
               </div>
             )}
 
-            <p className="text-muted-foreground mb-6 leading-relaxed">
-              Respóndelo pensando en tu trabajo del día a día, no en cómo funciona la empresa en general.
-            </p>
-            <p className="text-sm text-muted-foreground mb-8">
-              Si eres líder y quieres diagnosticar tu organización,{' '}
-              <Link to="/diagnostico" className="text-primary hover:underline">
-                haz clic aquí para el diagnóstico organizacional →
-              </Link>
-            </p>
+            {hasToken && (
+              <p className="text-sm text-success mb-6 text-center">✅ Link de empresa validado — tu resultado se guardará automáticamente</p>
+            )}
+
+            {!hasToken && !tokenError && (
+              <div className="rounded-lg border border-border bg-card p-5 mb-6 space-y-4 text-left">
+                <p className="text-sm text-foreground leading-relaxed">
+                  Este diagnóstico es personal — mide tus habilidades reales, no las de tu empresa.
+                </p>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Son 12 preguntas adaptadas a tu rol y toman aproximadamente 5 minutos.
+                </p>
+
+                <div className="border-t border-border pt-4 space-y-3">
+                  <p className="text-sm font-medium text-foreground">¿Tu empresa ya usa BeTek Radar IA?</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    Si tu área de RRHH o tu jefe te envió un link de invitación, ábrelo directamente — tu resultado quedará guardado automáticamente en el sistema de tu empresa.
+                  </p>
+                  <p className="text-xs text-muted-foreground">Si ya tienes ese link, pégalo aquí:</p>
+                  <div className="flex gap-2">
+                    <Input
+                      value={introLinkInput}
+                      onChange={e => setIntroLinkInput(e.target.value)}
+                      placeholder="Pégalo aquí..."
+                      className="flex-1 text-sm"
+                    />
+                    <Button size="sm" onClick={handleIntroLinkGo} disabled={!introLinkInput.trim()}>
+                      Ir ›
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="border-t border-border pt-4">
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    ¿No tienes link de invitación? No hay problema — puedes hacer el diagnóstico igual. Tu resultado será visible al finalizar, pero no quedará guardado en ninguna empresa.
+                  </p>
+                </div>
+              </div>
+            )}
+
             {!tokenError && (
-              <>
+              <div className="text-center">
                 <Button size="lg" onClick={() => setPhase('rol')} className="px-8">
-                  Comenzar_
+                  Comenzar diagnóstico ›
                 </Button>
-                <p className="text-xs text-muted-foreground mt-4">9–12 preguntas · ~5 minutos</p>
-              </>
+                <p className="text-sm text-muted-foreground mt-4">
+                  Si eres líder y quieres diagnosticar tu organización completa →{' '}
+                  <Link to="/diagnostico" className="text-primary hover:underline">
+                    Diagnóstico organizacional
+                  </Link>
+                </p>
+              </div>
             )}
           </div>
         </main>
@@ -608,6 +639,11 @@ export default function DiagnosticoIndividualPage() {
 
         <main className="flex-1 flex items-center justify-center px-6 py-8">
           <div className="max-w-2xl w-full">
+            {currentQ === 0 && (
+              <p className="text-sm text-muted-foreground mb-4 italic">
+                Responde pensando en tu trabajo del día a día, no en cómo funciona la empresa en general.
+              </p>
+            )}
             <div className="flex items-center gap-2 mb-6">
               <span className="text-lg">{dimInfo?.icono}</span>
               <span className="text-xs font-medium text-primary uppercase tracking-wider">
