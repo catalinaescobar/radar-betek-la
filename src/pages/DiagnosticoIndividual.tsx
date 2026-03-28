@@ -732,11 +732,8 @@ export default function DiagnosticoIndividualPage() {
       </div>
     );
   }
-          </div>
-        </main>
-      </div>
-    );
-  }
+
+
 
   // ═══════════════ PHASE: RESULTADO ═══════════════
   if (!resultados || !rol) return null;
