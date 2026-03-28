@@ -1206,6 +1206,89 @@ export default function DiagnosticoIndividualPage() {
           </div>
         </div>
 
+        {/* ═══════════════ SECCIÓN A — Cursos recomendados ═══════════════ */}
+        {(() => {
+          // Map individual dims to program dims for recommendations
+          const dimMapping: Record<string, string[]> = {
+            HDB: ['C', 'F'], DIA: ['D', 'I'], ADP: ['F', 'C'],
+            LID: ['L', 'C'], TEC: ['T', 'I'],
+          };
+          const weakDims = [...activeDims]
+            .sort((a, b) => (scores.dimensiones[a.id] ?? 0) - (scores.dimensiones[b.id] ?? 0))
+            .slice(0, 2);
+          const targetProgramDims = weakDims.flatMap(d => dimMapping[d.id] || []);
+          const recommended = PROGRAMAS
+            .filter(p => p.dims.some(d => targetProgramDims.includes(d)))
+            .slice(0, 3);
+
+          return recommended.length > 0 ? (
+            <div className="space-y-4">
+              <h3 className="font-heading text-xl font-bold text-foreground">🎓 Estos programas cierran tus brechas</h3>
+              <div className="grid gap-3">
+                {recommended.map(prog => {
+                  const impactDim = weakDims.find(d => (dimMapping[d.id] || []).some(pd => prog.dims.includes(pd)));
+                  return (
+                    <div key={prog.id} className="rounded-lg border border-border bg-card p-4 flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <h4 className="font-heading font-bold text-sm text-foreground">{prog.nombre}</h4>
+                        {impactDim && (
+                          <p className="text-xs text-primary mt-1">Impacta: {impactDim.nombre}</p>
+                        )}
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Disponible en {prog.duraciones.join('/')}&nbsp;horas
+                        </p>
+                      </div>
+                      <Link to={`/cursos?programa=${prog.id}`}>
+                        <Button size="sm" variant="outline">Ver más ›</Button>
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="text-center">
+                <p className="text-sm text-muted-foreground mb-2">¿Le interesa formar a todo su equipo?</p>
+                <Link to="/cursos">
+                  <Button variant="outline">Ver catálogo completo ›</Button>
+                </Link>
+              </div>
+            </div>
+          ) : null;
+        })()}
+
+        {/* ═══════════════ SECCIÓN B — Habla con tu empresa ═══════════════ */}
+        <div className="rounded-lg border border-primary/20 bg-primary/5 p-6 space-y-4">
+          <h3 className="font-heading text-lg font-bold text-foreground">
+            ¿Quieres que tu empresa actúe sobre estos resultados?
+          </h3>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Comparte tu diagnóstico con tu área de RRHH o con tu jefe directo. Ellos pueden ver el nivel de todo el equipo y contratar formación BeTek para cerrar las brechas.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => {
+                const msg = encodeURIComponent(
+                  `Hola,\n\nAcabo de hacer el diagnóstico de preparación para la IA de BeTek Radar y obtuve ${scores.overall}/100 — nivel ${nivel.nivel}.\n\nVi que hay programas de formación que podrían ayudar a todo el equipo. ¿Lo revisamos?\n\nMás info: ${window.location.origin}`
+                );
+                window.open(`https://wa.me/?text=${msg}`, '_blank');
+              }}
+            >
+              📱 Compartir con mi RRHH por WhatsApp ›
+            </Button>
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => {
+                const section = document.getElementById('referido-section');
+                section?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              🏢 Quiero que BeTek contacte a mi empresa
+            </Button>
+          </div>
+        </div>
+
         {/* ═══════════════ "QUÉ SIGUE" SECTION (Route A only) ═══════════════ */}
         {!savedToCompany && (
           <div id="referido-section">
