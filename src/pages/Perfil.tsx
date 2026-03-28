@@ -7,15 +7,16 @@ import { Logo } from '@/components/Logo';
 import { useToast } from '@/hooks/use-toast';
 import { UserMenu } from '@/components/UserMenu';
 import { getPlan } from '@/data/planes';
+import { PasswordStrength, isPasswordValid } from '@/components/PasswordStrength';
 
 export default function PerfilPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ nombre: '', cargo: '', area: '' });
+  const [form, setForm] = useState({ nombre: '', cargo: '', area: '', whatsapp: '' });
   const [email, setEmail] = useState('');
   const [empresaNombre, setEmpresaNombre] = useState('');
   const [planInfo, setPlanInfo] = useState({ nombre: '', slug: '' });
-  const [passwords, setPasswords] = useState({ current: '', new: '', confirm: '' });
+  const [passwords, setPasswords] = useState({ new: '', confirm: '' });
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -27,12 +28,17 @@ export default function PerfilPage() {
 
       const { data: perfil } = await supabase
         .from('perfiles')
-        .select('nombre, cargo, area, empresa_id')
+        .select('nombre, cargo, area, empresa_id, whatsapp')
         .eq('id', session.user.id)
         .single();
 
       if (perfil) {
-        setForm({ nombre: perfil.nombre || '', cargo: perfil.cargo || '', area: perfil.area || '' });
+        setForm({
+          nombre: perfil.nombre || '',
+          cargo: perfil.cargo || '',
+          area: perfil.area || '',
+          whatsapp: (perfil as any).whatsapp || '',
+        });
         if (perfil.empresa_id) {
           const { data: emp } = await supabase.from('empresas').select('nombre, plan').eq('id', perfil.empresa_id).single();
           setEmpresaNombre(emp?.nombre || '');
@@ -50,7 +56,7 @@ export default function PerfilPage() {
     if (!session) return;
     const { error } = await supabase
       .from('perfiles')
-      .update({ nombre: form.nombre, cargo: form.cargo, area: form.area })
+      .update({ nombre: form.nombre, cargo: form.cargo, area: form.area, whatsapp: form.whatsapp } as any)
       .eq('id', session.user.id);
     if (error) {
       toast({ title: 'Error al guardar', variant: 'destructive' });
@@ -65,8 +71,8 @@ export default function PerfilPage() {
       toast({ title: 'Las contraseñas no coinciden', variant: 'destructive' });
       return;
     }
-    if (passwords.new.length < 6) {
-      toast({ title: 'La contraseña debe tener al menos 6 caracteres', variant: 'destructive' });
+    if (!isPasswordValid(passwords.new)) {
+      toast({ title: 'La contraseña no cumple los requisitos mínimos', variant: 'destructive' });
       return;
     }
     setSaving(true);
@@ -75,9 +81,15 @@ export default function PerfilPage() {
       toast({ title: 'Error al cambiar contraseña', description: error.message, variant: 'destructive' });
     } else {
       toast({ title: '✅ Contraseña actualizada' });
-      setPasswords({ current: '', new: '', confirm: '' });
+      setPasswords({ new: '', confirm: '' });
     }
     setSaving(false);
+  };
+
+  const handleGlobalSignOut = async () => {
+    await supabase.auth.signOut({ scope: 'global' });
+    toast({ title: 'Sesión cerrada en todos los dispositivos' });
+    navigate('/login');
   };
 
   if (loading) {
@@ -103,7 +115,6 @@ export default function PerfilPage() {
         {/* Profile info */}
         <div className="rounded-lg bg-card border border-border p-6 space-y-4">
           <h2 className="font-heading text-lg font-bold text-foreground">Información personal</h2>
-
           <div className="space-y-3">
             <div>
               <label className="text-sm text-muted-foreground block mb-1">Correo electrónico</label>
@@ -123,11 +134,15 @@ export default function PerfilPage() {
               <Input value={form.area} onChange={e => setForm(f => ({ ...f, area: e.target.value }))} />
             </div>
             <div>
+              <label className="text-sm text-muted-foreground block mb-1">WhatsApp (opcional)</label>
+              <Input type="tel" value={form.whatsapp} onChange={e => setForm(f => ({ ...f, whatsapp: e.target.value }))} placeholder="+57 300 000 0000" />
+              <p className="text-xs text-muted-foreground mt-1">Solo para contacto del equipo BeTek, nunca compartido con terceros.</p>
+            </div>
+            <div>
               <label className="text-sm text-muted-foreground block mb-1">Empresa</label>
               <Input value={empresaNombre} disabled className="bg-muted" />
             </div>
           </div>
-
           <Button onClick={handleSaveProfile} disabled={saving}>
             {saving ? 'Guardando...' : 'Guardar cambios'}
           </Button>
@@ -140,14 +155,27 @@ export default function PerfilPage() {
             <div>
               <label className="text-sm text-muted-foreground block mb-1">Nueva contraseña</label>
               <Input type="password" value={passwords.new} onChange={e => setPasswords(p => ({ ...p, new: e.target.value }))} />
+              <PasswordStrength password={passwords.new} />
             </div>
             <div>
               <label className="text-sm text-muted-foreground block mb-1">Confirmar contraseña</label>
               <Input type="password" value={passwords.confirm} onChange={e => setPasswords(p => ({ ...p, confirm: e.target.value }))} />
+              {passwords.confirm && passwords.new !== passwords.confirm && (
+                <p className="text-xs text-red-500 mt-1">Las contraseñas no coinciden</p>
+              )}
             </div>
           </div>
-          <Button variant="outline" onClick={handleChangePassword} disabled={saving || !passwords.new}>
+          <Button variant="outline" onClick={handleChangePassword} disabled={saving || !isPasswordValid(passwords.new) || passwords.new !== passwords.confirm}>
             {saving ? 'Guardando...' : 'Cambiar contraseña'}
+          </Button>
+        </div>
+
+        {/* Global sign out */}
+        <div className="rounded-lg bg-card border border-border p-6 space-y-4">
+          <h2 className="font-heading text-lg font-bold text-foreground">Seguridad</h2>
+          <p className="text-sm text-muted-foreground">Cierra tu sesión en todos los dispositivos donde hayas iniciado sesión.</p>
+          <Button variant="destructive" onClick={handleGlobalSignOut}>
+            Cerrar sesión en todos los dispositivos
           </Button>
         </div>
       </main>

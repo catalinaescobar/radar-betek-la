@@ -227,6 +227,24 @@ export default function DashboardPage() {
       </header>
 
       <main className="max-w-6xl mx-auto p-6 space-y-6">
+        {/* Email confirmation banner */}
+        {user && user.email_confirmed_at === undefined && (
+          <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 flex items-center justify-between gap-4">
+            <p className="text-sm text-foreground">
+              ⚠️ Confirma tu correo para activar todas las funciones.
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                await supabase.auth.resend({ type: 'signup', email: user.email! });
+                toast({ title: 'Correo de confirmación reenviado' });
+              }}
+            >
+              Reenviar correo de confirmación
+            </Button>
+          </div>
+        )}
         {/* Title row */}
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>

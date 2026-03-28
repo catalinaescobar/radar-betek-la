@@ -7,11 +7,12 @@ import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/Logo';
 import { verificarDominio, extraerDominio, esDominioCorporativo, type VerificacionDominio } from '@/lib/dominio-utils';
 import { Textarea } from '@/components/ui/textarea';
+import { PasswordStrength, isPasswordValid } from '@/components/PasswordStrength';
 
 export default function RegistroPage() {
   const location = useLocation();
   const prefill = (location.state as { nombre?: string; correo?: string } | null) || {};
-  const [form, setForm] = useState({ email: prefill.correo || '', password: '', nombre: prefill.nombre || '', empresa: '', cargo: '' });
+  const [form, setForm] = useState({ email: prefill.correo || '', password: '', nombre: prefill.nombre || '', empresa: '', cargo: '', whatsapp: '+57 ' });
   const [loading, setLoading] = useState(false);
   const [dominioBloqueado, setDominioBloqueado] = useState<VerificacionDominio | null>(null);
   const [showSoporte, setShowSoporte] = useState(false);
@@ -62,7 +63,7 @@ export default function RegistroPage() {
         for (let attempt = 0; attempt < 3; attempt++) {
           const { error: perfilErr, count } = await supabase
             .from('perfiles')
-            .update({ empresa_id: empresaId, cargo: form.cargo, nombre: form.nombre } as never)
+            .update({ empresa_id: empresaId, cargo: form.cargo, nombre: form.nombre, whatsapp: form.whatsapp || null } as never)
             .eq('id', data.user.id);
 
           if (!perfilErr) {
@@ -223,10 +224,16 @@ export default function RegistroPage() {
               <Input required type="email" value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} placeholder="tu@empresa.com" />
             </div>
             <div>
-              <label className="text-sm text-muted-foreground mb-1 block">Contraseña</label>
-              <Input required type="password" minLength={6} value={form.password} onChange={e => setForm(p => ({ ...p, password: e.target.value }))} placeholder="Mínimo 6 caracteres" />
+              <label className="text-sm text-muted-foreground mb-1 block">WhatsApp (opcional)</label>
+              <Input type="tel" value={form.whatsapp} onChange={e => setForm(p => ({ ...p, whatsapp: e.target.value }))} placeholder="+57 300 000 0000" />
+              <p className="text-xs text-muted-foreground mt-1">Solo para contacto del equipo BeTek, nunca compartido con terceros.</p>
             </div>
-            <Button type="submit" className="w-full" size="lg" disabled={loading}>
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">Contraseña</label>
+              <Input required type="password" minLength={8} value={form.password} onChange={e => setForm(p => ({ ...p, password: e.target.value }))} placeholder="Mínimo 8 caracteres" />
+              <PasswordStrength password={form.password} />
+            </div>
+            <Button type="submit" className="w-full" size="lg" disabled={loading || !isPasswordValid(form.password)}>
               {loading ? 'Creando...' : 'Crear cuenta'}
             </Button>
             <p className="text-center text-sm text-muted-foreground">
