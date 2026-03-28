@@ -2,7 +2,9 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
 import { PricingTable } from '@/components/PricingTable';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import type { User } from '@supabase/supabase-js';
 
 const FAQ_ITEMS = [
   {
@@ -55,6 +57,22 @@ const PERSONAS = [
 export default function Index() {
   const navigate = useNavigate();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [userName, setUserName] = useState<string>('');
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        setUser(session.user);
+        supabase.from('perfiles').select('nombre').eq('id', session.user.id).single()
+          .then(({ data }) => setUserName(data?.nombre || session.user.email || ''));
+      }
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -68,12 +86,21 @@ export default function Index() {
             <a href="#planes" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Planes</a>
           </nav>
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" onClick={() => navigate('/login')} className="hidden sm:inline-flex">
-              Iniciar sesión
-            </Button>
-            <Button size="sm" onClick={() => navigate('/diagnostico')}>
-              Empezar gratis
-            </Button>
+            {user ? (
+              <>
+                <button onClick={() => navigate('/perfil')} className="text-sm text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2">{userName}</button>
+                <Button size="sm" onClick={() => navigate('/dashboard')}>Ir a mi dashboard</Button>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" size="sm" onClick={() => navigate('/login')} className="hidden sm:inline-flex">
+                  Iniciar sesión
+                </Button>
+                <Button size="sm" onClick={() => navigate('/diagnostico')}>
+                  Empezar gratis
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </header>
