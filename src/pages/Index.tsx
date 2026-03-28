@@ -2,6 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
 import { PricingTable } from '@/components/PricingTable';
+import { UserMenu } from '@/components/UserMenu';
+import { getPlan } from '@/data/planes';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { User } from '@supabase/supabase-js';
@@ -60,12 +62,27 @@ export default function Index() {
   const [user, setUser] = useState<User | null>(null);
   const [userName, setUserName] = useState<string>('');
 
+  const [userEmail, setUserEmail] = useState('');
+  const [empresaInfo, setEmpresaInfo] = useState({ nombre: '', planNombre: '', planSlug: '' });
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
         setUser(session.user);
-        supabase.from('perfiles').select('nombre').eq('id', session.user.id).single()
-          .then(({ data }) => setUserName(data?.nombre || session.user.email || ''));
+        setUserEmail(session.user.email || '');
+        supabase.from('perfiles').select('nombre, empresa_id').eq('id', session.user.id).single()
+          .then(({ data }) => {
+            setUserName(data?.nombre || session.user.email || '');
+            if (data?.empresa_id) {
+              supabase.from('empresas').select('nombre, plan').eq('id', data.empresa_id).single()
+                .then(({ data: emp }) => {
+                  if (emp) {
+                    const plan = getPlan(emp.plan || 'free');
+                    setEmpresaInfo({ nombre: emp.nombre, planNombre: plan.nombre, planSlug: emp.plan || 'free' });
+                  }
+                });
+            }
+          });
       }
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -87,10 +104,7 @@ export default function Index() {
           </nav>
           <div className="flex items-center gap-3">
             {user ? (
-              <>
-                <button onClick={() => navigate('/perfil')} className="text-sm text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2">{userName}</button>
-                <Button size="sm" onClick={() => navigate('/dashboard')}>Ir a mi dashboard</Button>
-              </>
+              <UserMenu userName={userName} userEmail={userEmail} empresaNombre={empresaInfo.nombre} planNombre={empresaInfo.planNombre} planSlug={empresaInfo.planSlug} />
             ) : (
               <>
                 <Button variant="ghost" size="sm" onClick={() => navigate('/login')} className="hidden sm:inline-flex">
