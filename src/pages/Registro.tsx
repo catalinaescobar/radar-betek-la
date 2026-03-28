@@ -55,12 +55,38 @@ export default function RegistroPage() {
 
         if (empErr) throw empErr;
 
-        const { error: perfilErr } = await supabase
-          .from('perfiles')
-          .update({ empresa_id: empresaId, cargo: form.cargo, nombre: form.nombre })
-          .eq('id', data.user.id);
+        // Update perfil — retry up to 3 times (trigger may not have created it yet)
+        let perfilLinked = false;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const { error: perfilErr, count } = await supabase
+            .from('perfiles')
+            .update({ empresa_id: empresaId, cargo: form.cargo, nombre: form.nombre } as never)
+            .eq('id', data.user.id);
 
-        if (perfilErr) throw perfilErr;
+          if (!perfilErr) {
+            perfilLinked = true;
+            break;
+          }
+          // Wait before retry (trigger may need time to create profile)
+          await new Promise(r => setTimeout(r, 1000));
+        }
+
+        if (!perfilLinked) {
+          console.error('No se pudo vincular empresa al perfil después de 3 intentos');
+        }
+
+        // Verify the link worked
+        const { data: verifyPerfil } = await supabase
+          .from('perfiles')
+          .select('empresa_id')
+          .eq('id', data.user.id)
+          .maybeSingle();
+
+        if (!verifyPerfil?.empresa_id) {
+          toast({ title: 'Advertencia', description: 'La cuenta se creó pero hubo un problema vinculando tu empresa. Contacta soporte.', variant: 'destructive' });
+          setLoading(false);
+          return;
+        }
 
         await supabase
           .from('user_roles')
