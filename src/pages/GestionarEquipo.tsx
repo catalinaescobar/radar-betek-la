@@ -22,21 +22,18 @@ interface DiagInd {
 }
 
 function getEstado(inv: Invitacion, diagInds: DiagInd[]) {
-  // Check if any completed diagnostic matches this invitation's email or token
-  // A diagnostic is "completed" if completado_en is set
   if (inv.usada) {
-    // Find matching diagnostic
     const matchedDiag = diagInds.find(d => d.completado_en);
     if (matchedDiag) return { label: 'Completado', icon: '✅', color: 'text-success', date: matchedDiag.completado_en };
-    // Usada but no completed diag = in progress
     return { label: 'En progreso', icon: '🔄', color: 'text-primary', date: null };
   }
-  // Check expiry
   if (inv.expira_en && new Date(inv.expira_en) < new Date()) {
-    return { label: 'Expirada', icon: '⏰', color: 'text-destructive', date: inv.expira_en };
+    return { label: 'Expirada', icon: '⏰', color: '', date: inv.expira_en };
   }
   return { label: 'Invitación enviada', icon: '📧', color: 'text-muted-foreground', date: inv.created_at };
 }
+
+const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
 
 export default function GestionarEquipoPage() {
   const [loading, setLoading] = useState(true);
@@ -48,6 +45,7 @@ export default function GestionarEquipoPage() {
   const [userInfo, setUserInfo] = useState({ nombre: '', email: '', planNombre: '' });
   const [inviteOpen, setInviteOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showExpired, setShowExpired] = useState(false);
   const [search, setSearch] = useState('');
   const [areaFilter, setAreaFilter] = useState('todos');
   const [estadoFilter, setEstadoFilter] = useState('todos');
@@ -95,6 +93,11 @@ export default function GestionarEquipoPage() {
   }), [invitaciones, diagInds]);
 
   const filtered = useMemo(() => enriched.filter(e => {
+    // Hide old expired (90+ days) unless showExpired is on
+    if (e.estado.label === 'Expirada' && !showExpired) {
+      const expiredDate = e.expira_en ? new Date(e.expira_en).getTime() : 0;
+      if (Date.now() - expiredDate > NINETY_DAYS_MS) return false;
+    }
     if (search) {
       const q = search.toLowerCase();
       if (!(e.email.toLowerCase().includes(q) || (e.nombre || '').toLowerCase().includes(q))) return false;
@@ -105,7 +108,7 @@ export default function GestionarEquipoPage() {
       if (e.estado.label !== map[estadoFilter]) return false;
     }
     return true;
-  }), [enriched, search, areaFilter, estadoFilter]);
+  }), [enriched, search, areaFilter, estadoFilter, showExpired]);
 
   const toggleSelect = (id: string) => {
     setSelected(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -195,7 +198,7 @@ export default function GestionarEquipoPage() {
         </div>
 
         {/* Filters */}
-        <div className="flex gap-3 flex-wrap">
+        <div className="flex gap-3 flex-wrap items-center">
           <Input placeholder="Buscar por nombre o correo..." value={search} onChange={e => setSearch(e.target.value)} className="max-w-xs" />
           {areas.length > 0 && (
             <Select value={areaFilter} onValueChange={setAreaFilter}>
@@ -216,6 +219,10 @@ export default function GestionarEquipoPage() {
               <SelectItem value="expirada">Expirada</SelectItem>
             </SelectContent>
           </Select>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+            <Checkbox checked={showExpired} onCheckedChange={(v) => setShowExpired(!!v)} />
+            Mostrar expiradas antiguas
+          </label>
         </div>
 
         {/* Bulk actions */}
@@ -261,7 +268,12 @@ export default function GestionarEquipoPage() {
                       <td className="py-3 px-4 text-muted-foreground">{row.email}</td>
                       <td className="py-3 px-4 text-muted-foreground">{row.area || '—'}</td>
                       <td className="py-3 px-4">
-                        <span className={`text-xs font-medium ${row.estado.color}`}>{row.estado.icon} {row.estado.label}</span>
+                        <span
+                          className={`text-xs font-medium ${row.estado.color}`}
+                          style={row.estado.label === 'Expirada' ? { color: '#F9B32A' } : undefined}
+                        >
+                          {row.estado.icon} {row.estado.label}
+                        </span>
                       </td>
                       <td className="py-3 px-4 font-bold text-foreground">{row.score != null ? `${row.score}/100` : '—'}</td>
                       <td className="py-3 px-4 text-muted-foreground text-xs">
@@ -270,7 +282,7 @@ export default function GestionarEquipoPage() {
                           : new Date(row.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}
                       </td>
                       <td className="py-3 px-4 space-x-1">
-                        {/* Reenviar: only for non-completed */}
+                        {/* Reenviar: for non-completed (including expired) */}
                         {row.estado.label !== 'Completado' && (
                           <Button variant="ghost" size="sm" className="text-xs h-7" onClick={() => handleReenviar(row)}>Reenviar</Button>
                         )}
@@ -278,8 +290,8 @@ export default function GestionarEquipoPage() {
                         {row.estado.label === 'Completado' && row.score != null && (
                           <Button variant="ghost" size="sm" className="text-xs h-7">Ver resultado</Button>
                         )}
-                        {/* Eliminar: only for non-completed (pending/sent/expired) */}
-                        {row.estado.label !== 'Completado' && (
+                        {/* Eliminar: only for pending/sent — NOT for expired or completed */}
+                        {row.estado.label === 'Invitación enviada' && (
                           <Button variant="ghost" size="sm" className="text-xs h-7 text-destructive hover:text-destructive" onClick={() => handleEliminar(row)}>Eliminar</Button>
                         )}
                       </td>
