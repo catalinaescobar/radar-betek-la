@@ -393,6 +393,7 @@ export default function DashboardPage() {
                 }}>+ Invitar colaboradores</Button>
               )}
             </div>
+          )}
         </div>
 
         {/* Colaboradores section */}
