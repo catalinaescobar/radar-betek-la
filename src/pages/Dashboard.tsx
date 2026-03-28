@@ -501,6 +501,13 @@ export default function DashboardPage() {
                   </div>
                 )}
               </div>
+              {/* Show comparison incentive even in empty state */}
+              {lastScores && (
+                <OrgVsTeamComparison
+                  orgScores={lastScores}
+                  indScores={[]}
+                />
+              )}
             )}
           </div>
         )}
