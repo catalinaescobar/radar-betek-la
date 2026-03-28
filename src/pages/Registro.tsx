@@ -5,18 +5,34 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/Logo';
+import { verificarDominio, extraerDominio, esDominioCorporativo, type VerificacionDominio } from '@/lib/dominio-utils';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function RegistroPage() {
   const [form, setForm] = useState({ email: '', password: '', nombre: '', empresa: '', cargo: '' });
   const [loading, setLoading] = useState(false);
+  const [dominioBloqueado, setDominioBloqueado] = useState<VerificacionDominio | null>(null);
+  const [showSoporte, setShowSoporte] = useState(false);
+  const [soporteMensaje, setSoporteMensaje] = useState('');
+  const [soporteEnviado, setSoporteEnviado] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setDominioBloqueado(null);
 
     try {
+      // 1. Verificar dominio antes de signup
+      const check = await verificarDominio(form.email);
+      if (!check.ok) {
+        setDominioBloqueado(check);
+        setLoading(false);
+        return;
+      }
+
+      // 2. Crear cuenta
       const { data, error } = await supabase.auth.signUp({
         email: form.email,
         password: form.password,
@@ -29,15 +45,16 @@ export default function RegistroPage() {
       if (error) throw error;
 
       if (data.user) {
-        // Create empresa — generate id client-side to avoid needing SELECT after INSERT
         const empresaId = crypto.randomUUID();
+        const dominio = extraerDominio(form.email);
+        const dominioCorp = dominio && esDominioCorporativo(dominio) ? dominio : null;
+
         const { error: empErr } = await supabase
           .from('empresas')
-          .insert({ id: empresaId, nombre: form.empresa });
+          .insert({ id: empresaId, nombre: form.empresa, dominio_email: dominioCorp } as never);
 
         if (empErr) throw empErr;
 
-        // Update perfil with empresa_id and cargo
         const { error: perfilErr } = await supabase
           .from('perfiles')
           .update({ empresa_id: empresaId, cargo: form.cargo, nombre: form.nombre })
@@ -45,12 +62,11 @@ export default function RegistroPage() {
 
         if (perfilErr) throw perfilErr;
 
-        // Assign admin_empresa role
         await supabase
           .from('user_roles')
           .insert({ user_id: data.user.id, role: 'admin_empresa' as never });
 
-        toast({ title: '¡Cuenta creada!', description: 'Bienvenido a BeTek Radar.' });
+        toast({ title: '¡Cuenta creada!', description: 'Bienvenido a BeTek Radar IA.' });
         navigate('/dashboard');
       }
     } catch (err: unknown) {
@@ -62,42 +78,134 @@ export default function RegistroPage() {
     }
   };
 
+  const handleSoporte = async () => {
+    try {
+      const dominio = extraerDominio(form.email);
+      await supabase.from('soporte_acceso').insert({
+        nombre: form.nombre,
+        email: form.email,
+        dominio: dominio,
+        mensaje: soporteMensaje || 'Soy el administrador y no tengo acceso a la cuenta existente.',
+      } as never);
+
+      setSoporteEnviado(true);
+      toast({ title: 'Solicitud enviada', description: 'El equipo BeTek te contactará pronto.' });
+    } catch (err) {
+      console.error(err);
+      toast({ title: 'Error', description: 'No se pudo enviar la solicitud.', variant: 'destructive' });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Logo size="lg" linkTo="/" />
-          <p className="text-muted-foreground">Crea tu cuenta para hacer seguimiento de madurez digital</p>
+          <p className="text-muted-foreground">Crea tu cuenta para diagnosticar la preparación de IA de tu equipo</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 rounded-lg bg-card p-6 border border-border">
-          <div>
-            <label className="text-sm text-muted-foreground mb-1 block">Nombre completo</label>
-            <Input required value={form.nombre} onChange={e => setForm(p => ({ ...p, nombre: e.target.value }))} placeholder="Tu nombre" />
+        {dominioBloqueado ? (
+          <div className="rounded-lg bg-card p-6 border border-border space-y-4">
+            <div className="text-center">
+              <span className="text-3xl mb-3 block">🏢</span>
+              <h2 className="text-lg font-bold text-foreground mb-2">
+                Tu empresa ya tiene una cuenta en BeTek Radar IA
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Encontramos una cuenta registrada con el dominio{' '}
+                <span className="font-semibold text-foreground">@{dominioBloqueado.dominio}</span>.
+                No es necesario crear una nueva.
+              </p>
+            </div>
+
+            <Button className="w-full" size="lg" onClick={() => navigate('/login')}>
+              Iniciar sesión en la cuenta existente ›
+            </Button>
+
+            {!showSoporte && !soporteEnviado && (
+              <button
+                onClick={() => setShowSoporte(true)}
+                className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2"
+              >
+                Soy el administrador y no tengo acceso
+              </button>
+            )}
+
+            {showSoporte && !soporteEnviado && (
+              <div className="space-y-3 pt-2 border-t border-border">
+                <p className="text-xs text-muted-foreground">
+                  Cuéntanos qué pasó y el equipo BeTek te ayudará a recuperar el acceso.
+                </p>
+                <div>
+                  <label className="text-sm text-muted-foreground mb-1 block">Nombre</label>
+                  <Input value={form.nombre} onChange={e => setForm(p => ({ ...p, nombre: e.target.value }))} placeholder="Tu nombre" />
+                </div>
+                <div>
+                  <label className="text-sm text-muted-foreground mb-1 block">Correo</label>
+                  <Input value={form.email} readOnly className="opacity-60" />
+                </div>
+                <div>
+                  <label className="text-sm text-muted-foreground mb-1 block">Mensaje (opcional)</label>
+                  <Textarea
+                    value={soporteMensaje}
+                    onChange={e => setSoporteMensaje(e.target.value)}
+                    placeholder="Ej: Soy el fundador pero mi ex-socio creó la cuenta..."
+                    rows={3}
+                  />
+                </div>
+                <Button className="w-full" variant="outline" onClick={handleSoporte}>
+                  Enviar solicitud a BeTek
+                </Button>
+              </div>
+            )}
+
+            {soporteEnviado && (
+              <div className="text-center py-3 border-t border-border">
+                <span className="text-2xl mb-2 block">✅</span>
+                <p className="text-sm text-foreground font-medium">Solicitud enviada</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  El equipo BeTek te contactará a {form.email} en las próximas 24 horas.
+                </p>
+              </div>
+            )}
+
+            <button
+              onClick={() => { setDominioBloqueado(null); setShowSoporte(false); setSoporteEnviado(false); }}
+              className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              ← Volver al formulario
+            </button>
           </div>
-          <div>
-            <label className="text-sm text-muted-foreground mb-1 block">Empresa</label>
-            <Input required value={form.empresa} onChange={e => setForm(p => ({ ...p, empresa: e.target.value }))} placeholder="Nombre de tu empresa" />
-          </div>
-          <div>
-            <label className="text-sm text-muted-foreground mb-1 block">Cargo</label>
-            <Input required value={form.cargo} onChange={e => setForm(p => ({ ...p, cargo: e.target.value }))} placeholder="Tu cargo" />
-          </div>
-          <div>
-            <label className="text-sm text-muted-foreground mb-1 block">Correo electrónico</label>
-            <Input required type="email" value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} placeholder="tu@empresa.com" />
-          </div>
-          <div>
-            <label className="text-sm text-muted-foreground mb-1 block">Contraseña</label>
-            <Input required type="password" minLength={6} value={form.password} onChange={e => setForm(p => ({ ...p, password: e.target.value }))} placeholder="Mínimo 6 caracteres" />
-          </div>
-          <Button type="submit" className="w-full" size="lg" disabled={loading}>
-            {loading ? 'Creando...' : 'Crear cuenta'}
-          </Button>
-          <p className="text-center text-sm text-muted-foreground">
-            ¿Ya tienes cuenta? <Link to="/login" className="text-primary hover:underline">Inicia sesión</Link>
-          </p>
-        </form>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4 rounded-lg bg-card p-6 border border-border">
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">Nombre completo</label>
+              <Input required value={form.nombre} onChange={e => setForm(p => ({ ...p, nombre: e.target.value }))} placeholder="Tu nombre" />
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">Empresa</label>
+              <Input required value={form.empresa} onChange={e => setForm(p => ({ ...p, empresa: e.target.value }))} placeholder="Nombre de tu empresa" />
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">Cargo</label>
+              <Input required value={form.cargo} onChange={e => setForm(p => ({ ...p, cargo: e.target.value }))} placeholder="Tu cargo" />
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">Correo electrónico</label>
+              <Input required type="email" value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} placeholder="tu@empresa.com" />
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">Contraseña</label>
+              <Input required type="password" minLength={6} value={form.password} onChange={e => setForm(p => ({ ...p, password: e.target.value }))} placeholder="Mínimo 6 caracteres" />
+            </div>
+            <Button type="submit" className="w-full" size="lg" disabled={loading}>
+              {loading ? 'Creando...' : 'Crear cuenta'}
+            </Button>
+            <p className="text-center text-sm text-muted-foreground">
+              ¿Ya tienes cuenta? <Link to="/login" className="text-primary hover:underline">Inicia sesión</Link>
+            </p>
+          </form>
+        )}
       </div>
     </div>
   );
