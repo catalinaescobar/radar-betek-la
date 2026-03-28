@@ -353,23 +353,15 @@ export function InvitePanel({
                 <span className="text-foreground">{planInfo.nombre} ({isUnlimited ? '∞' : diagLimit} diagnósticos{isUnlimited ? '' : '/plan'})</span>
               </div>
               {!isUnlimited && (
-                <>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Diagnósticos usados:</span>
-                    <span className="text-foreground">{usedDiagCount} / {diagLimit}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Después de este envío:</span>
-                    <span className={`font-bold ${afterCount > diagLimit ? 'text-destructive' : 'text-foreground'}`}>
-                      {afterCount} / {diagLimit}
-                    </span>
-                  </div>
-                </>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Cupos disponibles:</span>
+                  <span className="text-foreground">{diagLimit - usedDiagCount} de {diagLimit}</span>
+                </div>
               )}
             </div>
 
-            <div className="rounded-lg border border-warning/20 bg-warning/5 p-3 text-xs text-muted-foreground">
-              ⚠️ Recuerda: cada colaborador que complete el diagnóstico usa 1 cupo de tu plan.
+            <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
+              💡 Los cupos se descuentan solo cuando un colaborador completa el diagnóstico, no al enviar la invitación.
             </div>
 
             <div className="flex gap-3">
