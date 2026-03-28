@@ -280,8 +280,9 @@ export default function DiagnosticoIndividualPage() {
   const [identityData, setIdentityData] = useState({ nombre: '', email: '', area: '' });
   const [identityError, setIdentityError] = useState('');
   const [identityChecking, setIdentityChecking] = useState(false);
-  const [existingDiag, setExistingDiag] = useState<{ hasExisting: boolean; email: string } | null>(null);
+  const [existingDiag, setExistingDiag] = useState<{ hasExisting: boolean; completed: boolean; email: string; diagId?: string } | null>(null);
   const [empresaNombre, setEmpresaNombre] = useState<string | null>(null);
+  const [createdInvitacionId, setCreatedInvitacionId] = useState<string | null>(null);
   // Validate token on mount — supports invitation tokens and empresa_id as shareable link
   useEffect(() => {
     if (!token) return;
@@ -403,7 +404,6 @@ export default function DiagnosticoIndividualPage() {
   const saveToSupabase = async (finalResp: Record<string, number>, empresaId: string) => {
     if (!rol) return false;
     const scores = calcularScoresInd(finalResp, rol);
-    // Build respuestas with prompt data included
     const respData: Record<string, any> = { ...finalResp };
     if (promptData) {
       respData['DIA_prompt'] = {
@@ -413,25 +413,40 @@ export default function DiagnosticoIndividualPage() {
       };
     }
     try {
-      await supabase.from('diagnosticos_ind').insert([{
+      const { error } = await supabase.from('diagnosticos_ind').insert([{
         empresa_id: empresaId,
         respuestas: JSON.parse(JSON.stringify(respData)),
         scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall, tipo_rol: rol })),
-        area: ROLES_INFO[rol].titulo,
+        area: identityData.area.trim() || ROLES_INFO[rol].titulo,
         completado_en: new Date().toISOString(),
       } as any]);
-      if (token) {
+      
+      if (error) {
+        console.error('Error saving diagnostico:', error);
+        toast({ title: 'Error al guardar', description: 'Tu resultado se muestra pero no se pudo guardar. Contacta a tu empresa.', variant: 'destructive', duration: 8000 });
+        return false;
+      }
+
+      // Update the invitation as used
+      if (createdInvitacionId) {
+        await supabase.from('invitaciones').update({
+          usada: true,
+          nombre: identityData.nombre.trim() || null,
+        } as never).eq('id', createdInvitacionId);
+      } else if (token) {
         await supabase.from('invitaciones').update({ usada: true } as never).eq('token', token);
       }
       return true;
-    } catch {
+    } catch (err) {
+      console.error('Error saving diagnostico:', err);
+      toast({ title: 'Error al guardar', description: 'Tu resultado se muestra pero no se pudo guardar.', variant: 'destructive', duration: 8000 });
       return false;
     }
   };
 
   const handleFinish = async (finalResp: Record<string, number>) => {
     setSaving(true);
-    // Only save if entering via token (Route B)
+    // Save BEFORE showing results so data is persisted even if user closes tab
     let savedOk = false;
     if (hasToken && tokenEmpresaId) {
       const saved = await saveToSupabase(finalResp, tokenEmpresaId);
@@ -453,7 +468,6 @@ export default function DiagnosticoIndividualPage() {
         promptData,
         timestamp: Date.now(),
       }));
-      // If saved to Supabase successfully, we can clear sessionStorage
       if (savedOk) {
         sessionStorage.removeItem('diagnostico_individual');
       }
@@ -637,29 +651,54 @@ export default function DiagnosticoIndividualPage() {
 
       // Check if email already has a diagnostic for this empresa
       if (tokenEmpresaId) {
-        const { data: existing } = await supabase
+        // Check diagnosticos_ind for completed diagnostic
+        const { data: existingDiagData } = await supabase
+          .from('diagnosticos_ind')
+          .select('id, completado_en')
+          .eq('empresa_id', tokenEmpresaId)
+          .eq('area', identityData.email.trim())
+          .maybeSingle();
+
+        // Also check invitaciones
+        const { data: existingInv } = await supabase
           .from('invitaciones')
           .select('id, usada')
           .eq('email', identityData.email.trim())
           .eq('empresa_id', tokenEmpresaId)
           .maybeSingle();
 
-        if (existing?.usada) {
-          setExistingDiag({ hasExisting: true, email: identityData.email.trim() });
-          setIdentityChecking(false);
-          return;
+        if (existingInv) {
+          if (existingInv.usada) {
+            setExistingDiag({ hasExisting: true, completed: true, email: identityData.email.trim() });
+            setIdentityChecking(false);
+            return;
+          } else {
+            // Invitation exists but not used — reuse it
+            setCreatedInvitacionId(existingInv.id);
+            // Update name/area on existing invitation
+            await supabase.from('invitaciones').update({
+              nombre: identityData.nombre.trim(),
+              area: identityData.area.trim() || null,
+            } as never).eq('id', existingInv.id);
+            setIdentityChecking(false);
+            setPhase('rol');
+            return;
+          }
         }
       }
 
       // Create invitation record for tracking
       if (tokenEmpresaId) {
-        await supabase.from('invitaciones').insert([{
+        const { data: newInv } = await supabase.from('invitaciones').insert([{
           empresa_id: tokenEmpresaId,
           email: identityData.email.trim(),
           nombre: identityData.nombre.trim(),
           area: identityData.area.trim() || null,
           usada: false,
-        } as any]);
+        } as any]).select('id').maybeSingle();
+        if (newInv?.id) {
+          setCreatedInvitacionId(newInv.id);
+        }
       }
 
       setIdentityChecking(false);
@@ -693,10 +732,14 @@ export default function DiagnosticoIndividualPage() {
             {existingDiag && (
               <div className="rounded-lg border p-5 mb-6 space-y-3" style={{ borderColor: '#F9B32A', backgroundColor: 'rgba(249,179,42,0.08)' }}>
                 <p className="text-sm text-foreground font-medium">
-                  Ya tienes un diagnóstico registrado con este correo.
+                  {existingDiag.completed
+                    ? 'Ya completaste el diagnóstico con este correo.'
+                    : 'Ya tienes un diagnóstico en progreso con este correo.'}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  ¿Quieres hacer uno nuevo o ver tu resultado anterior?
+                  {existingDiag.completed
+                    ? '¿Quieres ver tu resultado anterior o hacer uno nuevo?'
+                    : '¿Quieres continuarlo o empezar de nuevo?'}
                 </p>
                 <div className="flex gap-3">
                   <Button
@@ -707,17 +750,22 @@ export default function DiagnosticoIndividualPage() {
                       setPhase('rol');
                     }}
                   >
-                    Hacer uno nuevo
+                    {existingDiag.completed ? 'Hacer uno nuevo' : 'Empezar de nuevo'}
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => {
-                      toast({ title: 'Contacta a tu empresa para ver resultados anteriores.' });
+                      if (existingDiag.completed) {
+                        toast({ title: 'Contacta a tu empresa para ver resultados anteriores.' });
+                      } else {
+                        toast({ title: 'Puedes continuar con el diagnóstico.' });
+                        setPhase('rol');
+                      }
                       setExistingDiag(null);
                     }}
                   >
-                    Ver resultado anterior
+                    {existingDiag.completed ? 'Ver resultado anterior' : 'Continuar'}
                   </Button>
                 </div>
               </div>
