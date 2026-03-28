@@ -1283,18 +1283,18 @@ export default function DiagnosticoIndividualPage() {
                           Disponible en {prog.duraciones.join('/')}&nbsp;horas
                         </p>
                       </div>
-                      <Link to={`/cursos?programa=${prog.id}`}>
+                      <a href={`/cursos?programa=${prog.id}`} target="_blank" rel="noopener noreferrer">
                         <Button size="sm" variant="outline">Ver más ›</Button>
-                      </Link>
+                      </a>
                     </div>
                   );
                 })}
               </div>
               <div className="text-center">
                 <p className="text-sm text-muted-foreground mb-2">¿Le interesa formar a todo su equipo?</p>
-                <Link to="/cursos">
+                <a href="/cursos" target="_blank" rel="noopener noreferrer">
                   <Button variant="outline">Ver catálogo completo ›</Button>
-                </Link>
+                </a>
               </div>
             </div>
           ) : null;
