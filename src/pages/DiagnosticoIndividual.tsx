@@ -455,8 +455,6 @@ export default function DiagnosticoIndividualPage() {
   // ═══════════════ PHASE: INTRO ═══════════════
   if (phase === 'intro') {
     const handleIntroLinkGo = () => {
-
-    const handleIntroLinkGo = () => {
       const val = introLinkInput.trim();
       if (!val) return;
       // If it's a full URL, navigate to it; otherwise treat as token
