@@ -95,6 +95,24 @@ export default function RegistroPage() {
           .from('user_roles')
           .insert({ user_id: data.user.id, role: 'admin_empresa' as never });
 
+        // Recover pending org diagnostico from sessionStorage
+        const pendiente = sessionStorage.getItem('diagnostico_org_pendiente');
+        if (pendiente) {
+          try {
+            const diagData = JSON.parse(pendiente);
+            await supabase.from('diagnosticos_org').insert({
+              empresa_id: empresaId,
+              creado_por: data.user.id,
+              respuestas: diagData.respuestas,
+              scores: diagData.scores,
+              nivel: diagData.nivel,
+            } as never);
+            sessionStorage.removeItem('diagnostico_org_pendiente');
+          } catch (diagErr) {
+            console.error('Error guardando diagnóstico pendiente:', diagErr);
+          }
+        }
+
         toast({ title: '¡Cuenta creada!', description: 'Bienvenido a BeTek Radar IA.' });
         navigate('/dashboard');
       }
