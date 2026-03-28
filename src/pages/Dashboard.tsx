@@ -144,6 +144,8 @@ export default function DashboardPage() {
         .eq('id', user.id)
         .single();
 
+      console.log('user:', user);
+      console.log('perfil:', perfilData);
       if (perfilData) {
         setPerfil(perfilData);
         if (perfilData.empresa_id) {
@@ -152,6 +154,7 @@ export default function DashboardPage() {
             .select('nombre, plan')
             .eq('id', perfilData.empresa_id)
             .single();
+          console.log('empresa:', empData);
           setEmpresa(empData);
 
           const { data: diagData } = await supabase
@@ -378,7 +381,18 @@ export default function DashboardPage() {
               )}
             </>
           ) : (
-            <p className="text-muted-foreground text-sm">Aún no hay diagnósticos individuales. Invita a tu equipo a diagnosticarse.</p>
+            <div className="text-center py-6">
+              <p className="text-muted-foreground text-sm mb-4">Aún no hay diagnósticos individuales. Invita a tu equipo a diagnosticarse.</p>
+              {perfil?.empresa_id && (
+                <Button onClick={() => {
+                  const section = document.getElementById('colaboradores-section');
+                  if (section) {
+                    section.scrollIntoView({ behavior: 'smooth' });
+                    window.dispatchEvent(new CustomEvent('open-invite-panel'));
+                  }
+                }}>+ Invitar colaboradores</Button>
+              )}
+            </div>
           )}
         </div>
 
