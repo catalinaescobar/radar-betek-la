@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { RadarChart } from '@/components/RadarChart';
 import { ScoreRing } from '@/components/ScoreRing';
+import { OrgVsTeamComparison } from '@/components/OrgVsTeamComparison';
 import { DimensionCard } from '@/components/DimensionCard';
 import { DIMENSIONES } from '@/data/diagnostico-preguntas';
 import { getProgramasRecomendados, getWorstDimLabels, formatCOP, type Programa } from '@/data/programas';
@@ -472,9 +473,17 @@ export default function DashboardPage() {
                     </table>
                   </div>
                 </div>
+                {/* Org vs Team Comparison */}
+                {lastScores && (
+                  <OrgVsTeamComparison
+                    orgScores={lastScores}
+                    indScores={diagInds.filter(d => d.scores).map(d => d.scores as Record<string, number>)}
+                  />
+                )}
               </>
             ) : (
               /* Empty state */
+              <>
               <div className="rounded-lg bg-card p-12 border border-border text-center space-y-4">
                 <span className="text-4xl block">👥</span>
                 <p className="text-foreground font-medium">Nadie del equipo se ha diagnosticado aún</p>
@@ -493,6 +502,13 @@ export default function DashboardPage() {
                   </div>
                 )}
               </div>
+              {lastScores && (
+                <OrgVsTeamComparison
+                  orgScores={lastScores}
+                  indScores={[]}
+                />
+              )}
+              </>
             )}
           </div>
         )}
