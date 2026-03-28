@@ -24,12 +24,19 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
 function RadarChartInd({ data }: { data: { dimension: string; label: string; value: number }[] }) {
-  const chartData = data.map(d => ({ dimension: d.label, short: d.dimension, score: d.value, fullMark: 100 }));
+  const dimLabels: Record<string, string> = {
+    HDB: 'Habilidades Digitales',
+    DIA: 'Datos & IA',
+    ADP: 'Adaptabilidad',
+    LID: 'Liderazgo Digital',
+    TEC: 'Habilidades Técnicas',
+  };
+  const chartData = data.map(d => ({ dimension: dimLabels[d.dimension] || d.label, score: d.value, fullMark: 100 }));
   return (
-    <ResponsiveContainer width="100%" height={300}>
-      <RechartsRadar cx="50%" cy="50%" outerRadius="75%" data={chartData}>
+    <ResponsiveContainer width="100%" height={340}>
+      <RechartsRadar cx="50%" cy="50%" outerRadius="60%" data={chartData}>
         <PolarGrid stroke="hsl(217, 35%, 15%)" />
-        <PolarAngleAxis dataKey="short" tick={{ fill: 'hsl(215, 30%, 54%)', fontSize: 12, fontFamily: 'DM Sans' }} />
+        <PolarAngleAxis dataKey="dimension" tick={{ fill: '#A0B0C8', fontSize: 11, fontFamily: 'DM Sans' }} />
         <PolarRadiusAxis angle={90} domain={[0, 100]} tick={false} axisLine={false} />
         <Radar name="Score" dataKey="score" stroke="hsl(255, 82%, 60%)" fill="hsl(255, 82%, 60%)" fillOpacity={0.25} strokeWidth={2} />
         <Tooltip contentStyle={{ backgroundColor: 'hsl(216, 40%, 7%)', border: '1px solid hsl(255, 82%, 60%, 0.2)', borderRadius: '8px', color: '#fff', fontFamily: 'DM Sans' }} />
