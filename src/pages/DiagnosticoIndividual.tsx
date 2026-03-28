@@ -14,7 +14,12 @@ import {
   calcularScoresInd,
   getNivelInd,
   detectarAlertas,
+  evaluarPrompt,
+  PROMPT_CRITERIOS_LABELS,
+  PROMPT_NIVELES,
+  getPromptNivelLabel,
 } from '@/data/diagnostico-individual';
+import type { PromptEvaluation } from '@/data/diagnostico-individual';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -232,6 +237,11 @@ export default function DiagnosticoIndividualPage() {
   const [linkInput, setLinkInput] = useState('');
   const [linkError, setLinkError] = useState('');
   const [linkSaving, setLinkSaving] = useState(false);
+  // Prompt question state
+  const [promptText, setPromptText] = useState('');
+  const [promptEval, setPromptEval] = useState<PromptEvaluation | null>(null);
+  const [promptAttempts, setPromptAttempts] = useState(0);
+  const [promptData, setPromptData] = useState<{ texto: string; score: number; intentos: number; criterios: Record<string, number> } | null>(null);
   const { toast } = useToast();
 
   // Validate token on mount — supports invitation tokens and empresa_id as shareable link
@@ -279,6 +289,10 @@ export default function DiagnosticoIndividualPage() {
     setRespuestas({});
     setCurrentQ(0);
     setPhase('preguntas');
+    setPromptText('');
+    setPromptEval(null);
+    setPromptAttempts(0);
+    setPromptData(null);
   };
 
   const handleAnswer = (value: number) => {
@@ -293,17 +307,63 @@ export default function DiagnosticoIndividualPage() {
     }
   };
 
+  const handlePromptEvaluate = () => {
+    const evaluation = evaluarPrompt(promptText);
+    setPromptEval(evaluation);
+    setPromptAttempts(a => a + 1);
+    // Store last evaluation as the score
+    const pd = {
+      texto: promptText,
+      score: evaluation.score,
+      intentos: promptAttempts + 1,
+      criterios: {
+        longitud: evaluation.criterios.c1,
+        contexto: evaluation.criterios.c2,
+        formato: evaluation.criterios.c3,
+        tono: evaluation.criterios.c4,
+        datos: evaluation.criterios.c5,
+      },
+    };
+    setPromptData(pd);
+  };
+
+  const handlePromptContinue = () => {
+    // Save prompt score as DIA-P response
+    const pregunta = preguntas[currentQ];
+    const newResp = { ...respuestas, [pregunta.id]: promptData?.score ?? 0 };
+    setRespuestas(newResp);
+    setPromptEval(null);
+
+    if (currentQ < preguntas.length - 1) {
+      setCurrentQ(c => c + 1);
+    } else {
+      handleFinish(newResp);
+    }
+  };
+
+  const handlePromptRetry = () => {
+    setPromptEval(null);
+  };
+
   const saveToSupabase = async (finalResp: Record<string, number>, empresaId: string) => {
     if (!rol) return false;
     const scores = calcularScoresInd(finalResp, rol);
+    // Build respuestas with prompt data included
+    const respData: Record<string, any> = { ...finalResp };
+    if (promptData) {
+      respData['DIA_prompt'] = {
+        texto: promptData.texto,
+        intentos: promptData.intentos,
+        criterios: promptData.criterios,
+      };
+    }
     try {
       await supabase.from('diagnosticos_ind').insert([{
         empresa_id: empresaId,
-        respuestas: JSON.parse(JSON.stringify(finalResp)),
+        respuestas: JSON.parse(JSON.stringify(respData)),
         scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall, tipo_rol: rol })),
         area: ROLES_INFO[rol].titulo,
       }]);
-      // Mark invitation as used if we have a token
       if (token) {
         await supabase.from('invitaciones').update({ usada: true } as never).eq('token', token);
       }
@@ -494,6 +554,9 @@ export default function DiagnosticoIndividualPage() {
     const pregunta = preguntas[currentQ];
     const dimInfo = DIMENSIONES_IND.find(d => d.id === pregunta.dimension);
     const progress = ((currentQ) / preguntas.length) * 100;
+    const isPromptQ = pregunta.isPrompt === true;
+    const promptWordCount = promptText.trim().split(/\s+/).filter(w => w.length > 0).length;
+    const canEvaluate = promptWordCount >= 15;
 
     return (
       <div className="min-h-screen bg-background flex flex-col">
@@ -505,7 +568,7 @@ export default function DiagnosticoIndividualPage() {
           <div className="max-w-3xl mx-auto flex items-center justify-between">
             <div className="flex items-center gap-3">
               {currentQ > 0 ? (
-                <button onClick={() => setCurrentQ(c => c - 1)} className="text-sm text-muted-foreground hover:text-foreground transition-colors">← Anterior</button>
+                <button onClick={() => { setCurrentQ(c => c - 1); setPromptEval(null); }} className="text-sm text-muted-foreground hover:text-foreground transition-colors">← Anterior</button>
               ) : (
                 <button onClick={() => setPhase('rol')} className="text-sm text-muted-foreground hover:text-foreground transition-colors">← Cambiar rol</button>
               )}
@@ -519,50 +582,158 @@ export default function DiagnosticoIndividualPage() {
           <div className="max-w-2xl w-full">
             <div className="flex items-center gap-2 mb-6">
               <span className="text-lg">{dimInfo?.icono}</span>
-              <span className="text-xs font-medium text-primary uppercase tracking-wider">{dimInfo?.nombre}</span>
+              <span className="text-xs font-medium text-primary uppercase tracking-wider">
+                {dimInfo?.nombre}{isPromptQ ? ' · Prompt engineering aplicado' : ''}
+              </span>
             </div>
 
-            {pregunta.contexto && (
-              <p className="text-muted-foreground italic mb-4 text-sm leading-relaxed">{pregunta.contexto}</p>
-            )}
+            {isPromptQ ? (
+              <>
+                {/* Special prompt question */}
+                <div className="rounded-lg border-2 border-accent/30 bg-accent/5 p-4 mb-6">
+                  <p className="font-heading font-bold text-accent text-sm">
+                    ✨ Ahora una pregunta diferente — pon en práctica lo que sabes
+                  </p>
+                </div>
 
-            <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground mb-2">{pregunta.pregunta}</h2>
+                <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground mb-2">
+                  {pregunta.pregunta}
+                </h2>
 
-            {pregunta.instruccion && (
-              <p className="text-xs text-muted-foreground mb-6">{pregunta.instruccion}</p>
-            )}
+                {pregunta.contexto && (
+                  <div className="rounded-lg border border-border bg-card p-4 mb-4">
+                    <p className="text-sm text-foreground font-medium italic leading-relaxed">{pregunta.contexto}</p>
+                  </div>
+                )}
 
-            {pregunta.tipo === 'A' && pregunta.pregunta.includes('últimos 3 meses') && (
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/10 text-accent text-xs font-medium mb-6">
-                📅 Últimos 3 meses
-              </div>
-            )}
+                {pregunta.instruccion && (
+                  <p className="text-xs text-muted-foreground mb-4">{pregunta.instruccion}</p>
+                )}
 
-            {!pregunta.instruccion && !pregunta.contexto && <div className="mb-6" />}
+                <textarea
+                  className="w-full h-36 rounded-lg border border-input bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none"
+                  placeholder="Escribe aquí tu prompt..."
+                  value={promptText}
+                  onChange={e => setPromptText(e.target.value)}
+                  disabled={!!promptEval}
+                />
 
-            <div className="grid gap-3 mt-4">
-              {pregunta.opciones.map((opcion, idx) => {
-                const isSelected = respuestas[pregunta.id] === idx;
-                return (
-                  <button
-                    key={idx}
-                    onClick={() => handleAnswer(idx)}
-                    className={`text-left p-4 rounded-lg border transition-all duration-200 ${
-                      isSelected
-                        ? 'border-primary bg-primary/10 text-foreground'
-                        : 'border-border bg-card hover:border-primary/30 text-foreground/90 hover:text-foreground'
-                    }`}
+                <div className="flex items-center justify-between mt-2 mb-4">
+                  <span className={`text-xs ${promptWordCount >= 15 ? 'text-success' : 'text-muted-foreground'}`}>
+                    {promptWordCount} palabras
+                  </span>
+                  {promptWordCount > 0 && promptWordCount < 15 && (
+                    <span className="text-xs text-muted-foreground">Mínimo 15 palabras</span>
+                  )}
+                </div>
+
+                {!promptEval && (
+                  <Button
+                    className="w-full"
+                    disabled={!canEvaluate}
+                    style={{ opacity: canEvaluate ? 1 : 0.35 }}
+                    onClick={handlePromptEvaluate}
                   >
-                    <span className="text-sm leading-relaxed">{opcion}</span>
-                  </button>
-                );
-              })}
-            </div>
+                    Evaluar mi prompt ›
+                  </Button>
+                )}
+
+                {/* Prompt feedback */}
+                {promptEval && (
+                  <div className="mt-6 rounded-lg border border-border bg-card p-6 space-y-4 animate-in fade-in duration-500">
+                    <div className="space-y-2">
+                      {PROMPT_CRITERIOS_LABELS.map(c => {
+                        const val = promptEval.criterios[c.key as keyof typeof promptEval.criterios];
+                        return (
+                          <div key={c.key} className="flex items-center gap-2 text-sm">
+                            <span className={val ? 'text-success' : 'text-destructive'}>
+                              {val ? '✓' : '✗'}
+                            </span>
+                            <span className={val ? 'text-foreground' : 'text-muted-foreground'}>{c.label}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className={`rounded-lg p-4 ${
+                      promptEval.score === 0 ? 'bg-destructive/10 border border-destructive/20' :
+                      promptEval.score === 1 ? 'bg-warning/10 border border-warning/20' :
+                      promptEval.score === 2 ? 'bg-primary/10 border border-primary/20' :
+                      'bg-success/10 border border-success/20'
+                    }`}>
+                      <h4 className="font-heading font-bold text-foreground text-sm mb-1">
+                        {PROMPT_NIVELES[promptEval.score].nivel}
+                      </h4>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        {PROMPT_NIVELES[promptEval.score].mensaje}
+                      </p>
+                    </div>
+
+                    <div className="flex gap-3">
+                      {promptAttempts < 3 ? (
+                        <Button variant="outline" className="flex-1" onClick={handlePromptRetry}>
+                          Intentar de nuevo
+                        </Button>
+                      ) : (
+                        <p className="flex-1 text-xs text-muted-foreground self-center">
+                          Continuemos — tu resultado ya está registrado.
+                        </p>
+                      )}
+                      <Button className="flex-1" onClick={handlePromptContinue}>
+                        Continuar el diagnóstico ›
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                {/* Standard question rendering */}
+                {pregunta.contexto && (
+                  <p className="text-muted-foreground italic mb-4 text-sm leading-relaxed">{pregunta.contexto}</p>
+                )}
+
+                <h2 className="font-heading text-xl md:text-2xl font-bold text-foreground mb-2">{pregunta.pregunta}</h2>
+
+                {pregunta.instruccion && (
+                  <p className="text-xs text-muted-foreground mb-6">{pregunta.instruccion}</p>
+                )}
+
+                {pregunta.tipo === 'A' && pregunta.pregunta.includes('últimos 3 meses') && (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/10 text-accent text-xs font-medium mb-6">
+                    📅 Últimos 3 meses
+                  </div>
+                )}
+
+                {!pregunta.instruccion && !pregunta.contexto && <div className="mb-6" />}
+
+                <div className="grid gap-3 mt-4">
+                  {pregunta.opciones.map((opcion, idx) => {
+                    const isSelected = respuestas[pregunta.id] === idx;
+                    return (
+                      <button
+                        key={idx}
+                        onClick={() => handleAnswer(idx)}
+                        className={`text-left p-4 rounded-lg border transition-all duration-200 ${
+                          isSelected
+                            ? 'border-primary bg-primary/10 text-foreground'
+                            : 'border-border bg-card hover:border-primary/30 text-foreground/90 hover:text-foreground'
+                        }`}
+                      >
+                        <span className="text-sm leading-relaxed">{opcion}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </div>
         </main>
       </div>
     );
   }
+
+
 
   // ═══════════════ PHASE: RESULTADO ═══════════════
   if (!resultados || !rol) return null;
@@ -645,6 +816,9 @@ export default function DiagnosticoIndividualPage() {
                     <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${dimScore}%` }} />
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">{dimNivel.emoji} {dimNivel.nivel}</p>
+                  {dim.id === 'DIA' && promptData && (
+                    <p className="text-xs text-accent mt-1">✨ Nivel de prompt engineering: {getPromptNivelLabel(promptData.score)}</p>
+                  )}
                 </div>
               );
             })}
@@ -659,21 +833,30 @@ export default function DiagnosticoIndividualPage() {
               const K = respuestas[`${dim.id}-K`] ?? 0;
               const S = respuestas[`${dim.id}-S`] ?? 0;
               const A = respuestas[`${dim.id}-A`] ?? 0;
+              const P = dim.id === 'DIA' ? (respuestas[`${dim.id}-P`] ?? 0) : null;
+              const items = dim.id === 'DIA'
+                ? [
+                    { label: 'Conocimiento', value: K, weight: '20%', max: 3 },
+                    { label: 'Prompt', value: P ?? 0, weight: '30%', max: 3 },
+                    { label: 'Habilidad', value: S, weight: '35%', max: 3 },
+                    { label: 'Actitud', value: A, weight: '15%', max: 3 },
+                  ]
+                : [
+                    { label: 'Conocimiento', value: K, weight: '25%', max: 3 },
+                    { label: 'Habilidad', value: S, weight: '50%', max: 3 },
+                    { label: 'Actitud', value: A, weight: '25%', max: 3 },
+                  ];
               return (
                 <div key={dim.id} className="bg-card rounded-lg border border-border p-4">
                   <h4 className="font-heading font-bold text-sm text-foreground mb-3">{dim.icono} {dim.nombre}</h4>
                   <div className="space-y-2">
-                    {[
-                      { label: 'Conocimiento', value: K, weight: '25%' },
-                      { label: 'Habilidad', value: S, weight: '50%' },
-                      { label: 'Actitud', value: A, weight: '25%' },
-                    ].map(item => (
+                    {items.map(item => (
                       <div key={item.label} className="flex items-center gap-3">
                         <span className="text-xs text-muted-foreground w-24">{item.label} <span className="opacity-50">({item.weight})</span></span>
                         <div className="flex-1 h-2 bg-card-secondary rounded-full overflow-hidden">
-                          <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${(item.value / 3) * 100}%` }} />
+                          <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${(item.value / item.max) * 100}%` }} />
                         </div>
-                        <span className="text-xs font-medium text-foreground w-6 text-right">{item.value}/3</span>
+                        <span className="text-xs font-medium text-foreground w-6 text-right">{item.value}/{item.max}</span>
                       </div>
                     ))}
                   </div>
