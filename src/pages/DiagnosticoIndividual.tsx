@@ -280,8 +280,9 @@ export default function DiagnosticoIndividualPage() {
   const [identityData, setIdentityData] = useState({ nombre: '', email: '', area: '' });
   const [identityError, setIdentityError] = useState('');
   const [identityChecking, setIdentityChecking] = useState(false);
-  const [existingDiag, setExistingDiag] = useState<{ hasExisting: boolean; email: string } | null>(null);
+  const [existingDiag, setExistingDiag] = useState<{ hasExisting: boolean; completed: boolean; email: string; diagId?: string } | null>(null);
   const [empresaNombre, setEmpresaNombre] = useState<string | null>(null);
+  const [createdInvitacionId, setCreatedInvitacionId] = useState<string | null>(null);
   // Validate token on mount — supports invitation tokens and empresa_id as shareable link
   useEffect(() => {
     if (!token) return;
