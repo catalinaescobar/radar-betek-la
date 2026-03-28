@@ -108,6 +108,7 @@ export default function PerfilPage() {
             <div>
               <label className="text-sm text-muted-foreground block mb-1">Correo electrónico</label>
               <Input value={email} disabled className="bg-muted" />
+              <p className="text-xs text-muted-foreground mt-1">Para cambiar tu correo contacta a soporte.</p>
             </div>
             <div>
               <label className="text-sm text-muted-foreground block mb-1">Nombre</label>
