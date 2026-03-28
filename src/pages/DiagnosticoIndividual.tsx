@@ -559,7 +559,7 @@ export default function DiagnosticoIndividualPage() {
 
             {!tokenError && (
               <div className="text-center">
-                <Button size="lg" onClick={() => setPhase('rol')} className="px-8">
+                <Button size="lg" onClick={() => setPhase(hasToken ? 'identity' : 'rol')} className="px-8">
                   Comenzar diagnóstico ›
                 </Button>
                 <p className="text-sm text-muted-foreground mt-4">
