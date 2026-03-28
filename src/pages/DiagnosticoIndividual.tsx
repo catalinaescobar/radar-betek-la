@@ -348,14 +348,22 @@ export default function DiagnosticoIndividualPage() {
   const saveToSupabase = async (finalResp: Record<string, number>, empresaId: string) => {
     if (!rol) return false;
     const scores = calcularScoresInd(finalResp, rol);
+    // Build respuestas with prompt data included
+    const respData: Record<string, any> = { ...finalResp };
+    if (promptData) {
+      respData['DIA_prompt'] = {
+        texto: promptData.texto,
+        intentos: promptData.intentos,
+        criterios: promptData.criterios,
+      };
+    }
     try {
       await supabase.from('diagnosticos_ind').insert([{
         empresa_id: empresaId,
-        respuestas: JSON.parse(JSON.stringify(finalResp)),
+        respuestas: JSON.parse(JSON.stringify(respData)),
         scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall, tipo_rol: rol })),
         area: ROLES_INFO[rol].titulo,
       }]);
-      // Mark invitation as used if we have a token
       if (token) {
         await supabase.from('invitaciones').update({ usada: true } as never).eq('token', token);
       }
