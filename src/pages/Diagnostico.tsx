@@ -105,22 +105,47 @@ export default function DiagnosticoPage() {
     }, 150);
   }, []);
 
+  const finishDiagnostico = useCallback(async (newRespuestas: Record<string, number>) => {
+    const result = calcularScores(newRespuestas);
+    setScores(result);
+
+    if (isAuthenticated && authUserData) {
+      // Authenticated: skip form, save directly
+      setSaving(true);
+      try {
+        const diagInsert: Record<string, unknown> = {
+          empresa_id: authUserData.empresaId,
+          creado_por: (await supabase.auth.getUser()).data.user?.id,
+          respuestas: newRespuestas,
+          scores: { ...result.dimensiones, overall: result.overall },
+          nivel: result.nivel,
+        };
+        await supabase.from('diagnosticos_org').insert(diagInsert as never);
+        toast({ title: '¡Diagnóstico guardado!', description: 'Resultados almacenados en tu cuenta.' });
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setSaving(false);
+      }
+      setPhase('resultado');
+    } else {
+      setPhase('contacto');
+    }
+  }, [isAuthenticated, authUserData, toast]);
+
   const handleAnswer = useCallback((value: number) => {
     if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
     const newRespuestas = { ...respuestas, [pregunta.id]: value };
     setRespuestas(newRespuestas);
 
-    // Auto-advance after 380ms
     autoAdvanceRef.current = setTimeout(() => {
       if (currentQ < PREGUNTAS.length - 1) {
         goToQuestion(currentQ + 1);
       } else {
-        const result = calcularScores(newRespuestas);
-        setScores(result);
-        setPhase('contacto');
+        finishDiagnostico(newRespuestas);
       }
     }, 380);
-  }, [respuestas, pregunta, currentQ, goToQuestion]);
+  }, [respuestas, pregunta, currentQ, goToQuestion, finishDiagnostico]);
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,7 +155,7 @@ export default function DiagnosticoPage() {
     try {
       const { data: empresa, error: empError } = await supabase
         .from('empresas')
-        .insert({ nombre: contacto.empresa, sector: contacto.sector, tamano: contacto.tamano })
+        .insert({ nombre: contacto.empresa })
         .select('id')
         .single();
       if (empError) throw empError;
