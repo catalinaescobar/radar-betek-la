@@ -107,6 +107,7 @@ export type Database = {
       empresas: {
         Row: {
           created_at: string
+          dominio_email: string | null
           id: string
           nombre: string
           plan: string | null
@@ -115,6 +116,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          dominio_email?: string | null
           id?: string
           nombre: string
           plan?: string | null
@@ -123,6 +125,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          dominio_email?: string | null
           id?: string
           nombre?: string
           plan?: string | null
@@ -339,6 +342,36 @@ export type Database = {
           score_colaborador?: number | null
           scores_dimensiones?: Json | null
           tipo_rol?: string | null
+        }
+        Relationships: []
+      }
+      soporte_acceso: {
+        Row: {
+          created_at: string | null
+          dominio: string | null
+          email: string
+          estado: string | null
+          id: string
+          mensaje: string | null
+          nombre: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          dominio?: string | null
+          email: string
+          estado?: string | null
+          id?: string
+          mensaje?: string | null
+          nombre?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          dominio?: string | null
+          email?: string
+          estado?: string | null
+          id?: string
+          mensaje?: string | null
+          nombre?: string | null
         }
         Relationships: []
       }
