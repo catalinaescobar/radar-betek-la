@@ -187,6 +187,25 @@ export function InvitePanel({
 
         {!showConfirm ? (
           <div className="mt-6 space-y-6">
+            {/* Shareable link — always visible */}
+            <div className="rounded-lg border border-border bg-background p-4">
+              <p className="text-sm font-medium text-foreground mb-2">O comparte el link directamente</p>
+              <div className="flex gap-2 items-center">
+                <code className="flex-1 text-xs bg-muted px-3 py-2 rounded-md text-muted-foreground truncate">
+                  {window.location.origin}/diagnostico-individual?token={empresaId}
+                </code>
+                <Button variant="outline" size="sm" onClick={() => {
+                  navigator.clipboard.writeText(`${window.location.origin}/diagnostico-individual?token=${empresaId}`);
+                  toast({ title: '✅ Link copiado' });
+                }}>
+                  📋 Copiar
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                Ideal para compartir por WhatsApp o en reuniones de equipo.
+              </p>
+            </div>
+
             <Tabs value={tab} onValueChange={setTab}>
               <TabsList className="w-full">
                 <TabsTrigger value="paste" className="flex-1 text-xs">✉ Pegar correos</TabsTrigger>
