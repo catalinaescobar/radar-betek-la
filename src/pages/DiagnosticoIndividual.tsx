@@ -638,29 +638,54 @@ export default function DiagnosticoIndividualPage() {
 
       // Check if email already has a diagnostic for this empresa
       if (tokenEmpresaId) {
-        const { data: existing } = await supabase
+        // Check diagnosticos_ind for completed diagnostic
+        const { data: existingDiagData } = await supabase
+          .from('diagnosticos_ind')
+          .select('id, completado_en')
+          .eq('empresa_id', tokenEmpresaId)
+          .eq('area', identityData.email.trim())
+          .maybeSingle();
+
+        // Also check invitaciones
+        const { data: existingInv } = await supabase
           .from('invitaciones')
           .select('id, usada')
           .eq('email', identityData.email.trim())
           .eq('empresa_id', tokenEmpresaId)
           .maybeSingle();
 
-        if (existing?.usada) {
-          setExistingDiag({ hasExisting: true, email: identityData.email.trim() });
-          setIdentityChecking(false);
-          return;
+        if (existingInv) {
+          if (existingInv.usada) {
+            setExistingDiag({ hasExisting: true, completed: true, email: identityData.email.trim() });
+            setIdentityChecking(false);
+            return;
+          } else {
+            // Invitation exists but not used — reuse it
+            setCreatedInvitacionId(existingInv.id);
+            // Update name/area on existing invitation
+            await supabase.from('invitaciones').update({
+              nombre: identityData.nombre.trim(),
+              area: identityData.area.trim() || null,
+            } as never).eq('id', existingInv.id);
+            setIdentityChecking(false);
+            setPhase('rol');
+            return;
+          }
         }
       }
 
       // Create invitation record for tracking
       if (tokenEmpresaId) {
-        await supabase.from('invitaciones').insert([{
+        const { data: newInv } = await supabase.from('invitaciones').insert([{
           empresa_id: tokenEmpresaId,
           email: identityData.email.trim(),
           nombre: identityData.nombre.trim(),
           area: identityData.area.trim() || null,
           usada: false,
-        } as any]);
+        } as any]).select('id').maybeSingle();
+        if (newInv?.id) {
+          setCreatedInvitacionId(newInv.id);
+        }
       }
 
       setIdentityChecking(false);
