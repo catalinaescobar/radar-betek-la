@@ -5,6 +5,7 @@ import { RadarChart } from '@/components/RadarChart';
 import { ScoreRing } from '@/components/ScoreRing';
 import { DimensionCard } from '@/components/DimensionCard';
 import { DIMENSIONES } from '@/data/diagnostico-preguntas';
+import { getProgramasRecomendados, getWorstDimLabels, formatCOP, type Programa } from '@/data/programas';
 import { getPlan } from '@/data/planes';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
@@ -65,7 +66,7 @@ function UpsellBlock({ feature, planName }: { feature: string; planName: string 
   );
 }
 
-type TabId = 'empresa' | 'equipo';
+type TabId = 'empresa' | 'equipo' | 'cursos';
 
 export default function DashboardPage() {
   const [user, setUser] = useState<User | null>(null);
@@ -236,12 +237,15 @@ export default function DashboardPage() {
         </div>
 
         {/* TAB BUTTONS — custom, no shadcn Tabs */}
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           <button style={tabStyle(activeTab === 'empresa')} onClick={() => setActiveTab('empresa')}>
             📊 Diagnóstico de la empresa
           </button>
           <button style={tabStyle(activeTab === 'equipo')} onClick={() => setActiveTab('equipo')}>
             👥 Diagnósticos del equipo
+          </button>
+          <button style={tabStyle(activeTab === 'cursos')} onClick={() => setActiveTab('cursos')}>
+            🎓 Cursos recomendados
           </button>
         </div>
 
