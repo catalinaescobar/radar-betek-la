@@ -235,10 +235,33 @@ export default function DiagnosticoIndividualPage() {
   const [searchParams] = useSearchParams();
   const { companyToken } = useParams<{ companyToken?: string }>();
   const token = searchParams.get('token') || companyToken || null;
-  const [phase, setPhase] = useState<Phase>('intro');
-  const [rol, setRol] = useState<TipoRol | null>(null);
+  const [phase, setPhase] = useState<Phase>(() => {
+    // Check sessionStorage for saved results on mount
+    const saved = sessionStorage.getItem('diagnostico_individual');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        // Only restore if less than 24 hours old
+        if (parsed.timestamp && Date.now() - parsed.timestamp < 24 * 60 * 60 * 1000) {
+          return 'resultado';
+        } else {
+          sessionStorage.removeItem('diagnostico_individual');
+        }
+      } catch { /* ignore */ }
+    }
+    return 'intro';
+  });
+  const [rol, setRol] = useState<TipoRol | null>(() => {
+    const saved = sessionStorage.getItem('diagnostico_individual');
+    if (saved) { try { const p = JSON.parse(saved); if (p.timestamp && Date.now() - p.timestamp < 24*60*60*1000) return p.tipo_rol; } catch {} }
+    return null;
+  });
   const [currentQ, setCurrentQ] = useState(0);
-  const [respuestas, setRespuestas] = useState<Record<string, number>>({});
+  const [respuestas, setRespuestas] = useState<Record<string, number>>(() => {
+    const saved = sessionStorage.getItem('diagnostico_individual');
+    if (saved) { try { const p = JSON.parse(saved); if (p.timestamp && Date.now() - p.timestamp < 24*60*60*1000) return p.respuestas || {}; } catch {} }
+    return {};
+  });
   const [saving, setSaving] = useState(false);
   const [savedToCompany, setSavedToCompany] = useState(false);
   const [tokenEmpresaId, setTokenEmpresaId] = useState<string | null>(null);
@@ -323,6 +346,8 @@ export default function DiagnosticoIndividualPage() {
     setPromptEval(null);
     setPromptAttempts(0);
     setPromptData(null);
+    // Clear saved result when starting a new diagnostic
+    sessionStorage.removeItem('diagnostico_individual');
   };
 
   const handleAnswer = (value: number) => {
@@ -407,12 +432,32 @@ export default function DiagnosticoIndividualPage() {
   const handleFinish = async (finalResp: Record<string, number>) => {
     setSaving(true);
     // Only save if entering via token (Route B)
+    let savedOk = false;
     if (hasToken && tokenEmpresaId) {
       const saved = await saveToSupabase(finalResp, tokenEmpresaId);
       setSavedToCompany(saved);
+      savedOk = saved;
     }
     setSaving(false);
     setPhase('resultado');
+
+    // Save result to sessionStorage for persistence on back-navigation
+    if (rol) {
+      const scores = calcularScoresInd(finalResp, rol);
+      const nivel = getNivelInd(scores.overall);
+      sessionStorage.setItem('diagnostico_individual', JSON.stringify({
+        scores,
+        nivel,
+        tipo_rol: rol,
+        respuestas: finalResp,
+        promptData,
+        timestamp: Date.now(),
+      }));
+      // If saved to Supabase successfully, we can clear sessionStorage
+      if (savedOk) {
+        sessionStorage.removeItem('diagnostico_individual');
+      }
+    }
   };
 
   const handleLinkSubmit = async () => {
@@ -1238,18 +1283,18 @@ export default function DiagnosticoIndividualPage() {
                           Disponible en {prog.duraciones.join('/')}&nbsp;horas
                         </p>
                       </div>
-                      <Link to={`/cursos?programa=${prog.id}`}>
+                      <a href={`/cursos?programa=${prog.id}`} target="_blank" rel="noopener noreferrer">
                         <Button size="sm" variant="outline">Ver más ›</Button>
-                      </Link>
+                      </a>
                     </div>
                   );
                 })}
               </div>
               <div className="text-center">
                 <p className="text-sm text-muted-foreground mb-2">¿Le interesa formar a todo su equipo?</p>
-                <Link to="/cursos">
+                <a href="/cursos" target="_blank" rel="noopener noreferrer">
                   <Button variant="outline">Ver catálogo completo ›</Button>
-                </Link>
+                </a>
               </div>
             </div>
           ) : null;
