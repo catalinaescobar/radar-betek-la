@@ -81,13 +81,7 @@ export function UserMenu({ userName, userEmail, empresaNombre, planNombre, planS
         <DropdownMenuSeparator />
 
         <DropdownMenuItem
-          onClick={() => {
-            navigate('/');
-            setTimeout(() => {
-              const el = document.getElementById('planes');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }, 300);
-          }}
+          onClick={() => navigate('/planes')}
           className="text-violet-500 focus:text-violet-500"
         >
           <span className="mr-2">💳</span> Planes y facturación
