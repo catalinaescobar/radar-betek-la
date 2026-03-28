@@ -404,7 +404,6 @@ export default function DiagnosticoIndividualPage() {
   const saveToSupabase = async (finalResp: Record<string, number>, empresaId: string) => {
     if (!rol) return false;
     const scores = calcularScoresInd(finalResp, rol);
-    // Build respuestas with prompt data included
     const respData: Record<string, any> = { ...finalResp };
     if (promptData) {
       respData['DIA_prompt'] = {
@@ -414,18 +413,33 @@ export default function DiagnosticoIndividualPage() {
       };
     }
     try {
-      await supabase.from('diagnosticos_ind').insert([{
+      const { error } = await supabase.from('diagnosticos_ind').insert([{
         empresa_id: empresaId,
         respuestas: JSON.parse(JSON.stringify(respData)),
         scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall, tipo_rol: rol })),
-        area: ROLES_INFO[rol].titulo,
+        area: identityData.area.trim() || ROLES_INFO[rol].titulo,
         completado_en: new Date().toISOString(),
       } as any]);
-      if (token) {
+      
+      if (error) {
+        console.error('Error saving diagnostico:', error);
+        toast({ title: 'Error al guardar', description: 'Tu resultado se muestra pero no se pudo guardar. Contacta a tu empresa.', variant: 'destructive', duration: 8000 });
+        return false;
+      }
+
+      // Update the invitation as used
+      if (createdInvitacionId) {
+        await supabase.from('invitaciones').update({
+          usada: true,
+          nombre: identityData.nombre.trim() || null,
+        } as never).eq('id', createdInvitacionId);
+      } else if (token) {
         await supabase.from('invitaciones').update({ usada: true } as never).eq('token', token);
       }
       return true;
-    } catch {
+    } catch (err) {
+      console.error('Error saving diagnostico:', err);
+      toast({ title: 'Error al guardar', description: 'Tu resultado se muestra pero no se pudo guardar.', variant: 'destructive', duration: 8000 });
       return false;
     }
   };
