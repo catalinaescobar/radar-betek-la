@@ -422,8 +422,17 @@ export default function DiagnosticoIndividualPage() {
       } as any]);
       
       if (error) {
-        console.error('Error saving diagnostico:', error);
-        toast({ title: 'Error al guardar', description: 'Tu resultado se muestra pero no se pudo guardar. Contacta a tu empresa.', variant: 'destructive', duration: 8000 });
+        console.error('Error guardando diagnóstico:', error);
+        console.error('Código de error:', error.code, 'Mensaje:', error.message, 'Detalles:', error.details, 'Hint:', error.hint);
+        console.log('Datos que se intentaron guardar:', {
+          empresa_id: empresaId,
+          area: identityData.area.trim() || ROLES_INFO[rol].titulo,
+          tipo_rol: rol,
+          completado_en: new Date().toISOString(),
+          createdInvitacionId,
+          token,
+        });
+        toast({ title: 'Error al guardar', description: `Tu resultado se muestra pero no se pudo guardar: ${error.message}`, variant: 'destructive', duration: 10000 });
         return false;
       }
 
