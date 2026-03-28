@@ -483,6 +483,7 @@ export default function DashboardPage() {
               </>
             ) : (
               /* Empty state */
+              <>
               <div className="rounded-lg bg-card p-12 border border-border text-center space-y-4">
                 <span className="text-4xl block">👥</span>
                 <p className="text-foreground font-medium">Nadie del equipo se ha diagnosticado aún</p>
@@ -501,14 +502,13 @@ export default function DashboardPage() {
                   </div>
                 )}
               </div>
-              {/* Show comparison incentive even in empty state */}
               {lastScores && (
                 <OrgVsTeamComparison
                   orgScores={lastScores}
                   indScores={[]}
                 />
               )}
-            )}
+              </>
           </div>
         )}
 
