@@ -816,6 +816,9 @@ export default function DiagnosticoIndividualPage() {
                     <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${dimScore}%` }} />
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">{dimNivel.emoji} {dimNivel.nivel}</p>
+                  {dim.id === 'DIA' && promptData && (
+                    <p className="text-xs text-accent mt-1">✨ Nivel de prompt engineering: {getPromptNivelLabel(promptData.score)}</p>
+                  )}
                 </div>
               );
             })}
