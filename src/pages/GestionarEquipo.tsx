@@ -224,7 +224,6 @@ export default function GestionarEquipoPage() {
             Mostrar expiradas antiguas
           </label>
         </div>
-        </div>
 
         {/* Bulk actions */}
         {selected.size > 0 && (
