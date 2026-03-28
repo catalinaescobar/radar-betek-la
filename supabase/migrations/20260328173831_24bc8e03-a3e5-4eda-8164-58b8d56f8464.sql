@@ -1,0 +1,1 @@
+CREATE POLICY "Anon can view empresa by id" ON public.empresas FOR SELECT TO anon USING (true);
