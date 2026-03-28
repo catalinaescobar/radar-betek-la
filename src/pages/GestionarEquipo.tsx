@@ -271,7 +271,6 @@ export default function GestionarEquipoPage() {
                           {row.estado.icon} {row.estado.label}
                         </span>
                       </td>
-                      </td>
                       <td className="py-3 px-4 font-bold text-foreground">{row.score != null ? `${row.score}/100` : '—'}</td>
                       <td className="py-3 px-4 text-muted-foreground text-xs">
                         {row.estado.date
