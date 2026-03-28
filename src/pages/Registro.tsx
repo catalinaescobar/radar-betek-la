@@ -29,20 +29,21 @@ export default function RegistroPage() {
       if (error) throw error;
 
       if (data.user) {
-        // Create empresa
-        const { data: empresa, error: empErr } = await supabase
+        // Create empresa — generate id client-side to avoid needing SELECT after INSERT
+        const empresaId = crypto.randomUUID();
+        const { error: empErr } = await supabase
           .from('empresas')
-          .insert({ nombre: form.empresa })
-          .select('id')
-          .single();
+          .insert({ id: empresaId, nombre: form.empresa });
 
         if (empErr) throw empErr;
 
         // Update perfil with empresa_id and cargo
-        await supabase
+        const { error: perfilErr } = await supabase
           .from('perfiles')
-          .update({ empresa_id: empresa.id, cargo: form.cargo, nombre: form.nombre })
+          .update({ empresa_id: empresaId, cargo: form.cargo, nombre: form.nombre })
           .eq('id', data.user.id);
+
+        if (perfilErr) throw perfilErr;
 
         // Assign admin_empresa role
         await supabase
