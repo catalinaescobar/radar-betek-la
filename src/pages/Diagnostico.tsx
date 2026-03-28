@@ -613,16 +613,6 @@ export default function DiagnosticoPage() {
           </div>
           <div className="rounded-lg bg-card p-6 border border-border"><Cotizador programasRecomendados={recomendados} /></div>
 
-          {/* CTA for unauthenticated users */}
-          {!isAuthenticated && (
-            <div className="text-center py-8 rounded-lg bg-card border border-border">
-              <h3 className="font-heading text-xl font-bold text-foreground mb-2">Guarda tu diagnóstico y compáralo en el tiempo</h3>
-              <p className="text-muted-foreground mb-4">Crea una cuenta para hacer seguimiento de la evolución de tu organización.</p>
-              <Button size="lg" onClick={() => navigate('/registro', { state: { nombre: contacto.nombre, correo: contacto.correo } })}>
-                Crear cuenta gratis ›
-              </Button>
-            </div>
-          )}
         </main>
       </div>
     );
