@@ -245,7 +245,7 @@ export default function DiagnosticoIndividualPage() {
   const { toast } = useToast();
 
   const [tokenError, setTokenError] = useState<string | null>(null);
-
+  const [introLinkInput, setIntroLinkInput] = useState('');
   // Validate token on mount — supports invitation tokens and empresa_id as shareable link
   useEffect(() => {
     if (!token) return;
@@ -454,7 +454,7 @@ export default function DiagnosticoIndividualPage() {
 
   // ═══════════════ PHASE: INTRO ═══════════════
   if (phase === 'intro') {
-    const [introLinkInput, setIntroLinkInput] = useState('');
+    const handleIntroLinkGo = () => {
 
     const handleIntroLinkGo = () => {
       const val = introLinkInput.trim();
