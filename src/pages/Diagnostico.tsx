@@ -16,16 +16,8 @@ import { useToast } from '@/hooks/use-toast';
 
 type Phase = 'intro' | 'diagnostico' | 'contacto' | 'resultado';
 
-const SECTORES = [
-  'Financiero/Banca/Seguros', 'Salud/Farmacéutico', 'Manufactura/Industria',
-  'Retail/Consumo masivo', 'Sector público/Gobierno', 'Energía/Utilities/Telecomunicaciones',
-  'Servicios profesionales/Consultoría', 'Tecnología', 'Educación', 'Otro',
-];
-const TAMANOS = ['50–200 personas', '200–1.000 personas', '1.000–5.000 personas', 'Más de 5.000 personas'];
-const PREFERENCIAS = ['Correo electrónico', 'WhatsApp', 'Llamada telefónica', 'Videollamada'];
-
 const DIMS_ORDER = ['I', 'L', 'C', 'D', 'T', 'F'];
-const TOTAL_STEPS = PREGUNTAS.length + 1; // 24 questions + 1 form
+const TOTAL_STEPS = PREGUNTAS.length + 1;
 
 function renderContexto(ctx: string) {
   // Bold text wrapped in ** **
@@ -43,14 +35,41 @@ export default function DiagnosticoPage() {
   const [currentQ, setCurrentQ] = useState(0);
   const [respuestas, setRespuestas] = useState<Record<string, number>>({});
   const [contacto, setContacto] = useState({
-    nombre: '', cargo: '', correo: '', empresa: '', sector: '', tamano: '', telefono: '', preferencia: 'Correo electrónico',
+    nombre: '', correo: '', empresa: '',
   });
   const [scores, setScores] = useState<ReturnType<typeof calcularScores> | null>(null);
   const [saving, setSaving] = useState(false);
   const [animating, setAnimating] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authUserData, setAuthUserData] = useState<{ nombre: string; correo: string; empresa: string; empresaId: string | null } | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
   const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Check auth state and load profile data
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        setIsAuthenticated(true);
+        const { data: perfil } = await supabase.from('perfiles').select('nombre, empresa_id').eq('id', session.user.id).single();
+        let empresaNombre = '';
+        let empresaId: string | null = null;
+        if (perfil?.empresa_id) {
+          empresaId = perfil.empresa_id;
+          const { data: empresa } = await supabase.from('empresas').select('nombre').eq('id', perfil.empresa_id).single();
+          empresaNombre = empresa?.nombre || '';
+        }
+        setAuthUserData({
+          nombre: perfil?.nombre || session.user.email || '',
+          correo: session.user.email || '',
+          empresa: empresaNombre,
+          empresaId,
+        });
+      }
+    };
+    checkAuth();
+  }, []);
 
   const pregunta = PREGUNTAS[currentQ];
   const dimActual = pregunta ? DIMENSIONES[pregunta.dimension] : null;
@@ -78,22 +97,47 @@ export default function DiagnosticoPage() {
     }, 150);
   }, []);
 
+  const finishDiagnostico = useCallback(async (newRespuestas: Record<string, number>) => {
+    const result = calcularScores(newRespuestas);
+    setScores(result);
+
+    if (isAuthenticated && authUserData) {
+      // Authenticated: skip form, save directly
+      setSaving(true);
+      try {
+        const diagInsert: Record<string, unknown> = {
+          empresa_id: authUserData.empresaId,
+          creado_por: (await supabase.auth.getUser()).data.user?.id,
+          respuestas: newRespuestas,
+          scores: { ...result.dimensiones, overall: result.overall },
+          nivel: result.nivel,
+        };
+        await supabase.from('diagnosticos_org').insert(diagInsert as never);
+        toast({ title: '¡Diagnóstico guardado!', description: 'Resultados almacenados en tu cuenta.' });
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setSaving(false);
+      }
+      setPhase('resultado');
+    } else {
+      setPhase('contacto');
+    }
+  }, [isAuthenticated, authUserData, toast]);
+
   const handleAnswer = useCallback((value: number) => {
     if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
     const newRespuestas = { ...respuestas, [pregunta.id]: value };
     setRespuestas(newRespuestas);
 
-    // Auto-advance after 380ms
     autoAdvanceRef.current = setTimeout(() => {
       if (currentQ < PREGUNTAS.length - 1) {
         goToQuestion(currentQ + 1);
       } else {
-        const result = calcularScores(newRespuestas);
-        setScores(result);
-        setPhase('contacto');
+        finishDiagnostico(newRespuestas);
       }
     }, 380);
-  }, [respuestas, pregunta, currentQ, goToQuestion]);
+  }, [respuestas, pregunta, currentQ, goToQuestion, finishDiagnostico]);
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,7 +147,7 @@ export default function DiagnosticoPage() {
     try {
       const { data: empresa, error: empError } = await supabase
         .from('empresas')
-        .insert({ nombre: contacto.empresa, sector: contacto.sector, tamano: contacto.tamano })
+        .insert({ nombre: contacto.empresa })
         .select('id')
         .single();
       if (empError) throw empError;
@@ -334,9 +378,7 @@ export default function DiagnosticoPage() {
                   if (currentQ < PREGUNTAS.length - 1) {
                     goToQuestion(currentQ + 1);
                   } else {
-                    const result = calcularScores(respuestas);
-                    setScores(result);
-                    setPhase('contacto');
+                    finishDiagnostico(respuestas);
                   }
                 }}
                 className={`transition-opacity ${isSelected ? 'opacity-100' : 'opacity-35'}`}
@@ -350,7 +392,7 @@ export default function DiagnosticoPage() {
     );
   }
 
-  // ─── CONTACTO (FORM — Step 25) ───
+  // ─── CONTACTO (FORM — only for unauthenticated) ───
   if (phase === 'contacto') {
     return (
       <div className="min-h-screen bg-background flex flex-col">
@@ -375,63 +417,17 @@ export default function DiagnosticoPage() {
             </div>
 
             <form onSubmit={handleContactSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm text-muted-foreground mb-1 block">Nombre *</label>
-                  <Input required value={contacto.nombre} onChange={e => setContacto(p => ({ ...p, nombre: e.target.value }))} placeholder="Tu nombre" />
-                </div>
-                <div>
-                  <label className="text-sm text-muted-foreground mb-1 block">Cargo *</label>
-                  <Input required value={contacto.cargo} onChange={e => setContacto(p => ({ ...p, cargo: e.target.value }))} placeholder="Gerente de RRHH / CEO / CTO" />
-                </div>
+              <div>
+                <label className="text-sm text-muted-foreground mb-1 block">Nombre *</label>
+                <Input required value={contacto.nombre} onChange={e => setContacto(p => ({ ...p, nombre: e.target.value }))} placeholder="Tu nombre" />
               </div>
               <div>
                 <label className="text-sm text-muted-foreground mb-1 block">Correo corporativo *</label>
                 <Input required type="email" value={contacto.correo} onChange={e => setContacto(p => ({ ...p, correo: e.target.value }))} placeholder="tu@empresa.com" />
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm text-muted-foreground mb-1 block">Empresa *</label>
-                  <Input required value={contacto.empresa} onChange={e => setContacto(p => ({ ...p, empresa: e.target.value }))} placeholder="Nombre empresa" />
-                </div>
-                <div>
-                  <label className="text-sm text-muted-foreground mb-1 block">Sector</label>
-                  <select
-                    value={contacto.sector}
-                    onChange={e => setContacto(p => ({ ...p, sector: e.target.value }))}
-                    className="w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-foreground"
-                  >
-                    <option value="">Seleccionar</option>
-                    {SECTORES.map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm text-muted-foreground mb-1 block">Tamaño empresa</label>
-                  <select
-                    value={contacto.tamano}
-                    onChange={e => setContacto(p => ({ ...p, tamano: e.target.value }))}
-                    className="w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-foreground"
-                  >
-                    <option value="">Seleccionar</option>
-                    {TAMANOS.map(t => <option key={t} value={t}>{t}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="text-sm text-muted-foreground mb-1 block">WhatsApp / Teléfono</label>
-                  <Input value={contacto.telefono} onChange={e => setContacto(p => ({ ...p, telefono: e.target.value }))} placeholder="+57 300 000 0000" />
-                </div>
-              </div>
               <div>
-                <label className="text-sm text-muted-foreground mb-1 block">¿Cómo prefiere que lo contactemos?</label>
-                <select
-                  value={contacto.preferencia}
-                  onChange={e => setContacto(p => ({ ...p, preferencia: e.target.value }))}
-                  className="w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-foreground"
-                >
-                  {PREFERENCIAS.map(p => <option key={p} value={p}>{p}</option>)}
-                </select>
+                <label className="text-sm text-muted-foreground mb-1 block">Empresa *</label>
+                <Input required value={contacto.empresa} onChange={e => setContacto(p => ({ ...p, empresa: e.target.value }))} placeholder="Nombre de tu empresa" />
               </div>
 
               <p className="text-xs text-muted-foreground flex items-center gap-1.5">
@@ -452,19 +448,24 @@ export default function DiagnosticoPage() {
   if (phase === 'resultado' && scores) {
     const insights = generateInsights();
     const recomendados = getProgramasRecomendados(scores.dimensiones);
+    const empresaNombre = isAuthenticated ? authUserData?.empresa : contacto.empresa;
 
     return (
       <div className="min-h-screen bg-background">
         <header className="border-b border-border px-6 py-4">
           <div className="max-w-5xl mx-auto flex items-center justify-between">
             <Logo size="md" linkTo="/" />
-            <Button variant="outline" size="sm" onClick={() => navigate('/registro')}>Registrarme para guardar historial</Button>
+            {isAuthenticated ? (
+              <Button variant="outline" size="sm" onClick={() => navigate('/dashboard')}>Ir a mi dashboard</Button>
+            ) : (
+              <Button variant="outline" size="sm" onClick={() => navigate('/registro', { state: { nombre: contacto.nombre, correo: contacto.correo } })}>Crear cuenta gratis</Button>
+            )}
           </div>
         </header>
         <main className="max-w-5xl mx-auto p-6 space-y-8">
           <div className="text-center">
             <h2 className="font-heading text-3xl font-extrabold text-foreground mb-2">Índice de Preparación para la IA</h2>
-            <p className="text-muted-foreground mb-8">{contacto.empresa} • {contacto.sector}</p>
+            <p className="text-muted-foreground mb-8">{empresaNombre}</p>
             <div className="relative inline-flex"><ScoreRing score={scores.overall} size={200} strokeWidth={12} /></div>
             {(() => {
               const nivelInfo = getNivelOrg(scores.overall);
@@ -497,11 +498,17 @@ export default function DiagnosticoPage() {
             <div className="grid gap-3 sm:grid-cols-2">{recomendados.map(p => <ProgramCard key={p.id} programa={p} />)}</div>
           </div>
           <div className="rounded-lg bg-card p-6 border border-border"><Cotizador programasRecomendados={recomendados} /></div>
-          <div className="text-center py-8">
-            <h3 className="font-heading text-xl font-bold text-foreground mb-2">¿Listo para cerrar las brechas?</h3>
-            <p className="text-muted-foreground mb-4">Regístrate para guardar tu historial y hacer seguimiento de tu evolución.</p>
-            <Button size="lg" onClick={() => navigate('/registro')}>Crear cuenta gratuita</Button>
-          </div>
+
+          {/* CTA for unauthenticated users */}
+          {!isAuthenticated && (
+            <div className="text-center py-8 rounded-lg bg-card border border-border">
+              <h3 className="font-heading text-xl font-bold text-foreground mb-2">Guarda tu diagnóstico y compáralo en el tiempo</h3>
+              <p className="text-muted-foreground mb-4">Crea una cuenta para hacer seguimiento de la evolución de tu organización.</p>
+              <Button size="lg" onClick={() => navigate('/registro', { state: { nombre: contacto.nombre, correo: contacto.correo } })}>
+                Crear cuenta gratis ›
+              </Button>
+            </div>
+          )}
         </main>
       </div>
     );

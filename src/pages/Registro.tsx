@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +9,9 @@ import { verificarDominio, extraerDominio, esDominioCorporativo, type Verificaci
 import { Textarea } from '@/components/ui/textarea';
 
 export default function RegistroPage() {
-  const [form, setForm] = useState({ email: '', password: '', nombre: '', empresa: '', cargo: '' });
+  const location = useLocation();
+  const prefill = (location.state as { nombre?: string; correo?: string } | null) || {};
+  const [form, setForm] = useState({ email: prefill.correo || '', password: '', nombre: prefill.nombre || '', empresa: '', cargo: '' });
   const [loading, setLoading] = useState(false);
   const [dominioBloqueado, setDominioBloqueado] = useState<VerificacionDominio | null>(null);
   const [showSoporte, setShowSoporte] = useState(false);
