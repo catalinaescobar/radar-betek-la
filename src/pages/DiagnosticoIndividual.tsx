@@ -493,8 +493,12 @@ export default function DiagnosticoIndividualPage() {
             )}
 
             {tokenError && (
-              <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 mb-6 text-left">
-                <p className="text-sm text-destructive font-medium">⚠️ {tokenError}</p>
+              <div className="rounded-lg border p-6 mb-6 text-center" style={{ borderColor: '#F9B32A', backgroundColor: 'rgba(249,179,42,0.08)' }}>
+                <span className="text-3xl block mb-3">⏰</span>
+                <p className="font-heading text-lg font-bold text-foreground mb-2">Este link de invitación ha expirado</p>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Pídele a tu empresa que te reenvíe la invitación para poder completar el diagnóstico.
+                </p>
               </div>
             )}
 
@@ -507,10 +511,14 @@ export default function DiagnosticoIndividualPage() {
                 haz clic aquí para el diagnóstico organizacional →
               </Link>
             </p>
-            <Button size="lg" onClick={() => setPhase('rol')} className="px-8">
-              Comenzar_
-            </Button>
-            <p className="text-xs text-muted-foreground mt-4">9–12 preguntas · ~5 minutos</p>
+            {!tokenError && (
+              <>
+                <Button size="lg" onClick={() => setPhase('rol')} className="px-8">
+                  Comenzar_
+                </Button>
+                <p className="text-xs text-muted-foreground mt-4">9–12 preguntas · ~5 minutos</p>
+              </>
+            )}
           </div>
         </main>
       </div>
