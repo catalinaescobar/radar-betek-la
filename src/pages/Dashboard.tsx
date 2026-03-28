@@ -281,8 +281,8 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Diagnostic counter for free plan */}
-        {plan.id === 'free' && (
+        {/* Diagnostic counter */}
+        {plan.diagnosticos_ind !== Infinity && (
           <DiagCounter used={indCount} limit={plan.diagnosticos_ind} />
         )}
 
