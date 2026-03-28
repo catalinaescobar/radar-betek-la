@@ -17,6 +17,7 @@ export type Database = {
       diagnosticos_ind: {
         Row: {
           area: string | null
+          completado_en: string | null
           created_at: string
           empresa_id: string | null
           id: string
@@ -26,6 +27,7 @@ export type Database = {
         }
         Insert: {
           area?: string | null
+          completado_en?: string | null
           created_at?: string
           empresa_id?: string | null
           id?: string
@@ -35,6 +37,7 @@ export type Database = {
         }
         Update: {
           area?: string | null
+          completado_en?: string | null
           created_at?: string
           empresa_id?: string | null
           id?: string

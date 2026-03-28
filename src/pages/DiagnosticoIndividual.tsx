@@ -244,6 +244,8 @@ export default function DiagnosticoIndividualPage() {
   const [promptData, setPromptData] = useState<{ texto: string; score: number; intentos: number; criterios: Record<string, number> } | null>(null);
   const { toast } = useToast();
 
+  const [tokenError, setTokenError] = useState<string | null>(null);
+
   // Validate token on mount — supports invitation tokens and empresa_id as shareable link
   useEffect(() => {
     if (!token) return;
@@ -251,13 +253,22 @@ export default function DiagnosticoIndividualPage() {
       // First try as invitation token
       const { data: invData } = await supabase
         .from('invitaciones')
-        .select('empresa_id')
+        .select('empresa_id, expira_en, usada')
         .eq('token', token)
-        .eq('usada', false)
         .maybeSingle();
-      if (invData?.empresa_id) {
-        setTokenEmpresaId(invData.empresa_id);
-        return;
+      if (invData) {
+        if (invData.usada) {
+          setTokenError('Este link ya fue utilizado. Pide uno nuevo a tu empresa.');
+          return;
+        }
+        if (invData.expira_en && new Date(invData.expira_en) < new Date()) {
+          setTokenError('Este link ha expirado. Pide uno nuevo a tu empresa.');
+          return;
+        }
+        if (invData.empresa_id) {
+          setTokenEmpresaId(invData.empresa_id);
+          return;
+        }
       }
       // Then try as empresa_id directly (shareable company link)
       const { data: empData } = await supabase
@@ -267,6 +278,8 @@ export default function DiagnosticoIndividualPage() {
         .maybeSingle();
       if (empData?.id) {
         setTokenEmpresaId(empData.id);
+      } else {
+        setTokenError('Este link no es válido o ya expiró. Pide uno nuevo a tu empresa.');
       }
     };
     validateToken();
@@ -363,7 +376,8 @@ export default function DiagnosticoIndividualPage() {
         respuestas: JSON.parse(JSON.stringify(respData)),
         scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall, tipo_rol: rol })),
         area: ROLES_INFO[rol].titulo,
-      }]);
+        completado_en: new Date().toISOString(),
+      } as any]);
       if (token) {
         await supabase.from('invitaciones').update({ usada: true } as never).eq('token', token);
       }
@@ -476,6 +490,12 @@ export default function DiagnosticoIndividualPage() {
 
             {hasToken && (
               <p className="text-sm text-success mb-6">✅ Link de empresa validado — tu resultado se guardará automáticamente</p>
+            )}
+
+            {tokenError && (
+              <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 mb-6 text-left">
+                <p className="text-sm text-destructive font-medium">⚠️ {tokenError}</p>
+              </div>
             )}
 
             <p className="text-muted-foreground mb-6 leading-relaxed">
