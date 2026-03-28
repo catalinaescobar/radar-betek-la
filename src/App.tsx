@@ -13,6 +13,7 @@ import DashboardPage from "./pages/Dashboard";
 import PerfilPage from "./pages/Perfil";
 import ConfiguracionEmpresaPage from "./pages/ConfiguracionEmpresa";
 import GestionarEquipoPage from "./pages/GestionarEquipo";
+import PlanesPage from "./pages/Planes";
 
 const queryClient = new QueryClient();
 
