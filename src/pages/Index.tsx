@@ -98,8 +98,7 @@ export default function Index() {
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <Logo size="md" linkTo="/" />
           <nav className="hidden md:flex items-center gap-6">
-            <a href="/diagnostico" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Diagnóstico empresa</a>
-            <a href="/diagnostico-individual" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Diagnóstico personal IA</a>
+            <a href="/nosotros" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Nosotros</a>
             <a href="#planes" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Planes</a>
           </nav>
           <div className="flex items-center gap-3">
