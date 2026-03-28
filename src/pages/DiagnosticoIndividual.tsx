@@ -237,6 +237,11 @@ export default function DiagnosticoIndividualPage() {
   const [linkInput, setLinkInput] = useState('');
   const [linkError, setLinkError] = useState('');
   const [linkSaving, setLinkSaving] = useState(false);
+  // Prompt question state
+  const [promptText, setPromptText] = useState('');
+  const [promptEval, setPromptEval] = useState<PromptEvaluation | null>(null);
+  const [promptAttempts, setPromptAttempts] = useState(0);
+  const [promptData, setPromptData] = useState<{ texto: string; score: number; intentos: number; criterios: Record<string, number> } | null>(null);
   const { toast } = useToast();
 
   // Validate token on mount — supports invitation tokens and empresa_id as shareable link
