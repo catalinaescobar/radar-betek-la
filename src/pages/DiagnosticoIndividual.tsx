@@ -346,6 +346,8 @@ export default function DiagnosticoIndividualPage() {
     setPromptEval(null);
     setPromptAttempts(0);
     setPromptData(null);
+    // Clear saved result when starting a new diagnostic
+    sessionStorage.removeItem('diagnostico_individual');
   };
 
   const handleAnswer = (value: number) => {
