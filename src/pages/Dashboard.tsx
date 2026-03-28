@@ -154,6 +154,7 @@ export default function DashboardPage() {
             .select('nombre, plan')
             .eq('id', perfilData.empresa_id)
             .single();
+          console.log('empresa:', empData);
           setEmpresa(empData);
 
           const { data: diagData } = await supabase
