@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { trackEvento } from '@/lib/tracking';
 import { Link, useSearchParams, useParams } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
+import { PROGRAMAS } from '@/data/programas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScoreRing } from '@/components/ScoreRing';
@@ -228,7 +229,7 @@ function QueSigueSection({
   );
 }
 
-type Phase = 'intro' | 'rol' | 'preguntas' | 'resultado';
+type Phase = 'intro' | 'identity' | 'rol' | 'preguntas' | 'resultado';
 
 export default function DiagnosticoIndividualPage() {
   const [searchParams] = useSearchParams();
@@ -253,6 +254,11 @@ export default function DiagnosticoIndividualPage() {
 
   const [tokenError, setTokenError] = useState<string | null>(null);
   const [introLinkInput, setIntroLinkInput] = useState('');
+  const [identityData, setIdentityData] = useState({ nombre: '', email: '', area: '' });
+  const [identityError, setIdentityError] = useState('');
+  const [identityChecking, setIdentityChecking] = useState(false);
+  const [existingDiag, setExistingDiag] = useState<{ hasExisting: boolean; email: string } | null>(null);
+  const [empresaNombre, setEmpresaNombre] = useState<string | null>(null);
   // Validate token on mount — supports invitation tokens and empresa_id as shareable link
   useEffect(() => {
     if (!token) return;
@@ -274,17 +280,21 @@ export default function DiagnosticoIndividualPage() {
         }
         if (invData.empresa_id) {
           setTokenEmpresaId(invData.empresa_id);
+          // Fetch empresa name
+          const { data: emp } = await supabase.from('empresas').select('nombre').eq('id', invData.empresa_id).maybeSingle();
+          if (emp?.nombre) setEmpresaNombre(emp.nombre);
           return;
         }
       }
       // Then try as empresa_id directly (shareable company link)
       const { data: empData } = await supabase
         .from('empresas')
-        .select('id')
+        .select('id, nombre')
         .eq('id', token)
         .maybeSingle();
       if (empData?.id) {
         setTokenEmpresaId(empData.id);
+        if (empData.nombre) setEmpresaNombre(empData.nombre);
       } else {
         setTokenError('Este link no es válido o ya expiró. Pide uno nuevo a tu empresa.');
       }
@@ -549,7 +559,7 @@ export default function DiagnosticoIndividualPage() {
 
             {!tokenError && (
               <div className="text-center">
-                <Button size="lg" onClick={() => setPhase('rol')} className="px-8">
+                <Button size="lg" onClick={() => setPhase(hasToken ? 'identity' : 'rol')} className="px-8">
                   Comenzar diagnóstico ›
                 </Button>
                 <p className="text-sm text-muted-foreground mt-4">
@@ -558,6 +568,156 @@ export default function DiagnosticoIndividualPage() {
                     Diagnóstico organizacional
                   </Link>
                 </p>
+              </div>
+            )}
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // ═══════════════ PHASE: IDENTITY (shared link only) ═══════════════
+  if (phase === 'identity') {
+    const handleIdentitySubmit = async () => {
+      if (!identityData.nombre.trim() || !identityData.email.trim()) {
+        setIdentityError('Nombre y correo son obligatorios.');
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identityData.email.trim())) {
+        setIdentityError('Ingresa un correo válido.');
+        return;
+      }
+      setIdentityChecking(true);
+      setIdentityError('');
+
+      // Check if email already has a diagnostic for this empresa
+      if (tokenEmpresaId) {
+        const { data: existing } = await supabase
+          .from('invitaciones')
+          .select('id, usada')
+          .eq('email', identityData.email.trim())
+          .eq('empresa_id', tokenEmpresaId)
+          .maybeSingle();
+
+        if (existing?.usada) {
+          setExistingDiag({ hasExisting: true, email: identityData.email.trim() });
+          setIdentityChecking(false);
+          return;
+        }
+      }
+
+      // Create invitation record for tracking
+      if (tokenEmpresaId) {
+        await supabase.from('invitaciones').insert([{
+          empresa_id: tokenEmpresaId,
+          email: identityData.email.trim(),
+          nombre: identityData.nombre.trim(),
+          area: identityData.area.trim() || null,
+          usada: false,
+        } as any]);
+      }
+
+      setIdentityChecking(false);
+      setPhase('rol');
+    };
+
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <header className="border-b border-border px-6 py-4">
+          <div className="max-w-3xl mx-auto flex items-center justify-between">
+            <button onClick={() => setPhase('intro')} className="text-muted-foreground hover:text-foreground transition-colors text-sm">← Atrás</button>
+            <Logo size="sm" linkTo="/" />
+            <span className="text-sm text-muted-foreground">Diagnóstico personal IA</span>
+          </div>
+        </header>
+
+        <main className="flex-1 flex items-center justify-center px-6 py-12">
+          <div className="max-w-md w-full">
+            <div className="text-center mb-8">
+              <span className="text-4xl mb-4 block">👋</span>
+              <h1 className="font-heading text-2xl font-extrabold text-foreground mb-3">
+                Antes de empezar, ¿quién eres?
+              </h1>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                {empresaNombre
+                  ? `${empresaNombre} necesita saber que eres tú para guardar tu resultado correctamente.`
+                  : 'Tu empresa necesita saber que eres tú para guardar tu resultado correctamente.'}
+              </p>
+            </div>
+
+            {existingDiag && (
+              <div className="rounded-lg border p-5 mb-6 space-y-3" style={{ borderColor: '#F9B32A', backgroundColor: 'rgba(249,179,42,0.08)' }}>
+                <p className="text-sm text-foreground font-medium">
+                  Ya tienes un diagnóstico registrado con este correo.
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  ¿Quieres hacer uno nuevo o ver tu resultado anterior?
+                </p>
+                <div className="flex gap-3">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setExistingDiag(null);
+                      setPhase('rol');
+                    }}
+                  >
+                    Hacer uno nuevo
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      toast({ title: 'Contacta a tu empresa para ver resultados anteriores.' });
+                      setExistingDiag(null);
+                    }}
+                  >
+                    Ver resultado anterior
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {!existingDiag && (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-1 block">Nombre completo *</label>
+                  <Input
+                    value={identityData.nombre}
+                    onChange={e => setIdentityData(d => ({ ...d, nombre: e.target.value }))}
+                    placeholder="Tu nombre completo"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-1 block">Correo corporativo *</label>
+                  <Input
+                    type="email"
+                    value={identityData.email}
+                    onChange={e => setIdentityData(d => ({ ...d, email: e.target.value }))}
+                    placeholder="tu@empresa.com"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-1 block">Área / Departamento</label>
+                  <Input
+                    value={identityData.area}
+                    onChange={e => setIdentityData(d => ({ ...d, area: e.target.value }))}
+                    placeholder="Ej: Marketing, Operaciones, TI..."
+                  />
+                </div>
+
+                {identityError && (
+                  <p className="text-sm text-destructive">{identityError}</p>
+                )}
+
+                <Button
+                  className="w-full"
+                  size="lg"
+                  onClick={handleIdentitySubmit}
+                  disabled={identityChecking}
+                >
+                  {identityChecking ? 'Verificando...' : 'Continuar con el diagnóstico ›'}
+                </Button>
               </div>
             )}
           </div>
@@ -1043,6 +1203,89 @@ export default function DiagnosticoIndividualPage() {
                 </div>
               );
             })}
+          </div>
+        </div>
+
+        {/* ═══════════════ SECCIÓN A — Cursos recomendados ═══════════════ */}
+        {(() => {
+          // Map individual dims to program dims for recommendations
+          const dimMapping: Record<string, string[]> = {
+            HDB: ['C', 'F'], DIA: ['D', 'I'], ADP: ['F', 'C'],
+            LID: ['L', 'C'], TEC: ['T', 'I'],
+          };
+          const weakDims = [...activeDims]
+            .sort((a, b) => (scores.dimensiones[a.id] ?? 0) - (scores.dimensiones[b.id] ?? 0))
+            .slice(0, 2);
+          const targetProgramDims = weakDims.flatMap(d => dimMapping[d.id] || []);
+          const recommended = PROGRAMAS
+            .filter(p => p.dims.some(d => targetProgramDims.includes(d)))
+            .slice(0, 3);
+
+          return recommended.length > 0 ? (
+            <div className="space-y-4">
+              <h3 className="font-heading text-xl font-bold text-foreground">🎓 Estos programas cierran tus brechas</h3>
+              <div className="grid gap-3">
+                {recommended.map(prog => {
+                  const impactDim = weakDims.find(d => (dimMapping[d.id] || []).some(pd => prog.dims.includes(pd)));
+                  return (
+                    <div key={prog.id} className="rounded-lg border border-border bg-card p-4 flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <h4 className="font-heading font-bold text-sm text-foreground">{prog.nombre}</h4>
+                        {impactDim && (
+                          <p className="text-xs text-primary mt-1">Impacta: {impactDim.nombre}</p>
+                        )}
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Disponible en {prog.duraciones.join('/')}&nbsp;horas
+                        </p>
+                      </div>
+                      <Link to={`/cursos?programa=${prog.id}`}>
+                        <Button size="sm" variant="outline">Ver más ›</Button>
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="text-center">
+                <p className="text-sm text-muted-foreground mb-2">¿Le interesa formar a todo su equipo?</p>
+                <Link to="/cursos">
+                  <Button variant="outline">Ver catálogo completo ›</Button>
+                </Link>
+              </div>
+            </div>
+          ) : null;
+        })()}
+
+        {/* ═══════════════ SECCIÓN B — Habla con tu empresa ═══════════════ */}
+        <div className="rounded-lg border border-primary/20 bg-primary/5 p-6 space-y-4">
+          <h3 className="font-heading text-lg font-bold text-foreground">
+            ¿Quieres que tu empresa actúe sobre estos resultados?
+          </h3>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Comparte tu diagnóstico con tu área de RRHH o con tu jefe directo. Ellos pueden ver el nivel de todo el equipo y contratar formación BeTek para cerrar las brechas.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => {
+                const msg = encodeURIComponent(
+                  `Hola,\n\nAcabo de hacer el diagnóstico de preparación para la IA de BeTek Radar y obtuve ${scores.overall}/100 — nivel ${nivel.nivel}.\n\nVi que hay programas de formación que podrían ayudar a todo el equipo. ¿Lo revisamos?\n\nMás info: ${window.location.origin}`
+                );
+                window.open(`https://wa.me/?text=${msg}`, '_blank');
+              }}
+            >
+              📱 Compartir con mi RRHH por WhatsApp ›
+            </Button>
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => {
+                const section = document.getElementById('referido-section');
+                section?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              🏢 Quiero que BeTek contacte a mi empresa
+            </Button>
           </div>
         </div>
 
