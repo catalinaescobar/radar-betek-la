@@ -719,10 +719,14 @@ export default function DiagnosticoIndividualPage() {
             {existingDiag && (
               <div className="rounded-lg border p-5 mb-6 space-y-3" style={{ borderColor: '#F9B32A', backgroundColor: 'rgba(249,179,42,0.08)' }}>
                 <p className="text-sm text-foreground font-medium">
-                  Ya tienes un diagnóstico registrado con este correo.
+                  {existingDiag.completed
+                    ? 'Ya completaste el diagnóstico con este correo.'
+                    : 'Ya tienes un diagnóstico en progreso con este correo.'}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  ¿Quieres hacer uno nuevo o ver tu resultado anterior?
+                  {existingDiag.completed
+                    ? '¿Quieres ver tu resultado anterior o hacer uno nuevo?'
+                    : '¿Quieres continuarlo o empezar de nuevo?'}
                 </p>
                 <div className="flex gap-3">
                   <Button
@@ -733,17 +737,22 @@ export default function DiagnosticoIndividualPage() {
                       setPhase('rol');
                     }}
                   >
-                    Hacer uno nuevo
+                    {existingDiag.completed ? 'Hacer uno nuevo' : 'Empezar de nuevo'}
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => {
-                      toast({ title: 'Contacta a tu empresa para ver resultados anteriores.' });
+                      if (existingDiag.completed) {
+                        toast({ title: 'Contacta a tu empresa para ver resultados anteriores.' });
+                      } else {
+                        toast({ title: 'Puedes continuar con el diagnóstico.' });
+                        setPhase('rol');
+                      }
                       setExistingDiag(null);
                     }}
                   >
-                    Ver resultado anterior
+                    {existingDiag.completed ? 'Ver resultado anterior' : 'Continuar'}
                   </Button>
                 </div>
               </div>
