@@ -16,10 +16,8 @@ import { useToast } from '@/hooks/use-toast';
 
 type Phase = 'intro' | 'diagnostico' | 'contacto' | 'resultado';
 
-const TOTAL_STEPS = PREGUNTAS.length + 1; // 24 questions + 1 form
-
 const DIMS_ORDER = ['I', 'L', 'C', 'D', 'T', 'F'];
-const TOTAL_STEPS = PREGUNTAS.length + 1; // 24 questions + 1 form
+const TOTAL_STEPS = PREGUNTAS.length + 1;
 
 function renderContexto(ctx: string) {
   // Bold text wrapped in ** **
