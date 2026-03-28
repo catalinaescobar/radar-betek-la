@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -61,6 +61,13 @@ export function ColaboradoresSection({
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
 
+  // Listen for open-invite-panel event from dashboard button
+  useEffect(() => {
+    const handler = () => setInviteOpen(true);
+    window.addEventListener('open-invite-panel', handler);
+    return () => window.removeEventListener('open-invite-panel', handler);
+  }, []);
+
   const areas = useMemo(() => {
     const set = new Set<string>();
     invitaciones.forEach(i => { if (i.area) set.add(i.area); });
@@ -121,7 +128,7 @@ export function ColaboradoresSection({
   };
 
   return (
-    <div className="space-y-6">
+    <div id="colaboradores-section" className="space-y-6">
       <div className="rounded-lg bg-card p-6 border border-border">
         <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
           <h3 className="font-heading text-lg font-bold text-foreground">👥 Colaboradores</h3>
