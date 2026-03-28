@@ -144,6 +144,8 @@ export default function DashboardPage() {
         .eq('id', user.id)
         .single();
 
+      console.log('user:', user);
+      console.log('perfil:', perfilData);
       if (perfilData) {
         setPerfil(perfilData);
         if (perfilData.empresa_id) {
