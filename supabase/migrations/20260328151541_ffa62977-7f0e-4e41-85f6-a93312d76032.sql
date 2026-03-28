@@ -1,0 +1,2 @@
+ALTER TABLE diagnosticos_org DROP CONSTRAINT diagnosticos_org_nivel_check;
+ALTER TABLE diagnosticos_org ADD CONSTRAINT diagnosticos_org_nivel_check CHECK (nivel IN ('IA Ausente', 'IA Explorando', 'IA Adoptando', 'IA Liderando'));
