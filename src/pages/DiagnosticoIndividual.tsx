@@ -289,6 +289,10 @@ export default function DiagnosticoIndividualPage() {
     setRespuestas({});
     setCurrentQ(0);
     setPhase('preguntas');
+    setPromptText('');
+    setPromptEval(null);
+    setPromptAttempts(0);
+    setPromptData(null);
   };
 
   const handleAnswer = (value: number) => {
@@ -301,6 +305,44 @@ export default function DiagnosticoIndividualPage() {
     } else {
       handleFinish(newResp);
     }
+  };
+
+  const handlePromptEvaluate = () => {
+    const evaluation = evaluarPrompt(promptText);
+    setPromptEval(evaluation);
+    setPromptAttempts(a => a + 1);
+    // Store last evaluation as the score
+    const pd = {
+      texto: promptText,
+      score: evaluation.score,
+      intentos: promptAttempts + 1,
+      criterios: {
+        longitud: evaluation.criterios.c1,
+        contexto: evaluation.criterios.c2,
+        formato: evaluation.criterios.c3,
+        tono: evaluation.criterios.c4,
+        datos: evaluation.criterios.c5,
+      },
+    };
+    setPromptData(pd);
+  };
+
+  const handlePromptContinue = () => {
+    // Save prompt score as DIA-P response
+    const pregunta = preguntas[currentQ];
+    const newResp = { ...respuestas, [pregunta.id]: promptData?.score ?? 0 };
+    setRespuestas(newResp);
+    setPromptEval(null);
+
+    if (currentQ < preguntas.length - 1) {
+      setCurrentQ(c => c + 1);
+    } else {
+      handleFinish(newResp);
+    }
+  };
+
+  const handlePromptRetry = () => {
+    setPromptEval(null);
   };
 
   const saveToSupabase = async (finalResp: Record<string, number>, empresaId: string) => {
