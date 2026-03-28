@@ -16,13 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 
 type Phase = 'intro' | 'diagnostico' | 'contacto' | 'resultado';
 
-const SECTORES = [
-  'Financiero/Banca/Seguros', 'Salud/Farmacéutico', 'Manufactura/Industria',
-  'Retail/Consumo masivo', 'Sector público/Gobierno', 'Energía/Utilities/Telecomunicaciones',
-  'Servicios profesionales/Consultoría', 'Tecnología', 'Educación', 'Otro',
-];
-const TAMANOS = ['50–200 personas', '200–1.000 personas', '1.000–5.000 personas', 'Más de 5.000 personas'];
-const PREFERENCIAS = ['Correo electrónico', 'WhatsApp', 'Llamada telefónica', 'Videollamada'];
+const TOTAL_STEPS = PREGUNTAS.length + 1; // 24 questions + 1 form
 
 const DIMS_ORDER = ['I', 'L', 'C', 'D', 'T', 'F'];
 const TOTAL_STEPS = PREGUNTAS.length + 1; // 24 questions + 1 form
