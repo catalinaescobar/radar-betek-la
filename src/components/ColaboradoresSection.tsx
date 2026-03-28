@@ -128,7 +128,7 @@ export function ColaboradoresSection({
   };
 
   return (
-    <div className="space-y-6">
+    <div id="colaboradores-section" className="space-y-6">
       <div className="rounded-lg bg-card p-6 border border-border">
         <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
           <h3 className="font-heading text-lg font-bold text-foreground">👥 Colaboradores</h3>
