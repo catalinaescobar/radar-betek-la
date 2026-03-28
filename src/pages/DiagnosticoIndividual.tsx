@@ -576,6 +576,156 @@ export default function DiagnosticoIndividualPage() {
     );
   }
 
+  // ═══════════════ PHASE: IDENTITY (shared link only) ═══════════════
+  if (phase === 'identity') {
+    const handleIdentitySubmit = async () => {
+      if (!identityData.nombre.trim() || !identityData.email.trim()) {
+        setIdentityError('Nombre y correo son obligatorios.');
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identityData.email.trim())) {
+        setIdentityError('Ingresa un correo válido.');
+        return;
+      }
+      setIdentityChecking(true);
+      setIdentityError('');
+
+      // Check if email already has a diagnostic for this empresa
+      if (tokenEmpresaId) {
+        const { data: existing } = await supabase
+          .from('invitaciones')
+          .select('id, usada')
+          .eq('email', identityData.email.trim())
+          .eq('empresa_id', tokenEmpresaId)
+          .maybeSingle();
+
+        if (existing?.usada) {
+          setExistingDiag({ hasExisting: true, email: identityData.email.trim() });
+          setIdentityChecking(false);
+          return;
+        }
+      }
+
+      // Create invitation record for tracking
+      if (tokenEmpresaId) {
+        await supabase.from('invitaciones').insert([{
+          empresa_id: tokenEmpresaId,
+          email: identityData.email.trim(),
+          nombre: identityData.nombre.trim(),
+          area: identityData.area.trim() || null,
+          usada: false,
+        } as any]);
+      }
+
+      setIdentityChecking(false);
+      setPhase('rol');
+    };
+
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <header className="border-b border-border px-6 py-4">
+          <div className="max-w-3xl mx-auto flex items-center justify-between">
+            <button onClick={() => setPhase('intro')} className="text-muted-foreground hover:text-foreground transition-colors text-sm">← Atrás</button>
+            <Logo size="sm" linkTo="/" />
+            <span className="text-sm text-muted-foreground">Diagnóstico personal IA</span>
+          </div>
+        </header>
+
+        <main className="flex-1 flex items-center justify-center px-6 py-12">
+          <div className="max-w-md w-full">
+            <div className="text-center mb-8">
+              <span className="text-4xl mb-4 block">👋</span>
+              <h1 className="font-heading text-2xl font-extrabold text-foreground mb-3">
+                Antes de empezar, ¿quién eres?
+              </h1>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                {empresaNombre
+                  ? `${empresaNombre} necesita saber que eres tú para guardar tu resultado correctamente.`
+                  : 'Tu empresa necesita saber que eres tú para guardar tu resultado correctamente.'}
+              </p>
+            </div>
+
+            {existingDiag && (
+              <div className="rounded-lg border p-5 mb-6 space-y-3" style={{ borderColor: '#F9B32A', backgroundColor: 'rgba(249,179,42,0.08)' }}>
+                <p className="text-sm text-foreground font-medium">
+                  Ya tienes un diagnóstico registrado con este correo.
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  ¿Quieres hacer uno nuevo o ver tu resultado anterior?
+                </p>
+                <div className="flex gap-3">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setExistingDiag(null);
+                      setPhase('rol');
+                    }}
+                  >
+                    Hacer uno nuevo
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      toast({ title: 'Contacta a tu empresa para ver resultados anteriores.' });
+                      setExistingDiag(null);
+                    }}
+                  >
+                    Ver resultado anterior
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {!existingDiag && (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-1 block">Nombre completo *</label>
+                  <Input
+                    value={identityData.nombre}
+                    onChange={e => setIdentityData(d => ({ ...d, nombre: e.target.value }))}
+                    placeholder="Tu nombre completo"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-1 block">Correo corporativo *</label>
+                  <Input
+                    type="email"
+                    value={identityData.email}
+                    onChange={e => setIdentityData(d => ({ ...d, email: e.target.value }))}
+                    placeholder="tu@empresa.com"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-foreground mb-1 block">Área / Departamento</label>
+                  <Input
+                    value={identityData.area}
+                    onChange={e => setIdentityData(d => ({ ...d, area: e.target.value }))}
+                    placeholder="Ej: Marketing, Operaciones, TI..."
+                  />
+                </div>
+
+                {identityError && (
+                  <p className="text-sm text-destructive">{identityError}</p>
+                )}
+
+                <Button
+                  className="w-full"
+                  size="lg"
+                  onClick={handleIdentitySubmit}
+                  disabled={identityChecking}
+                >
+                  {identityChecking ? 'Verificando...' : 'Continuar con el diagnóstico ›'}
+                </Button>
+              </div>
+            )}
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   // ═══════════════ PHASE: ROL SELECTION ═══════════════
   if (phase === 'rol') {
     return (
