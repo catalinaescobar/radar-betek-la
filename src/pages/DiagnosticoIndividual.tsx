@@ -492,6 +492,12 @@ export default function DiagnosticoIndividualPage() {
               <p className="text-sm text-success mb-6">✅ Link de empresa validado — tu resultado se guardará automáticamente</p>
             )}
 
+            {tokenError && (
+              <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 mb-6 text-left">
+                <p className="text-sm text-destructive font-medium">⚠️ {tokenError}</p>
+              </div>
+            )}
+
             <p className="text-muted-foreground mb-6 leading-relaxed">
               Respóndelo pensando en tu trabajo del día a día, no en cómo funciona la empresa en general.
             </p>
