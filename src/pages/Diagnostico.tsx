@@ -43,14 +43,41 @@ export default function DiagnosticoPage() {
   const [currentQ, setCurrentQ] = useState(0);
   const [respuestas, setRespuestas] = useState<Record<string, number>>({});
   const [contacto, setContacto] = useState({
-    nombre: '', cargo: '', correo: '', empresa: '', sector: '', tamano: '', telefono: '', preferencia: 'Correo electrónico',
+    nombre: '', correo: '', empresa: '',
   });
   const [scores, setScores] = useState<ReturnType<typeof calcularScores> | null>(null);
   const [saving, setSaving] = useState(false);
   const [animating, setAnimating] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authUserData, setAuthUserData] = useState<{ nombre: string; correo: string; empresa: string; empresaId: string | null } | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
   const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Check auth state and load profile data
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        setIsAuthenticated(true);
+        const { data: perfil } = await supabase.from('perfiles').select('nombre, empresa_id').eq('id', session.user.id).single();
+        let empresaNombre = '';
+        let empresaId: string | null = null;
+        if (perfil?.empresa_id) {
+          empresaId = perfil.empresa_id;
+          const { data: empresa } = await supabase.from('empresas').select('nombre').eq('id', perfil.empresa_id).single();
+          empresaNombre = empresa?.nombre || '';
+        }
+        setAuthUserData({
+          nombre: perfil?.nombre || session.user.email || '',
+          correo: session.user.email || '',
+          empresa: empresaNombre,
+          empresaId,
+        });
+      }
+    };
+    checkAuth();
+  }, []);
 
   const pregunta = PREGUNTAS[currentQ];
   const dimActual = pregunta ? DIMENSIONES[pregunta.dimension] : null;
