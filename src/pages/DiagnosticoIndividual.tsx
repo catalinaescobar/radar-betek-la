@@ -583,7 +583,7 @@ export default function DiagnosticoIndividualPage() {
             <div className="flex items-center gap-2 mb-6">
               <span className="text-lg">{dimInfo?.icono}</span>
               <span className="text-xs font-medium text-primary uppercase tracking-wider">
-                {dimInfo?.nombre} · Prompt engineering aplicado
+                {dimInfo?.nombre}{isPromptQ ? ' · Prompt engineering aplicado' : ''}
               </span>
             </div>
 
