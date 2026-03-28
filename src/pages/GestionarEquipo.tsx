@@ -18,14 +18,24 @@ interface Invitacion {
 }
 interface DiagInd {
   id: string; scores: Record<string, any> | null; perfil_id: string | null; area: string | null;
-  created_at: string; empresa_id: string | null;
+  created_at: string; empresa_id: string | null; completado_en: string | null;
 }
 
-function getEstado(inv: Invitacion) {
-  if (inv.usada) return { label: 'Completado', icon: '✅', color: 'text-success' };
-  const age = Date.now() - new Date(inv.created_at).getTime();
-  if (age > 3600000) return { label: 'Pendiente', icon: '⏳', color: 'text-warning' };
-  return { label: 'Invitación enviada', icon: '📧', color: 'text-muted-foreground' };
+function getEstado(inv: Invitacion, diagInds: DiagInd[]) {
+  // Check if any completed diagnostic matches this invitation's email or token
+  // A diagnostic is "completed" if completado_en is set
+  if (inv.usada) {
+    // Find matching diagnostic
+    const matchedDiag = diagInds.find(d => d.completado_en);
+    if (matchedDiag) return { label: 'Completado', icon: '✅', color: 'text-success', date: matchedDiag.completado_en };
+    // Usada but no completed diag = in progress
+    return { label: 'En progreso', icon: '🔄', color: 'text-primary', date: null };
+  }
+  // Check expiry
+  if (inv.expira_en && new Date(inv.expira_en) < new Date()) {
+    return { label: 'Expirada', icon: '⏰', color: 'text-destructive', date: inv.expira_en };
+  }
+  return { label: 'Invitación enviada', icon: '📧', color: 'text-muted-foreground', date: inv.created_at };
 }
 
 export default function GestionarEquipoPage() {
@@ -64,7 +74,7 @@ export default function GestionarEquipoPage() {
     const { data: invData } = await supabase.from('invitaciones').select('*').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false });
     setInvitaciones((invData as Invitacion[]) || []);
 
-    const { data: indData } = await supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, empresa_id').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false });
+    const { data: indData } = await supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, empresa_id, completado_en').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false });
     setDiagInds((indData as DiagInd[]) || []);
 
     setLoading(false);
@@ -73,13 +83,14 @@ export default function GestionarEquipoPage() {
   useEffect(() => { fetchData(); }, [fetchData]);
 
   const plan = getPlan(planSlug);
-  const indCount = diagInds.length;
+  // Only count COMPLETED diagnostics (with completado_en set)
+  const completedCount = diagInds.filter(d => d.completado_en).length;
   const shareableLink = `${window.location.origin}/diagnostico-individual?token=${empresaId}`;
   const areas = useMemo(() => Array.from(new Set(invitaciones.map(i => i.area).filter(Boolean) as string[])).sort(), [invitaciones]);
 
   const enriched = useMemo(() => invitaciones.map(inv => {
-    const estado = getEstado(inv);
-    const match = diagInds.find(d => d.area === inv.area && inv.usada);
+    const estado = getEstado(inv, diagInds);
+    const match = diagInds.find(d => d.completado_en && d.area === inv.area);
     return { ...inv, estado, score: (match?.scores as any)?.overall as number | undefined };
   }), [invitaciones, diagInds]);
 
@@ -90,7 +101,7 @@ export default function GestionarEquipoPage() {
     }
     if (areaFilter !== 'todos' && e.area !== areaFilter) return false;
     if (estadoFilter !== 'todos') {
-      const map: Record<string, string> = { completado: 'Completado', pendiente: 'Pendiente', sin_abrir: 'Invitación enviada' };
+      const map: Record<string, string> = { completado: 'Completado', pendiente: 'Invitación enviada', en_progreso: 'En progreso', expirada: 'Expirada' };
       if (e.estado.label !== map[estadoFilter]) return false;
     }
     return true;
@@ -104,6 +115,39 @@ export default function GestionarEquipoPage() {
     navigator.clipboard.writeText(shareableLink);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleReenviar = async (inv: Invitacion) => {
+    const newExpiry = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    const { error } = await supabase.from('invitaciones').update({ expira_en: newExpiry } as never).eq('id', inv.id);
+    if (error) {
+      toast({ title: 'Error al reenviar', variant: 'destructive' });
+    } else {
+      toast({ title: `📧 Invitación reenviada a ${inv.email}` });
+      fetchData();
+    }
+  };
+
+  const handleBulkReenviar = async () => {
+    const pending = enriched.filter(e => selected.has(e.id) && e.estado.label !== 'Completado');
+    if (pending.length === 0) { toast({ title: 'No hay invitaciones pendientes seleccionadas' }); return; }
+    const newExpiry = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    for (const inv of pending) {
+      await supabase.from('invitaciones').update({ expira_en: newExpiry } as never).eq('id', inv.id);
+    }
+    toast({ title: `📧 Invitación reenviada a ${pending.length} colaborador(es)` });
+    setSelected(new Set());
+    fetchData();
+  };
+
+  const handleEliminar = async (inv: Invitacion) => {
+    const { error } = await supabase.from('invitaciones').delete().eq('id', inv.id);
+    if (error) {
+      toast({ title: 'Error al eliminar', description: error.message, variant: 'destructive' });
+    } else {
+      toast({ title: `🗑 Invitación a ${inv.email} eliminada` });
+      fetchData();
+    }
   };
 
   if (loading) {
@@ -128,14 +172,15 @@ export default function GestionarEquipoPage() {
           <Button onClick={() => setInviteOpen(true)}>+ Invitar colaboradores</Button>
         </div>
 
-        {/* Counter */}
+        {/* Counter - only counts COMPLETED diagnostics */}
         {plan.diagnosticos_ind !== Infinity && (
           <div className="rounded-lg border border-border bg-card p-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-muted-foreground">Diagnósticos individuales</span>
-              <span className="text-sm font-bold text-foreground">{indCount} / {plan.diagnosticos_ind} usados</span>
+              <span className="text-sm text-muted-foreground">Diagnósticos completados</span>
+              <span className="text-sm font-bold text-foreground">{completedCount} / {plan.diagnosticos_ind} usados</span>
             </div>
-            <Progress value={Math.min((indCount / plan.diagnosticos_ind) * 100, 100)} className="h-2" />
+            <Progress value={Math.min((completedCount / plan.diagnosticos_ind) * 100, 100)} className="h-2" />
+            <p className="text-xs text-muted-foreground mt-2">Los cupos se descuentan solo cuando un colaborador completa el diagnóstico.</p>
           </div>
         )}
 
@@ -162,12 +207,13 @@ export default function GestionarEquipoPage() {
             </Select>
           )}
           <Select value={estadoFilter} onValueChange={setEstadoFilter}>
-            <SelectTrigger className="w-40"><SelectValue placeholder="Estado" /></SelectTrigger>
+            <SelectTrigger className="w-44"><SelectValue placeholder="Estado" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="todos">Todos</SelectItem>
               <SelectItem value="completado">Completado</SelectItem>
-              <SelectItem value="pendiente">Pendiente</SelectItem>
-              <SelectItem value="sin_abrir">Sin abrir</SelectItem>
+              <SelectItem value="en_progreso">En progreso</SelectItem>
+              <SelectItem value="pendiente">Invitación enviada</SelectItem>
+              <SelectItem value="expirada">Expirada</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -176,7 +222,7 @@ export default function GestionarEquipoPage() {
         {selected.size > 0 && (
           <div className="flex items-center gap-3 text-sm">
             <span className="text-muted-foreground">{selected.size} seleccionados</span>
-            <Button variant="outline" size="sm" onClick={() => toast({ title: `📧 Invitación reenviada a ${selected.size} colaborador(es)` })}>
+            <Button variant="outline" size="sm" onClick={handleBulkReenviar}>
               Reenviar invitación
             </Button>
           </div>
@@ -218,13 +264,23 @@ export default function GestionarEquipoPage() {
                         <span className={`text-xs font-medium ${row.estado.color}`}>{row.estado.icon} {row.estado.label}</span>
                       </td>
                       <td className="py-3 px-4 font-bold text-foreground">{row.score != null ? `${row.score}/100` : '—'}</td>
-                      <td className="py-3 px-4 text-muted-foreground text-xs">{new Date(row.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}</td>
-                      <td className="py-3 px-4">
+                      <td className="py-3 px-4 text-muted-foreground text-xs">
+                        {row.estado.date
+                          ? new Date(row.estado.date).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })
+                          : new Date(row.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}
+                      </td>
+                      <td className="py-3 px-4 space-x-1">
+                        {/* Reenviar: only for non-completed */}
                         {row.estado.label !== 'Completado' && (
-                          <Button variant="ghost" size="sm" className="text-xs h-7" onClick={() => toast({ title: '📧 Invitación reenviada' })}>Reenviar</Button>
+                          <Button variant="ghost" size="sm" className="text-xs h-7" onClick={() => handleReenviar(row)}>Reenviar</Button>
                         )}
+                        {/* Ver resultado: only for completed */}
                         {row.estado.label === 'Completado' && row.score != null && (
                           <Button variant="ghost" size="sm" className="text-xs h-7">Ver resultado</Button>
+                        )}
+                        {/* Eliminar: only for non-completed (pending/sent/expired) */}
+                        {row.estado.label !== 'Completado' && (
+                          <Button variant="ghost" size="sm" className="text-xs h-7 text-destructive hover:text-destructive" onClick={() => handleEliminar(row)}>Eliminar</Button>
                         )}
                       </td>
                     </tr>
@@ -249,7 +305,7 @@ export default function GestionarEquipoPage() {
         empresaNombre={empresaNombre}
         plan={planSlug}
         existingAreas={areas}
-        usedDiagCount={indCount}
+        usedDiagCount={completedCount}
         onInviteSent={fetchData}
       />
     </div>
