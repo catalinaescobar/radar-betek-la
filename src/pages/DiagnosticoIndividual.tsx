@@ -985,6 +985,7 @@ export default function DiagnosticoIndividualPage() {
 
         {/* ═══════════════ "QUÉ SIGUE" SECTION (Route A only) ═══════════════ */}
         {!savedToCompany && (
+          <div id="referido-section">
           <QueSigueSection
             linkInput={linkInput}
             setLinkInput={setLinkInput}
