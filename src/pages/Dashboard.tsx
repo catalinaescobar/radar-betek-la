@@ -319,7 +319,19 @@ export default function DashboardPage() {
 
         {/* Individual diagnostics section */}
         <div className="rounded-lg bg-card p-6 border border-border">
-          <h3 className="font-heading text-lg font-bold text-foreground mb-4">Diagnósticos individuales del equipo</h3>
+          <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
+            <h3 className="font-heading text-lg font-bold text-foreground">Diagnósticos individuales del equipo</h3>
+            {perfil?.empresa_id && (
+              <Button size="sm" onClick={() => {
+                const section = document.getElementById('colaboradores-section');
+                if (section) {
+                  section.scrollIntoView({ behavior: 'smooth' });
+                  // Trigger the invite panel open via a custom event
+                  window.dispatchEvent(new CustomEvent('open-invite-panel'));
+                }
+              }}>+ Invitar colaboradores</Button>
+            )}
+          </div>
           {indCount > 0 ? (
             <>
               {avgIndScore !== null && (
