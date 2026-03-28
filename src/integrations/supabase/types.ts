@@ -234,6 +234,7 @@ export type Database = {
           empresa_id: string | null
           id: string
           nombre: string | null
+          whatsapp: string | null
         }
         Insert: {
           area?: string | null
@@ -242,6 +243,7 @@ export type Database = {
           empresa_id?: string | null
           id: string
           nombre?: string | null
+          whatsapp?: string | null
         }
         Update: {
           area?: string | null
@@ -250,6 +252,7 @@ export type Database = {
           empresa_id?: string | null
           id?: string
           nombre?: string | null
+          whatsapp?: string | null
         }
         Relationships: [
           {
