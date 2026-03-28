@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { trackEvento } from '@/lib/tracking';
 import { Link, useSearchParams, useParams } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
+import { PROGRAMAS } from '@/data/programas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScoreRing } from '@/components/ScoreRing';
@@ -228,7 +229,7 @@ function QueSigueSection({
   );
 }
 
-type Phase = 'intro' | 'rol' | 'preguntas' | 'resultado';
+type Phase = 'intro' | 'identity' | 'rol' | 'preguntas' | 'resultado';
 
 export default function DiagnosticoIndividualPage() {
   const [searchParams] = useSearchParams();
@@ -253,6 +254,11 @@ export default function DiagnosticoIndividualPage() {
 
   const [tokenError, setTokenError] = useState<string | null>(null);
   const [introLinkInput, setIntroLinkInput] = useState('');
+  const [identityData, setIdentityData] = useState({ nombre: '', email: '', area: '' });
+  const [identityError, setIdentityError] = useState('');
+  const [identityChecking, setIdentityChecking] = useState(false);
+  const [existingDiag, setExistingDiag] = useState<{ hasExisting: boolean; email: string } | null>(null);
+  const [empresaNombre, setEmpresaNombre] = useState<string | null>(null);
   // Validate token on mount — supports invitation tokens and empresa_id as shareable link
   useEffect(() => {
     if (!token) return;
