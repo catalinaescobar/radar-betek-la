@@ -999,6 +999,7 @@ export default function DiagnosticoIndividualPage() {
             rol={rol}
             respuestas={respuestas}
           />
+          </div>
         )}
 
         {savedToCompany && (
