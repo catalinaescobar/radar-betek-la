@@ -876,7 +876,14 @@ export default function DiagnosticoIndividualPage() {
                 };
                 const nivelKey = scores.overall <= 30 ? 'iniciando' : scores.overall <= 55 ? 'explorando' : scores.overall <= 75 ? 'aplicando' : 'referente';
                 const texto = textos[nivelKey];
-                window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(urlDiag)}&summary=${encodeURIComponent(texto)}`, '_blank');
+                navigator.clipboard.writeText(texto).then(() => {
+                  toast({
+                    title: "✓ Texto copiado al portapapeles",
+                    description: "Solo pégalo en LinkedIn con Ctrl+V (o Cmd+V en Mac)",
+                    duration: 10000,
+                  });
+                });
+                window.open('https://www.linkedin.com/feed/', '_blank');
               }}
             >
               💼 Publicar en LinkedIn
