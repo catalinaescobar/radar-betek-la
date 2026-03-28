@@ -11,6 +11,8 @@ import RegistroPage from "./pages/Registro";
 import LoginPage from "./pages/Login";
 import DashboardPage from "./pages/Dashboard";
 import PerfilPage from "./pages/Perfil";
+import ConfiguracionEmpresaPage from "./pages/ConfiguracionEmpresa";
+import GestionarEquipoPage from "./pages/GestionarEquipo";
 
 const queryClient = new QueryClient();
 
@@ -29,6 +31,8 @@ const App = () => (
           <Route path="/login" element={<LoginPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/perfil" element={<PerfilPage />} />
+          <Route path="/empresa/configuracion" element={<ConfiguracionEmpresaPage />} />
+          <Route path="/empresa/equipo" element={<GestionarEquipoPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
