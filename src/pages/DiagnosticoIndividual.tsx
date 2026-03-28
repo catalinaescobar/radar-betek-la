@@ -251,9 +251,17 @@ export default function DiagnosticoIndividualPage() {
     }
     return 'intro';
   });
-  const [rol, setRol] = useState<TipoRol | null>(null);
+  const [rol, setRol] = useState<TipoRol | null>(() => {
+    const saved = sessionStorage.getItem('diagnostico_individual');
+    if (saved) { try { const p = JSON.parse(saved); if (p.timestamp && Date.now() - p.timestamp < 24*60*60*1000) return p.tipo_rol; } catch {} }
+    return null;
+  });
   const [currentQ, setCurrentQ] = useState(0);
-  const [respuestas, setRespuestas] = useState<Record<string, number>>({});
+  const [respuestas, setRespuestas] = useState<Record<string, number>>(() => {
+    const saved = sessionStorage.getItem('diagnostico_individual');
+    if (saved) { try { const p = JSON.parse(saved); if (p.timestamp && Date.now() - p.timestamp < 24*60*60*1000) return p.respuestas || {}; } catch {} }
+    return {};
+  });
   const [saving, setSaving] = useState(false);
   const [savedToCompany, setSavedToCompany] = useState(false);
   const [tokenEmpresaId, setTokenEmpresaId] = useState<string | null>(null);
