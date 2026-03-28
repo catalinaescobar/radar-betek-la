@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Logo } from '@/components/Logo';
 import { useToast } from '@/hooks/use-toast';
+import { UserMenu } from '@/components/UserMenu';
+import { getPlan } from '@/data/planes';
 
 export default function PerfilPage() {
   const [loading, setLoading] = useState(true);
