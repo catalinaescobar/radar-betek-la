@@ -15,6 +15,7 @@ import ConfiguracionEmpresaPage from "./pages/ConfiguracionEmpresa";
 import GestionarEquipoPage from "./pages/GestionarEquipo";
 import PlanesPage from "./pages/Planes";
 import NosotrosPage from "./pages/Nosotros";
+import CursosPage from "./pages/Cursos";
 
 const queryClient = new QueryClient();
 
@@ -27,6 +28,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/nosotros" element={<NosotrosPage />} />
+          <Route path="/cursos" element={<CursosPage />} />
           <Route path="/diagnostico" element={<DiagnosticoPage />} />
           <Route path="/diagnostico-individual" element={<DiagnosticoIndividualPage />} />
           <Route path="/i/:companyToken" element={<DiagnosticoIndividualPage />} />

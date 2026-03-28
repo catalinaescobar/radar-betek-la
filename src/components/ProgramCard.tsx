@@ -15,9 +15,8 @@ export function ProgramCard({ programa, onSelect, selected }: ProgramCardProps) 
       }`}
     >
       <div className="flex items-start gap-3">
-        <span className="text-2xl">{programa.icon}</span>
         <div className="flex-1 min-w-0">
-          <span className="text-xs font-medium text-muted-foreground">{programa.categoria}</span>
+          <span className="text-xs font-medium text-muted-foreground">{programa.linea}</span>
           <h4 className="font-heading text-sm font-bold text-foreground mt-0.5 leading-tight">{programa.nombre}</h4>
           <div className="flex gap-1 mt-2 flex-wrap">
             {programa.dims.map(d => (

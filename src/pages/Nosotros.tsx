@@ -88,6 +88,7 @@ export default function NosotrosPage() {
           <Logo size="md" linkTo="/" />
           <nav className="hidden md:flex items-center gap-6">
             <a href="/nosotros" className="text-sm text-foreground font-medium transition-colors">Nosotros</a>
+            <a href="/cursos" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Cursos</a>
             <a href="/#planes" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Planes</a>
           </nav>
           <div className="flex items-center gap-3">
