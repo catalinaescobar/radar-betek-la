@@ -9,7 +9,7 @@ import type { User } from '@supabase/supabase-js';
 
 const PROBLEMS = [
   'Las empresas invierten en formación sin saber exactamente qué necesita cada persona',
-  'Los líderes creen que su equipo está más preparado para la IA de lo que realmente está',
+  'Hay una brecha entre lo que el liderazgo percibe y las habilidades reales del equipo — a veces el equipo sabe más de lo que se cree, y la tecnología no se usa; otras veces sabe menos y nadie lo ve',
   'Los diagnósticos de habilidades son largos, costosos y los resultados llegan tarde',
   'No hay forma sencilla de medir si la formación realmente cambió algo',
 ];
@@ -19,13 +19,6 @@ const SOLUTIONS = [
   'Un perfil individual por colaborador según su rol, basado en modelos KSA validados (DigComp 3.0)',
   'Un dashboard que cruza la percepción directiva con las habilidades reales del equipo',
   'Recomendaciones concretas de formación BeTek para cerrar exactamente las brechas detectadas',
-];
-
-const METRICS = [
-  { value: '19+', label: 'años de experiencia en formación tech en América Latina' },
-  { value: '10.000+', label: 'personas formadas en habilidades digitales y tecnologías emergentes' },
-  { value: '50+', label: 'organizaciones acompañadas en procesos de transformación digital' },
-  { value: '4', label: 'líneas de formación: Habilidades Digitales, Tecnologías Emergentes, Liderazgo con IA y Mindset Digital' },
 ];
 
 const PILLARS = [
@@ -126,13 +119,16 @@ export default function NosotrosPage() {
           <h2 className="text-3xl md:text-4xl font-extrabold text-foreground mb-10">De Makaia a BeTek</h2>
           <div className="space-y-6 text-muted-foreground leading-relaxed text-lg">
             <p>
-              Todo empezó con Makaia, una organización colombiana fundada con la convicción de que la tecnología puede ser un motor de cambio social. Desde Medellín, y durante casi dos décadas, Makaia ha trabajado con empresas, gobiernos y comunidades para democratizar el acceso al conocimiento digital en la región.
+              Todo empezó con <a href="https://makaia.org" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 hover:text-primary/80">Makaia</a>, una organización colombiana fundada en 2006 con la convicción de que la tecnología puede ser un motor de cambio social. Desde Medellín, y durante casi dos décadas, Makaia ha trabajado con empresas, gobiernos y comunidades para democratizar el acceso al conocimiento digital en América Latina y el Caribe.
             </p>
             <p>
-              BeTek nació como la respuesta a una pregunta que escuchamos una y otra vez en las organizaciones con las que trabajamos: <em className="text-foreground">¿cómo sé si mi equipo está realmente preparado para lo que viene?</em>
+              En 2019 nació BeTek con un propósito claro: desarrollar el talento que el futuro del trabajo exige. Desde entonces hemos formado equipos técnicos y no técnicos para que estén preparados — o lideren — la transformación digital de sus organizaciones.
             </p>
             <p>
-              No para la transformación digital en abstracto. Para la inteligencia artificial. Para el cambio concreto que ya está ocurriendo en todos los sectores.
+              Y ahora BeTek Radar IA nace como la respuesta a una pregunta que escuchamos una y otra vez en las empresas con las que trabajamos: <em className="text-foreground">¿cómo sé si mi equipo está realmente preparado para lo que viene?</em>
+            </p>
+            <p>
+              No para la transformación digital en abstracto. Para la inteligencia artificial. Para el futuro del trabajo. Para el cambio concreto que ya está ocurriendo en todos los sectores — en finanzas, en salud, en manufactura, en retail, en gobierno.
             </p>
             <p className="text-foreground font-medium">
               BeTek Radar IA es nuestra respuesta a esa pregunta.
@@ -178,18 +174,27 @@ export default function NosotrosPage() {
       <section className="py-20 px-6">
         <div className="max-w-5xl mx-auto text-center">
           <h2 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">
-            Más de 19 años formando talento digital<br />en todos los sectores
+            Dos décadas construyendo capacidades digitales<br />en América Latina y el Caribe
           </h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-14">
-            Hemos acompañado organizaciones del sector financiero, gobierno, manufactura, retail, salud y educación en Colombia y América Latina.
-          </p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {METRICS.map((m, i) => (
-              <div key={i} className="rounded-xl border border-border bg-card p-6 text-left">
-                <p className="text-4xl font-extrabold text-primary mb-2">{m.value}</p>
-                <p className="text-sm text-muted-foreground leading-relaxed">{m.label}</p>
+          <div className="grid md:grid-cols-2 gap-8 mt-14">
+            {/* Makaia */}
+            <div className="rounded-xl border border-border bg-card p-8 text-left">
+              <p className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-6">Makaia, el grupo al que pertenecemos</p>
+              <div className="space-y-4">
+                <div><p className="text-3xl font-extrabold text-primary">121.000</p><p className="text-sm text-muted-foreground">personas formadas</p></div>
+                <div><p className="text-3xl font-extrabold text-primary">53.000</p><p className="text-sm text-muted-foreground">organizaciones acompañadas</p></div>
+                <div><p className="text-3xl font-extrabold text-primary">26</p><p className="text-sm text-muted-foreground">países de América Latina y el Caribe</p></div>
+                <p className="text-xs text-muted-foreground pt-2">Desde 2006</p>
               </div>
-            ))}
+            </div>
+            {/* BeTek */}
+            <div className="rounded-xl border border-border bg-card p-8 text-left">
+              <p className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-6">BeTek — formación corporativa</p>
+              <div className="space-y-4">
+                <div><p className="text-3xl font-extrabold text-primary">+900</p><p className="text-sm text-muted-foreground">personas entrenadas en habilidades digitales y tecnologías emergentes para el mundo corporativo</p></div>
+                <p className="text-xs text-muted-foreground pt-2">Desde 2019</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
