@@ -545,6 +545,55 @@ export default function DiagnosticoPage() {
               );
             })()}
           </div>
+
+          {/* Conversion banner for unauthenticated users */}
+          {!isAuthenticated && (
+            <div className="rounded-xl p-6" style={{ backgroundColor: 'rgba(108,70,235,0.10)', borderLeft: '3px solid #6C46EB' }}>
+              <h3 className="font-heading text-lg font-bold text-foreground mb-2 flex items-center gap-2">
+                💾 ¿Quieres guardar este resultado?
+              </h3>
+              <p className="text-muted-foreground text-sm mb-4">Crea una cuenta gratuita y podrás:</p>
+              <ul className="space-y-2 mb-6">
+                <li className="flex items-start gap-2 text-sm text-foreground">
+                  <span className="text-primary mt-0.5">✓</span>
+                  Guardar y comparar diagnósticos en el tiempo
+                </li>
+                <li className="flex items-start gap-2 text-sm text-foreground">
+                  <span className="text-primary mt-0.5">✓</span>
+                  Invitar a tu equipo para ver sus habilidades reales
+                </li>
+                <li className="flex items-start gap-2 text-sm text-foreground">
+                  <span className="text-primary mt-0.5">✓</span>
+                  Recibir programas de formación recomendados según tus brechas
+                </li>
+              </ul>
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                <Button
+                  size="lg"
+                  onClick={() => {
+                    sessionStorage.setItem('diagnostico_org_pendiente', JSON.stringify({
+                      respuestas,
+                      scores: { ...scores.dimensiones, overall: scores.overall },
+                      nivel: scores.nivel,
+                      empresa: contacto.empresa,
+                    }));
+                    navigate('/registro', { state: { nombre: contacto.nombre, correo: contacto.correo } });
+                  }}
+                  style={{ backgroundColor: '#6C46EB' }}
+                >
+                  Crear cuenta gratis ›
+                </Button>
+                <button
+                  onClick={() => navigate('/login')}
+                  className="text-sm transition-colors hover:text-foreground"
+                  style={{ color: '#A0B0C8' }}
+                >
+                  Ya tengo cuenta — iniciar sesión
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="rounded-lg bg-card p-6 border border-border">
             <h3 className="font-heading text-lg font-bold text-foreground mb-4">Radar de Preparación para la IA</h3>
             <RadarChart scores={scores.dimensiones} />
@@ -564,16 +613,6 @@ export default function DiagnosticoPage() {
           </div>
           <div className="rounded-lg bg-card p-6 border border-border"><Cotizador programasRecomendados={recomendados} /></div>
 
-          {/* CTA for unauthenticated users */}
-          {!isAuthenticated && (
-            <div className="text-center py-8 rounded-lg bg-card border border-border">
-              <h3 className="font-heading text-xl font-bold text-foreground mb-2">Guarda tu diagnóstico y compáralo en el tiempo</h3>
-              <p className="text-muted-foreground mb-4">Crea una cuenta para hacer seguimiento de la evolución de tu organización.</p>
-              <Button size="lg" onClick={() => navigate('/registro', { state: { nombre: contacto.nombre, correo: contacto.correo } })}>
-                Crear cuenta gratis ›
-              </Button>
-            </div>
-          )}
         </main>
       </div>
     );
