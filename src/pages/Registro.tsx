@@ -48,45 +48,55 @@ export default function RegistroPage() {
       if (error) throw error;
 
       if (data.user) {
-        const empresaId = crypto.randomUUID();
+        const userId = data.user.id;
         const dominio = extraerDominio(form.email);
         const dominioCorp = dominio && esDominioCorporativo(dominio) ? dominio : null;
 
-        const { error: empErr } = await supabase
+        // PASO 2 — Crear empresa (let Supabase generate the id)
+        const { data: empresaData, error: empErr } = await supabase
           .from('empresas')
-          .insert({ id: empresaId, nombre: form.empresa, dominio_email: dominioCorp } as never);
+          .insert({ nombre: form.empresa, dominio_email: dominioCorp } as never)
+          .select()
+          .single();
 
-        if (empErr) throw empErr;
+        if (empErr || !empresaData) throw empErr || new Error('No se pudo crear la empresa');
 
-        // Update perfil — retry up to 3 times (trigger may not have created it yet)
+        const empresaId = (empresaData as { id: string }).id;
+
+        // PASO 3 — Vincular perfil con upsert + reintento (trigger puede no haber creado el perfil aún)
         let perfilLinked = false;
-        for (let attempt = 0; attempt < 3; attempt++) {
-          const { error: perfilErr, count } = await supabase
+        for (let attempt = 0; attempt < 5; attempt++) {
+          await new Promise(r => setTimeout(r, 800));
+          const { error: perfilErr } = await supabase
             .from('perfiles')
-            .update({ empresa_id: empresaId, cargo: form.cargo, nombre: form.nombre, whatsapp: form.whatsapp || null } as never)
-            .eq('id', data.user.id);
+            .upsert({
+              id: userId,
+              nombre: form.nombre,
+              empresa_id: empresaId,
+              cargo: form.cargo,
+              whatsapp: form.whatsapp || null,
+            } as never);
 
           if (!perfilErr) {
             perfilLinked = true;
             break;
           }
-          // Wait before retry (trigger may need time to create profile)
-          await new Promise(r => setTimeout(r, 1000));
+          console.warn(`Intento ${attempt + 1} de vincular perfil falló:`, perfilErr);
         }
 
         if (!perfilLinked) {
-          console.error('No se pudo vincular empresa al perfil después de 3 intentos');
+          throw new Error('No se pudo vincular el perfil con la empresa después de 5 intentos');
         }
 
-        // Verify the link worked
+        // Verificar que empresa_id quedó guardado
         const { data: verifyPerfil } = await supabase
           .from('perfiles')
           .select('empresa_id')
-          .eq('id', data.user.id)
+          .eq('id', userId)
           .maybeSingle();
 
         if (!verifyPerfil?.empresa_id) {
-          toast({ title: 'Advertencia', description: 'La cuenta se creó pero hubo un problema vinculando tu empresa. Contacta soporte.', variant: 'destructive' });
+          toast({ title: 'Advertencia', description: 'La cuenta se creó pero hubo un problema vinculando tu empresa. Contacta a soporte en ingrid.espitia@betek.la', variant: 'destructive' });
           setLoading(false);
           return;
         }
