@@ -18,10 +18,14 @@ export async function trackEvento(
   options?: { empresa_id?: string; perfil_id?: string; metadata?: Record<string, unknown> }
 ) {
   try {
+    // Get current user session to enforce RLS — authenticated users must set perfil_id
+    const { data: { session } } = await supabase.auth.getSession();
+    const perfilId = options?.perfil_id || session?.user?.id || null;
+
     await supabase.from('eventos' as any).insert({
       tipo,
       empresa_id: options?.empresa_id || null,
-      perfil_id: options?.perfil_id || null,
+      perfil_id: perfilId,
       metadata: options?.metadata || {},
     });
   } catch {
