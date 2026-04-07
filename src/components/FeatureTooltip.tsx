@@ -13,6 +13,7 @@ export const FEATURE_TOOLTIPS: Record<string, string> = {
 export function FeatureTooltip({ featureKey }: { featureKey: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
+  const tooltipRef = useRef<HTMLSpanElement>(null);
   const text = FEATURE_TOOLTIPS[featureKey];
 
   useEffect(() => {
@@ -28,12 +29,29 @@ export function FeatureTooltip({ featureKey }: { featureKey: string }) {
     };
   }, [open]);
 
+  // Reposition if overflowing viewport
+  useEffect(() => {
+    if (!open || !tooltipRef.current) return;
+    const el = tooltipRef.current;
+    const rect = el.getBoundingClientRect();
+    if (rect.right > window.innerWidth - 8) {
+      el.style.left = 'auto';
+      el.style.right = '0';
+      el.style.transform = 'none';
+    }
+    if (rect.left < 8) {
+      el.style.left = '0';
+      el.style.right = 'auto';
+      el.style.transform = 'none';
+    }
+  }, [open]);
+
   if (!text) return null;
 
   return (
-    <span ref={ref} className="relative inline-flex items-center ml-1.5">
+    <span ref={ref} className="relative inline-flex items-center ml-1.5" style={{ position: 'relative' }}>
       <span
-        onClick={() => setOpen(!open)}
+        onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
         className="inline-flex items-center justify-center rounded-full cursor-help transition-colors select-none"
@@ -50,7 +68,8 @@ export function FeatureTooltip({ featureKey }: { featureKey: string }) {
       </span>
       {open && (
         <span
-          className="absolute z-50 pointer-events-none"
+          ref={tooltipRef}
+          className="absolute pointer-events-none"
           style={{
             bottom: 'calc(100% + 8px)',
             left: '50%',
@@ -62,9 +81,11 @@ export function FeatureTooltip({ featureKey }: { featureKey: string }) {
             fontSize: '12px',
             color: '#ECF0F8',
             maxWidth: '220px',
-            width: 'max-content',
+            whiteSpace: 'normal',
+            wordWrap: 'break-word',
             lineHeight: 1.5,
             boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
+            zIndex: 9999,
           }}
         >
           {text}
