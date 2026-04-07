@@ -101,26 +101,27 @@ export default function DiagnosticoPage() {
     const result = calcularScores(newRespuestas);
     setScores(result);
 
+    const scoresPayload = { ...result.dimensiones, overall: result.overall };
+
     if (isAuthenticated && authUserData) {
-      // Authenticated: skip form, save directly
+      // Authenticated: save BEFORE showing results
       setSaving(true);
+      let saved = false;
       try {
         const userId = (await supabase.auth.getUser()).data.user?.id;
         const diagInsert: Record<string, unknown> = {
           empresa_id: authUserData.empresaId,
           creado_por: userId,
           respuestas: newRespuestas,
-          scores: { ...result.dimensiones, overall: result.overall },
+          scores: scoresPayload,
           nivel: result.nivel,
         };
-        console.log('Guardando diagnóstico org...', diagInsert);
-        console.log('Usuario:', userId);
-        console.log('Empresa:', authUserData.empresaId);
-        const { data, error } = await supabase.from('diagnosticos_org').insert(diagInsert as never).select();
-        console.log('Resultado insert diagnosticos_org:', { data, error });
+        const { error } = await supabase.from('diagnosticos_org').insert(diagInsert as never).select();
         if (error) {
+          console.error('Error INSERT diagnosticos_org:', error);
           toast({ title: 'Error al guardar', description: error.message, variant: 'destructive' });
         } else {
+          saved = true;
           toast({ title: '¡Diagnóstico guardado!', description: 'Resultados almacenados en tu cuenta.' });
         }
       } catch (err) {
@@ -128,8 +129,24 @@ export default function DiagnosticoPage() {
       } finally {
         setSaving(false);
       }
+
+      // Backup to sessionStorage if save failed
+      if (!saved) {
+        sessionStorage.setItem('diagnostico_org_pendiente', JSON.stringify({
+          respuestas: newRespuestas,
+          scores: scoresPayload,
+          nivel: result.nivel,
+        }));
+      }
+
       setPhase('resultado');
     } else {
+      // Not authenticated: backup to sessionStorage immediately, then show contact form
+      sessionStorage.setItem('diagnostico_org_pendiente', JSON.stringify({
+        respuestas: newRespuestas,
+        scores: scoresPayload,
+        nivel: result.nivel,
+      }));
       setPhase('contacto');
     }
   }, [isAuthenticated, authUserData, toast]);
