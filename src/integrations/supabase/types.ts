@@ -412,6 +412,21 @@ export type Database = {
         }
         Returns: boolean
       }
+      verificar_email_invitacion: {
+        Args: { p_email: string; p_empresa_id: string }
+        Returns: {
+          id: string
+          usada: boolean
+        }[]
+      }
+      verificar_token_invitacion: {
+        Args: { p_token: string }
+        Returns: {
+          empresa_id: string
+          expira_en: string
+          usada: boolean
+        }[]
+      }
     }
     Enums: {
       app_role: "admin_empresa" | "colaborador" | "admin_betek"
