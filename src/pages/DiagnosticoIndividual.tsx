@@ -288,12 +288,10 @@ export default function DiagnosticoIndividualPage() {
   useEffect(() => {
     if (!token) return;
     const validateToken = async () => {
-      // First try as invitation token
-      const { data: invData } = await supabase
-        .from('invitaciones')
-        .select('empresa_id, expira_en, usada')
-        .eq('token', token)
-        .maybeSingle();
+      // First try as invitation token (using secure RPC)
+      const { data: invArr } = await supabase
+        .rpc('verificar_token_invitacion', { p_token: token });
+      const invData = invArr && invArr.length > 0 ? invArr[0] : null;
       if (invData) {
         if (invData.usada) {
           setTokenError('Este link ya fue utilizado. Pide uno nuevo a tu empresa.');
