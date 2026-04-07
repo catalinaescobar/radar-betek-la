@@ -667,13 +667,10 @@ export default function DiagnosticoIndividualPage() {
           .eq('area', identityData.email.trim())
           .maybeSingle();
 
-        // Also check invitaciones
-        const { data: existingInv } = await supabase
-          .from('invitaciones')
-          .select('id, usada')
-          .eq('email', identityData.email.trim())
-          .eq('empresa_id', tokenEmpresaId)
-          .maybeSingle();
+        // Also check invitaciones (using secure RPC)
+        const { data: invArr } = await supabase
+          .rpc('verificar_email_invitacion', { p_email: identityData.email.trim(), p_empresa_id: tokenEmpresaId });
+        const existingInv = invArr && invArr.length > 0 ? invArr[0] : null;
 
         if (existingInv) {
           if (existingInv.usada) {
