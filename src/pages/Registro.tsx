@@ -102,9 +102,7 @@ export default function RegistroPage() {
           return;
         }
 
-        await supabase
-          .from('user_roles')
-          .insert({ user_id: data.user.id, role: 'admin_empresa' as never });
+        await supabase.rpc('assign_admin_empresa_role' as any);
 
         // Recover pending org diagnostico from sessionStorage
         const pendiente = sessionStorage.getItem('diagnostico_org_pendiente');
