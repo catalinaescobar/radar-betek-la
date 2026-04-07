@@ -404,6 +404,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assign_admin_empresa_role: { Args: never; Returns: undefined }
       get_my_empresa_id: { Args: never; Returns: string }
       has_role: {
         Args: {
