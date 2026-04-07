@@ -126,7 +126,7 @@ export function PricingTable() {
           <tbody>
             {FEATURES.map((f, i) => (
               <tr key={f.key} className={i % 2 === 0 ? 'bg-card/30' : ''}>
-                <td className="py-3 pr-4 text-sm text-muted-foreground">{f.label}</td>
+                <td className="py-3 pr-4 text-sm text-muted-foreground whitespace-nowrap">{f.label}<FeatureTooltip featureKey={f.key} /></td>
                 {PLANS.map(p => (
                   <td key={p.id} className={`text-center py-3 px-4 ${p.popular ? 'bg-primary/5 border-x border-primary/30' : ''}`}>
                     <FeatureValue value={(p.features as any)[f.key]} />
@@ -187,7 +187,7 @@ export function PricingTable() {
                 return (
                   <li key={f.key} className="flex items-center gap-2 text-sm text-foreground/80">
                     <span className="text-green-400 text-xs">✓</span>
-                    {f.label}{typeof val === 'string' ? `: ${val}` : ''}
+                    {f.label}{typeof val === 'string' ? `: ${val}` : ''}<FeatureTooltip featureKey={f.key} />
                   </li>
                 );
               })}
