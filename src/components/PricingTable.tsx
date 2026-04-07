@@ -87,19 +87,32 @@ export function PricingTable() {
       </div>
 
       {/* Desktop table */}
-      <div className="hidden md:block overflow-x-auto">
+      <div className="hidden md:block overflow-visible">
         <table className="w-full border-separate border-spacing-0">
           <thead>
             <tr>
               <th className="text-left py-4 pr-4 w-[220px]" />
               {PLANS.map(p => (
-                <th key={p.id} className={`text-center px-4 py-4 min-w-[180px] ${p.popular ? 'relative' : ''}`}>
+                <th key={p.id} className="text-center px-4 py-4 min-w-[180px] relative overflow-visible">
                   {p.popular && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                    <span
+                      className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap uppercase"
+                      style={{
+                        top: '-14px',
+                        background: '#F9B32A',
+                        color: '#280384',
+                        fontSize: '11px',
+                        fontWeight: 800,
+                        letterSpacing: '0.08em',
+                        padding: '4px 14px',
+                        borderRadius: '20px',
+                        zIndex: 10,
+                      }}
+                    >
                       Más popular
                     </span>
                   )}
-                  <div className={`rounded-t-lg py-4 ${p.popular ? 'bg-primary/10 border border-primary/30 border-b-0' : ''}`}>
+                  <div className={`rounded-t-lg py-4 ${p.popular ? 'bg-primary/10 border border-primary/30 border-b-0 mt-5' : ''}`}>
                     <div className="font-heading text-lg font-bold text-foreground">{p.nombre}</div>
                     <div className="mt-2">
                       <PriceDisplay plan={p} annual={annual} />
@@ -142,9 +155,21 @@ export function PricingTable() {
       {/* Mobile cards */}
       <div className="md:hidden space-y-4">
         {PLANS.map(p => (
-          <div key={p.id} className={`rounded-lg border p-5 ${p.popular ? 'border-primary bg-primary/5' : 'border-border bg-card'}`}>
+          <div key={p.id} className={`rounded-lg border p-5 relative overflow-visible ${p.popular ? 'border-primary bg-primary/5 mt-5' : 'border-border bg-card'}`}>
             {p.popular && (
-              <span className="bg-primary text-primary-foreground text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3 inline-block">
+              <span
+                className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap uppercase"
+                style={{
+                  top: '-14px',
+                  background: '#F9B32A',
+                  color: '#280384',
+                  fontSize: '11px',
+                  fontWeight: 800,
+                  letterSpacing: '0.08em',
+                  padding: '4px 14px',
+                  borderRadius: '20px',
+                }}
+              >
                 Más popular
               </span>
             )}

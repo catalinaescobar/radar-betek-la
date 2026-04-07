@@ -158,19 +158,32 @@ export default function PlanesPage() {
         </div>
 
         {/* TABLA COMPARATIVA — Desktop */}
-        <div className="hidden md:block overflow-x-auto">
+        <div className="hidden md:block overflow-visible">
           <table className="w-full border-separate border-spacing-0">
             <thead>
               <tr>
                 <th className="text-left py-4 pr-4 w-[220px]" />
                 {PLANS.map(p => (
-                  <th key={p.id} className="text-center px-4 py-4 min-w-[170px] relative">
+                  <th key={p.id} className="text-center px-4 py-4 min-w-[170px] relative overflow-visible">
                     {p.popular && (
-                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                      <span
+                        className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap uppercase"
+                        style={{
+                          top: '-14px',
+                          background: '#F9B32A',
+                          color: '#280384',
+                          fontSize: '11px',
+                          fontWeight: 800,
+                          letterSpacing: '0.08em',
+                          padding: '4px 14px',
+                          borderRadius: '20px',
+                          zIndex: 10,
+                        }}
+                      >
                         Más popular
                       </span>
                     )}
-                    <div className={`rounded-t-lg py-4 ${p.id === currentPlan ? 'border-2 border-primary bg-primary/10 border-b-0' : p.popular ? 'border border-primary/30 bg-primary/5 border-b-0' : ''}`}>
+                    <div className={`rounded-t-lg py-4 ${p.id === currentPlan ? 'border-2 border-primary bg-primary/10 border-b-0 mt-5' : p.popular ? 'border border-primary/30 bg-primary/5 border-b-0 mt-5' : ''}`}>
                       <div className="font-heading text-lg font-bold">{p.nombre}</div>
                       {p.id === currentPlan && (
                         <span className="text-[10px] bg-primary text-primary-foreground px-2 py-0.5 rounded-full font-semibold">Tu plan actual</span>
@@ -229,12 +242,26 @@ export default function PlanesPage() {
         {/* MOBILE CARDS */}
         <div className="md:hidden space-y-4">
           {PLANS.map(p => (
-            <div key={p.id} className={`rounded-lg border p-5 ${p.id === currentPlan ? 'border-2 border-primary bg-primary/5' : p.popular ? 'border-primary bg-primary/5' : 'border-border bg-card'}`}>
+            <div key={p.id} className={`rounded-lg border p-5 relative overflow-visible ${p.id === currentPlan ? 'border-2 border-primary bg-primary/5' : p.popular ? 'border-primary bg-primary/5 mt-5' : 'border-border bg-card'}`}>
               {p.id === currentPlan && (
                 <span className="bg-primary text-primary-foreground text-[10px] font-bold px-3 py-1 rounded-full mb-3 inline-block">Tu plan actual</span>
               )}
               {p.popular && p.id !== currentPlan && (
-                <span className="bg-primary text-primary-foreground text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3 inline-block">Más popular</span>
+                <span
+                  className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap uppercase"
+                  style={{
+                    top: '-14px',
+                    background: '#F9B32A',
+                    color: '#280384',
+                    fontSize: '11px',
+                    fontWeight: 800,
+                    letterSpacing: '0.08em',
+                    padding: '4px 14px',
+                    borderRadius: '20px',
+                  }}
+                >
+                  Más popular
+                </span>
               )}
               <div className="flex items-start justify-between mb-4">
                 <h3 className="font-heading text-lg font-bold">{p.nombre}</h3>
