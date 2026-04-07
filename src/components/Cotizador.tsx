@@ -37,7 +37,7 @@ export function Cotizador({ programasRecomendados }: CotizadorProps) {
     const msg = encodeURIComponent(
       `Hola Ingrid, me interesa cotizar formación con BeTek.\n\nProgramas: ${progs}\nPersonas: ${personas}\nDuración: ${duracion}\nModalidad: ${modalidad}\nEstimado: ${formatCOP(totalRange.min)} – ${formatCOP(totalRange.max)}\n\n¿Podemos agendar una reunión?`
     );
-    return `https://wa.me/573005171997?text=${msg}`;
+    return `https://wa.me/573003038108?text=${msg}`;
   }, [cotizaciones, personas, duracion, modalidad, totalRange]);
 
   return (

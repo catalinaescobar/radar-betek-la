@@ -362,7 +362,7 @@ export default function Index() {
               variant="outline"
               size="lg"
               className="border-white/30 text-white hover:bg-white/10"
-              onClick={() => window.open('https://wa.me/573005171997?text=Hola%20Ingrid%2C%20quiero%20saber%20m%C3%A1s%20sobre%20BeTek%20Radar', '_blank')}
+              onClick={() => window.open('https://wa.me/573003038108?text=Hola%20Ingrid%2C%20quiero%20saber%20m%C3%A1s%20sobre%20BeTek%20Radar', '_blank')}
             >
               Hablar con un especialista
             </Button>

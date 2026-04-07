@@ -102,7 +102,7 @@ export default function CursosPage() {
     const msg = encodeURIComponent(
       `Hola BeTek, me interesa cotizar los siguientes programas:\n\nProgramas:\n- ${progs}\nPersonas: ${personas}\nDuración: ${durLabel}\nModalidad: ${modalidad}\nTotal estimado: ${formatCOP(totalEstimado)}\n\n¿Pueden enviarme una propuesta formal?`
     );
-    return `https://wa.me/573005171997?text=${msg}`;
+    return `https://wa.me/573003038108?text=${msg}`;
   }, [cotizaciones, personas, duracion, modalidad, totalEstimado]);
 
   const Pill = ({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) => (
