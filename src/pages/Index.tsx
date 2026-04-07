@@ -121,7 +121,7 @@ export default function Index() {
       </header>
 
       {/* S1 — Hero */}
-      <section className="relative flex items-center justify-center px-6 py-20 md:py-28 bg-stars overflow-hidden">
+      <section className="relative flex items-center justify-center px-6 pt-16 pb-12 md:pt-24 md:pb-14 bg-stars overflow-hidden">
         {/* Decorative isotipo */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden" aria-hidden="true">
           <span className="text-[280px] md:text-[400px] font-heading font-extrabold text-primary/[0.04] leading-none whitespace-nowrap">{'>*<'}</span>
@@ -163,7 +163,7 @@ export default function Index() {
       </section>
 
       {/* S2 — Two-track */}
-      <section className="px-6 py-16 md:py-20 bg-card">
+      <section className="px-6 py-12 md:py-14 bg-card">
         <div className="max-w-5xl mx-auto">
           <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-foreground text-center mb-3">
             Dos instrumentos. Un solo radar IA.
