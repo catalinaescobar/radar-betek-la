@@ -126,7 +126,7 @@ export const PREGUNTAS: Pregunta[] = [
     subdimension: 'Atracción y retención de talento digital',
     tipo: 'single',
     texto: '¿Cómo percibe su organización frente a perfiles de talento digital (analistas, devs, especialistas en IA)?',
-    contexto: '**Korn Ferry (2026)** proyecta escasez de 85 millones de perfiles tech para 2030. La marca empleadora digital ya es ventaja competitiva — o barrera — para atraer el talento que se necesita.',
+    contexto: '**Korn Ferry (2023)** proyecta escasez de 85 millones de perfiles tech para 2030. La marca empleadora digital ya es ventaja competitiva — o barrera — para atraer el talento que se necesita.',
     opciones: [
       { emoji: '😰', label: 'Nos cuesta mucho atraerlos', subtexto: 'Pocos perfiles digitales quieren trabajar aquí' },
       { emoji: '🔄', label: 'Los conseguimos pero los perdemos rápido', subtexto: 'Alta rotación en roles digitales' },
@@ -262,7 +262,7 @@ export const PREGUNTAS: Pregunta[] = [
     subdimension: 'Banco de talento y movilidad interna',
     tipo: 'scale',
     texto: 'Si mañana necesita cubrir un rol crítico en tecnología o transformación digital, ¿qué tan preparada está internamente?',
-    contexto: '**Korn Ferry (2026):** la movilidad interna será la ventaja más subestimada de la próxima década. Desarrollar internamente es hasta 6x más rápido y rentable que contratar afuera.',
+    contexto: '**Korn Ferry (2023):** la movilidad interna será la ventaja más subestimada de la próxima década. Desarrollar internamente es hasta 6x más rápido y rentable que contratar afuera.',
     opciones: [
       { emoji: '🔴', label: 'Sin alternativas internas', subtexto: 'Siempre buscamos afuera' },
       { emoji: '🟡', label: 'Potencial sin desarrollar', subtexto: 'Hay talento pero sin planes formales' },
