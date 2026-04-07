@@ -122,8 +122,8 @@ export default function Index() {
       {/* S1 — Hero */}
       <section className="relative flex items-center justify-center px-6 py-20 md:py-28 bg-stars overflow-hidden">
         {/* Decorative isotipo */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
-          <span className="text-[280px] md:text-[400px] font-heading font-extrabold text-primary/[0.04] leading-none">{'>*<'}</span>
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden" aria-hidden="true">
+          <span className="text-[280px] md:text-[400px] font-heading font-extrabold text-primary/[0.04] leading-none whitespace-nowrap">{'>*<'}</span>
         </div>
 
         <div className="max-w-3xl text-center relative z-10">
