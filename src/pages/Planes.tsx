@@ -288,7 +288,7 @@ export default function PlanesPage() {
                   return (
                     <li key={f.key} className="flex items-center gap-2 text-sm text-foreground/80">
                       <span className="text-green-400 text-xs">✓</span>
-                      {f.label}{typeof val === 'string' ? `: ${val}` : ''}
+                      {f.label}{typeof val === 'string' ? `: ${val}` : ''}<FeatureTooltip featureKey={f.key} />
                     </li>
                   );
                 })}
