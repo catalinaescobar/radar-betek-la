@@ -44,7 +44,7 @@ const FEATURES = [
   { label: 'Seguimiento post-formación', key: 'seguimiento' },
 ];
 
-const WA_URL = 'https://wa.me/573005171997?text=Hola%20Ingrid%2C%20me%20interesa%20activar%20un%20plan%20de%20BeTek%20Radar';
+const WA_URL = 'https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, me interesa conocer más sobre BeTek Radar IA para mi empresa.');
 
 function FeatureValue({ value }: { value: string | boolean }) {
   if (typeof value === 'string') return <span className="text-sm text-foreground">{value}</span>;
@@ -290,7 +290,7 @@ export default function PlanesPage() {
           </p>
           <Button
             variant="outline"
-            onClick={() => window.open('https://wa.me/573005171997?text=Hola%20Ingrid%2C%20me%20interesa%20el%20plan%20Enterprise%20de%20BeTek%20Radar', '_blank')}
+            onClick={() => window.open('https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, tenemos más de 500 colaboradores y me interesa el plan Enterprise de BeTek Radar IA.'), '_blank')}
           >
             Hablar con un especialista ›
           </Button>

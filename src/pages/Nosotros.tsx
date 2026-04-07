@@ -70,7 +70,7 @@ export default function NosotrosPage() {
   }, []);
 
   const openWhatsApp = () => {
-    window.open('https://wa.me/573005171997?text=Hola%2C%20quiero%20hablar%20con%20un%20especialista%20de%20BeTek', '_blank');
+    window.open('https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, me interesa conocer más sobre BeTek Radar IA para mi empresa.'), '_blank');
   };
 
   return (

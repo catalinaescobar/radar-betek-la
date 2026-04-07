@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { AppFooter } from '@/components/AppFooter';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
 import { PricingTable } from '@/components/PricingTable';
@@ -362,7 +363,7 @@ export default function Index() {
               variant="outline"
               size="lg"
               className="border-white/30 text-white hover:bg-white/10"
-              onClick={() => window.open('https://wa.me/573005171997?text=Hola%20Ingrid%2C%20quiero%20saber%20m%C3%A1s%20sobre%20BeTek%20Radar', '_blank')}
+              onClick={() => window.open('https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, me interesa conocer más sobre BeTek Radar IA para mi empresa.'), '_blank')}
             >
               Hablar con un especialista
             </Button>
@@ -370,12 +371,7 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border px-6 py-4 text-center">
-        <p className="text-xs text-muted-foreground">
-          BeTek Radar IA — Un producto de <a href="https://betek.la" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">BeTek</a> • Grupo Makaia
-        </p>
-      </footer>
+      <AppFooter />
     </div>
   );
 }
