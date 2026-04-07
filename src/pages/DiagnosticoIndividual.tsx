@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { AppFooter } from '@/components/AppFooter';
 import { trackEvento } from '@/lib/tracking';
 import { Link, useSearchParams, useParams } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
@@ -1435,11 +1436,7 @@ export default function DiagnosticoIndividualPage() {
         </div>
       </main>
 
-      <footer className="border-t border-border px-6 py-4 text-center">
-        <p className="text-xs text-muted-foreground">
-          BeTek Radar IA — Un producto de <a href="https://betek.la" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">BeTek</a> • Grupo Makaia
-        </p>
-      </footer>
+      <AppFooter />
     </div>
   );
 }

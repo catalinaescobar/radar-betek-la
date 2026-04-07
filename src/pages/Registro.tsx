@@ -8,6 +8,7 @@ import { Logo } from '@/components/Logo';
 import { verificarDominio, extraerDominio, esDominioCorporativo, type VerificacionDominio } from '@/lib/dominio-utils';
 import { Textarea } from '@/components/ui/textarea';
 import { PasswordStrength, isPasswordValid } from '@/components/PasswordStrength';
+import { PolicyNotice } from '@/components/AppFooter';
 
 export default function RegistroPage() {
   const location = useLocation();
@@ -264,6 +265,7 @@ export default function RegistroPage() {
             <Button type="submit" className="w-full" size="lg" disabled={loading || !isPasswordValid(form.password)}>
               {loading ? 'Creando...' : 'Crear cuenta'}
             </Button>
+            <PolicyNotice />
             <p className="text-center text-sm text-muted-foreground">
               ¿Ya tienes cuenta? <Link to="/login" className="text-primary hover:underline">Inicia sesión</Link>
             </p>

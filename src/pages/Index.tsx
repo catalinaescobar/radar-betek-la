@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { AppFooter } from '@/components/AppFooter';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
 import { PricingTable } from '@/components/PricingTable';
@@ -370,12 +371,7 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border px-6 py-4 text-center">
-        <p className="text-xs text-muted-foreground">
-          BeTek Radar IA — Un producto de <a href="https://betek.la" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">BeTek</a> • Grupo Makaia
-        </p>
-      </footer>
+      <AppFooter />
     </div>
   );
 }
