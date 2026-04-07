@@ -190,7 +190,7 @@ export function PricingTable() {
         </p>
         <Button
           variant="outline"
-          onClick={() => window.open('https://wa.me/573003038108?text=Hola%20Ingrid%2C%20me%20interesa%20el%20plan%20Enterprise%20de%20BeTek%20Radar', '_blank')}
+          onClick={() => window.open('https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, tenemos más de 500 colaboradores y me interesa el plan Enterprise de BeTek Radar IA.'), '_blank')}
         >
           Hablar con un especialista ›
         </Button>

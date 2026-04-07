@@ -35,7 +35,7 @@ export function Cotizador({ programasRecomendados }: CotizadorProps) {
   const whatsappUrl = useMemo(() => {
     const progs = cotizaciones.map(c => c.programa.nombre).join(', ');
     const msg = encodeURIComponent(
-      `Hola Ingrid, me interesa cotizar formación con BeTek.\n\nProgramas: ${progs}\nPersonas: ${personas}\nDuración: ${duracion}\nModalidad: ${modalidad}\nEstimado: ${formatCOP(totalRange.min)} – ${formatCOP(totalRange.max)}\n\n¿Podemos agendar una reunión?`
+      `Hola BeTek, acabo de usar el cotizador y me interesa una propuesta formal.\n\nProgramas: ${progs}\nPersonas: ${personas}\nDuración: ${duracion}\nModalidad: ${modalidad}\nTotal estimado: ${formatCOP(totalRange.min)} – ${formatCOP(totalRange.max)}`
     );
     return `https://wa.me/573003038108?text=${msg}`;
   }, [cotizaciones, personas, duracion, modalidad, totalRange]);
