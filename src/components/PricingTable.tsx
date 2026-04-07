@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { formatCOP } from '@/data/planes';
+import { FeatureTooltip } from '@/components/FeatureTooltip';
 
 const FEATURES = [
   { label: 'Diagnósticos organizacionales', key: 'diag_org' },
