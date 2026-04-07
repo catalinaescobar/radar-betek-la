@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { PolicyNotice } from '@/components/AppFooter';
 import { Logo } from '@/components/Logo';
 import { PREGUNTAS, DIMENSIONES, calcularScores, getNivelColor, getNivelOrg } from '@/data/diagnostico-preguntas';
 import { getProgramasRecomendados } from '@/data/programas';
@@ -519,6 +520,7 @@ export default function DiagnosticoPage() {
               <Button type="submit" className="w-full" size="lg" disabled={saving}>
                 {saving ? 'Guardando...' : 'Revelar mi radar ›'}
               </Button>
+              <PolicyNotice />
             </form>
           </div>
         </main>
