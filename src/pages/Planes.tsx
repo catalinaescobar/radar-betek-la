@@ -7,6 +7,7 @@ import { UserMenu } from '@/components/UserMenu';
 import { Logo } from '@/components/Logo';
 import { formatCOP } from '@/data/planes';
 import { toast } from 'sonner';
+import { FeatureTooltip } from '@/components/FeatureTooltip';
 
 const PLANS = [
   {
@@ -211,7 +212,7 @@ export default function PlanesPage() {
             <tbody>
               {FEATURES.map((f, i) => (
                 <tr key={f.key} className={i % 2 === 0 ? 'bg-card/30' : ''}>
-                  <td className="py-3 pr-4 text-sm text-muted-foreground">{f.label}</td>
+                  <td className="py-3 pr-4 text-sm text-muted-foreground whitespace-nowrap">{f.label}<FeatureTooltip featureKey={f.key} /></td>
                   {PLANS.map(p => (
                     <td key={p.id} className={`text-center py-3 px-4 ${p.id === currentPlan ? 'border-x-2 border-primary bg-primary/5' : p.popular ? 'border-x border-primary/30 bg-primary/5' : ''}`}>
                       <FeatureValue value={(p.features as any)[f.key]} />
@@ -287,7 +288,7 @@ export default function PlanesPage() {
                   return (
                     <li key={f.key} className="flex items-center gap-2 text-sm text-foreground/80">
                       <span className="text-green-400 text-xs">✓</span>
-                      {f.label}{typeof val === 'string' ? `: ${val}` : ''}
+                      {f.label}{typeof val === 'string' ? `: ${val}` : ''}<FeatureTooltip featureKey={f.key} />
                     </li>
                   );
                 })}
