@@ -205,7 +205,7 @@ export const PREGUNTAS_DIAG: PreguntaDiag[] = [
       'Marco el dato como pendiente de verificación, busco la fuente original y, si no la encuentro, lo reformulo como tendencia general sin porcentaje específico.',
       'Le pregunto a la IA de dónde sacó ese dato y, si me responde con confianza, lo incluyo con esa referencia.',
     ],
-    scores: [1, 3, 4, 2],
+    scores: [1, 3, 4, 1],
   },
 
   // ─── DILIGENCIA ───
