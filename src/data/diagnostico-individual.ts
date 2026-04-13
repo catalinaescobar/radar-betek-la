@@ -276,11 +276,12 @@ export function calcularScoresInd(
 
 // ═══════════════ NIVELES ═══════════════
 
-export function getNivelInd(score: number): { emoji: string; nivel: string; mensaje: string; color: string } {
-  if (score <= 25) return { emoji: '🔴', nivel: 'Iniciando', mensaje: 'Hay oportunidades claras para desarrollar tus competencias de IA', color: 'text-red-400' };
-  if (score <= 50) return { emoji: '🟡', nivel: 'Explorando', mensaje: 'Tienes bases, pero hay brechas concretas para trabajar con IA de forma efectiva', color: 'text-warning' };
-  if (score <= 75) return { emoji: '🔵', nivel: 'Aplicando', mensaje: 'Usas IA en tu trabajo de forma competente — el reto es profundizar y ser más estratégico', color: 'text-primary' };
-  return { emoji: '🟢', nivel: 'Referente', mensaje: 'Tienes competencias avanzadas en IA — tu reto es multiplicarlas en tu equipo', color: 'text-success' };
+export function getNivelInd(score: number): { emoji: string; nivel: string; frase: string; color: string } {
+  if (score <= 39) return { emoji: '🔴', nivel: 'Novato', frase: 'Estás dando tus primeros pasos con IA', color: 'text-red-400' };
+  if (score <= 59) return { emoji: '🟡', nivel: 'Explorador', frase: 'Usas IA, pero de forma intuitiva', color: 'text-warning' };
+  if (score <= 74) return { emoji: '🔵', nivel: 'Usuario efectivo', frase: 'Integras IA en tu trabajo con criterio', color: 'text-primary' };
+  if (score <= 89) return { emoji: '🟣', nivel: 'Colaborador avanzado', frase: 'Trabajas con IA de forma estratégica', color: 'text-purple-400' };
+  return { emoji: '🟢', nivel: 'Referente (AI Fluent)', frase: 'Eres referente en colaboración humano-IA', color: 'text-success' };
 }
 
 // ═══════════════ ALERTAS ═══════════════
