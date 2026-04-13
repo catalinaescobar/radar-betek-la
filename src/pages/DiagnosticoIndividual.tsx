@@ -816,202 +816,129 @@ export default function DiagnosticoIndividualPage() {
   const displayResults = resultados || savedResultados;
   if (!displayResults) return null;
 
-  const { scores, nivel, alertas } = displayResults;
+  const { scores, nivel } = displayResults;
   const radarData = DIMENSIONES_IND.map(d => ({
     dimension: d.id,
     label: d.nombre,
     value: scores.dimensiones[d.id] ?? 0,
   }));
 
+  // Insight incómodo: dimensión más baja
+  const INSIGHTS_INCOMODOS: Record<string, string> = {
+    DEL: 'No tienes claro cuándo involucrar a la IA y cuándo no. Eso puede llevarte a usarla para todo y perder criterio propio, o a no usarla cuando podría ahorrarte horas.',
+    DES: 'La calidad de lo que te da la IA depende directamente de cómo le pides las cosas. Si tus instrucciones son vagas, los resultados también lo son — y probablemente ya estás tomando decisiones basadas en outputs mediocres sin notarlo.',
+    DIS: 'Usas IA, pero no la cuestionas suficiente. La IA puede equivocarse, inventar datos y reproducir sesgos — y si no verificas, esos errores llegan a tu trabajo y tus decisiones.',
+    DIL: 'Hay riesgos en tu forma de usar IA que probablemente no estás viendo: privacidad de datos, transparencia con tu equipo, cumplimiento. Son puntos ciegos que pueden convertirse en problemas reales.',
+  };
+
+  const weakestDimId = [...DIMENSIONES_IND].sort(
+    (a, b) => (scores.dimensiones[a.id] ?? 0) - (scores.dimensiones[b.id] ?? 0)
+  )[0]?.id ?? 'DEL';
+  const weakestDim = DIMENSIONES_IND.find(d => d.id === weakestDimId);
+  const insightIncomodo = INSIGHTS_INCOMODOS[weakestDimId];
+
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border px-6 py-4">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
+        <div className="max-w-3xl mx-auto flex items-center justify-between">
           <Logo size="md" linkTo="/" />
           <span className="text-sm text-muted-foreground">Diagnóstico AI Fluency</span>
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-6 py-10 space-y-10">
-        {/* Score hero */}
+      <main className="max-w-3xl mx-auto px-6 py-10 space-y-10">
+
+        {/* ─── 1. SCORE GENERAL + NIVEL ─── */}
         <div className="text-center">
-          <h2 className="font-heading text-2xl font-extrabold text-foreground mb-6">Tu Perfil de AI Fluency</h2>
+          <p className="text-sm text-muted-foreground mb-4 uppercase tracking-wider font-medium">Tu resultado</p>
           <ScoreRing score={scores.overall} size={160} />
-          <div className="mt-4">
+          <div className="mt-5">
             <span className="text-3xl mr-2">{nivel.emoji}</span>
-            <h2 className={`font-heading text-2xl font-extrabold inline ${nivel.color}`}>{nivel.nivel}</h2>
+            <h1 className={`font-heading text-3xl font-extrabold inline ${nivel.color}`}>{nivel.nivel}</h1>
           </div>
-          <p className="text-muted-foreground mt-2 max-w-lg mx-auto">{nivel.mensaje}</p>
-
-          <div className="mt-4 max-w-lg mx-auto rounded-lg border border-primary/20 bg-primary/5 p-4">
-            <p className="text-sm text-foreground/90 leading-relaxed">
-              {scores.overall <= 25
-                ? 'La IA está transformando el mercado laboral. Hay una brecha concreta que cerrar — y BeTek tiene los programas para hacerlo.'
-                : scores.overall <= 50
-                ? 'Tienes bases, pero el 44% de las habilidades actuales quedarán obsoletas en 5 años (WEF, 2025). El momento de profundizar es ahora.'
-                : scores.overall <= 75
-                ? 'Tienes un perfil sólido. El siguiente nivel es convertirte en referente de IA en tu equipo.'
-                : 'Estás entre los perfiles más preparados para la era de la IA. ¿Tu empresa sabe lo que tiene en ti?'}
-            </p>
-          </div>
+          <p className="text-lg text-muted-foreground mt-2 max-w-md mx-auto">{nivel.frase}</p>
         </div>
 
-        {/* Share section */}
-        <div className="rounded-lg border border-border bg-card p-6">
-          <h3 className="font-heading font-bold text-foreground mb-1">¿Cómo te fue? Cuéntale a tu red</h3>
-          <p className="text-sm text-muted-foreground mb-4">El 78% de los reclutadores busca activamente perfiles con habilidades en IA. Compártelo.</p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Button
-              className="flex-1 text-white font-semibold text-base py-3"
-              style={{ backgroundColor: '#0A66C2' }}
-              onClick={() => {
-                const urlDiag = `${window.location.origin}/diagnostico-individual`;
-                const texto = `Acabo de medir mi AI Fluency con BeTek Radar:\n\nMi score: ${scores.overall}/100 — Nivel: ${nivel.nivel} ${nivel.emoji}\n\n¿Ya sabes cuál es tu nivel? Diagnóstico gratuito:\n${urlDiag}\n\n#AIFluency #InteligenciaArtificial #FuturoDelTrabajo #BeTekRadar`;
-                navigator.clipboard.writeText(texto).then(() => {
-                  toast({ title: "✓ Texto copiado al portapapeles", description: "Solo pégalo en LinkedIn con Ctrl+V", duration: 10000 });
-                });
-                window.open('https://www.linkedin.com/feed/', '_blank');
-              }}
-            >
-              💼 Publicar en LinkedIn
-            </Button>
-            <Button variant="outline" className="flex-1" onClick={() => {
-              const msg = encodeURIComponent(`Hice el diagnóstico de AI Fluency y me salió ${nivel.nivel} con ${scores.overall}/100. Hazlo gratis: ${window.location.origin}/diagnostico-individual`);
-              window.open(`https://wa.me/?text=${msg}`, '_blank');
-            }}>💬 WhatsApp</Button>
-            <Button variant="outline" className="flex-1" onClick={() => {
-              const url = `${window.location.origin}/diagnostico-individual`;
-              navigator.clipboard.writeText(`Mi AI Fluency score: ${scores.overall}/100 — nivel ${nivel.nivel}. Haz el tuyo gratis: ${url}`);
-              toast({ title: '✅ Copiado al portapapeles' });
-            }}>🔗 Copiar link</Button>
-          </div>
-        </div>
-
-        {/* Radar */}
-        <div className="bg-card rounded-lg border border-border p-6">
-          <h3 className="font-heading font-bold text-foreground mb-4">Tu radar de AI Fluency</h3>
+        {/* ─── 2. RADAR DE LAS 4 DIMENSIONES ─── */}
+        <div className="bg-card rounded-xl border border-border p-6">
+          <h2 className="font-heading text-lg font-bold text-foreground mb-1">Tu radar de AI Fluency</h2>
+          <p className="text-sm text-muted-foreground mb-4">Scores individuales por competencia</p>
           <RadarChartInd data={radarData} />
-        </div>
-
-        {/* Compare section */}
-        {!savedToCompany && (
-          <div className="rounded-lg border border-border bg-card p-6 space-y-4">
-            <h3 className="font-heading text-lg font-bold text-foreground">¿Cómo estás vs tu equipo?</h3>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Tu resultado es solo una parte del panorama. Las empresas que más crecen son las que conocen el nivel real de todo su equipo.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button variant="outline" className="flex-1" onClick={() => {
-                const msg = encodeURIComponent(`Hola, hice el diagnóstico de AI Fluency de BeTek Radar y obtuve ${scores.overall}/100 — nivel ${nivel.nivel}.\n\n¿Podemos ver el nivel de todo el equipo? Es gratis para empezar: ${window.location.origin}`);
-                window.open(`https://wa.me/?text=${msg}`, '_blank');
-              }}>📱 Compartir con mi RRHH ›</Button>
-              <Button variant="outline" className="flex-1" onClick={() => {
-                document.getElementById('referido-section')?.scrollIntoView({ behavior: 'smooth' });
-              }}>🏢 Que BeTek contacte a mi empresa</Button>
-            </div>
-          </div>
-        )}
-
-        {/* Alertas / Insights */}
-        {alertas.length > 0 && (
-          <div className="space-y-3">
-            <h3 className="font-heading font-bold text-foreground">Insights de tu perfil</h3>
-            {alertas.map((alerta, i) => (
-              <div
-                key={i}
-                className={`flex gap-3 p-4 rounded-lg border ${
-                  alerta.tipo === 'equilibrado'
-                    ? 'border-success/30 bg-success/5'
-                    : alerta.tipo === 'fortaleza'
-                    ? 'border-success/30 bg-success/5'
-                    : 'border-warning/30 bg-warning/5'
-                }`}
-              >
-                <span className="text-lg shrink-0">{alerta.icono}</span>
-                <p className="text-sm text-foreground/90">{alerta.mensaje}</p>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Dimensions detail */}
-        <div>
-          <h3 className="font-heading font-bold text-foreground mb-4">Detalle por dimensión</h3>
-          <div className="grid md:grid-cols-2 gap-4">
+          {/* Dimension scores list */}
+          <div className="grid grid-cols-2 gap-3 mt-4">
             {DIMENSIONES_IND.map(dim => {
               const dimScore = scores.dimensiones[dim.id] ?? 0;
-              const dimNivel = getNivelInd(dimScore);
               return (
-                <div key={dim.id} className="bg-card rounded-lg border border-border p-4" style={{ borderTopColor: dim.color, borderTopWidth: '3px' }}>
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-heading font-bold text-sm text-foreground">{dim.icono} {dim.nombre}</h4>
-                    <span className={`text-sm font-bold ${dimNivel.color}`}>{dimScore}%</span>
-                  </div>
-                  <div className="h-2 bg-muted rounded-full overflow-hidden">
-                    <div className="h-full rounded-full transition-all" style={{ width: `${dimScore}%`, backgroundColor: dim.color }} />
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-2">{dimNivel.emoji} {dimNivel.nivel}</p>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{dim.descripcion}</p>
+                <div key={dim.id} className="flex items-center gap-2">
+                  <span className="text-sm">{dim.icono}</span>
+                  <span className="text-sm text-foreground font-medium flex-1">{dim.nombre}</span>
+                  <span className="text-sm font-bold text-foreground">{dimScore}%</span>
                 </div>
               );
             })}
           </div>
         </div>
 
-        {/* Recommended programs */}
-        {(() => {
-          const dimMapping: Record<string, string[]> = {
-            DEL: ['C', 'L'], DES: ['D', 'I'], DIS: ['D', 'C'], DIL: ['C', 'F'],
-          };
-          const weakDims = [...DIMENSIONES_IND].sort((a, b) => (scores.dimensiones[a.id] ?? 0) - (scores.dimensiones[b.id] ?? 0)).slice(0, 2);
-          const targetProgramDims = weakDims.flatMap(d => dimMapping[d.id] || []);
-          const recommended = PROGRAMAS.filter(p => p.dims.some(d => targetProgramDims.includes(d))).slice(0, 3);
-
-          return recommended.length > 0 ? (
-            <div className="space-y-4">
-              <h3 className="font-heading text-xl font-bold text-foreground">🎓 Estos programas cierran tus brechas</h3>
-              <div className="grid gap-3">
-                {recommended.map(prog => {
-                  const impactDim = weakDims.find(d => (dimMapping[d.id] || []).some(pd => prog.dims.includes(pd)));
-                  return (
-                    <div key={prog.id} className="rounded-lg border border-border bg-card p-4 flex items-start justify-between gap-4">
-                      <div className="flex-1">
-                        <h4 className="font-heading font-bold text-sm text-foreground">{prog.nombre}</h4>
-                        {impactDim && <p className="text-xs text-primary mt-1">Impacta: {impactDim.nombre}</p>}
-                        <p className="text-xs text-muted-foreground mt-1">Disponible en {prog.duraciones.join('/')}&nbsp;horas</p>
-                      </div>
-                      <a href={`/cursos?programa=${prog.id}`} target="_blank" rel="noopener noreferrer">
-                        <Button size="sm" variant="outline">Ver más ›</Button>
-                      </a>
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="text-center">
-                <a href="/cursos" target="_blank" rel="noopener noreferrer"><Button variant="outline">Ver catálogo completo ›</Button></a>
-              </div>
-            </div>
-          ) : null;
-        })()}
-
-        {/* Talk to your company */}
-        <div className="rounded-lg border border-primary/20 bg-primary/5 p-6 space-y-4">
-          <h3 className="font-heading text-lg font-bold text-foreground">¿Quieres que tu empresa actúe sobre estos resultados?</h3>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            Comparte tu diagnóstico con tu área de RRHH. Ellos pueden ver el nivel de todo el equipo y contratar formación BeTek.
+        {/* ─── 3. INSIGHT INCÓMODO ─── */}
+        <div
+          className="rounded-xl p-6"
+          style={{
+            backgroundColor: `${weakestDim?.color}10`,
+            borderLeft: `4px solid ${weakestDim?.color || 'hsl(var(--primary))'}`,
+          }}
+        >
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-xl">🪞</span>
+            <h2 className="font-heading text-lg font-bold text-foreground">Tu punto ciego</h2>
+          </div>
+          <p className="text-sm text-foreground/90 leading-relaxed">{insightIncomodo}</p>
+          <p className="text-xs text-muted-foreground mt-3">
+            Dimensión más baja: {weakestDim?.icono} <strong>{weakestDim?.nombre}</strong> — {scores.dimensiones[weakestDimId]}%
           </p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Button variant="outline" className="flex-1" onClick={() => {
-              const msg = encodeURIComponent(`Hola,\n\nHice el diagnóstico de AI Fluency de BeTek Radar y obtuve ${scores.overall}/100 — nivel ${nivel.nivel}.\n\nHay programas que podrían ayudar al equipo. ¿Lo revisamos?\n\n${window.location.origin}`);
-              window.open(`https://wa.me/?text=${msg}`, '_blank');
-            }}>📱 Compartir con mi RRHH ›</Button>
-            <Button variant="outline" className="flex-1" onClick={() => {
-              document.getElementById('referido-section')?.scrollIntoView({ behavior: 'smooth' });
-            }}>🏢 Que BeTek contacte a mi empresa</Button>
+        </div>
+
+        {/* ─── 4. LO QUE NO MEDIMOS ─── */}
+        <div className="rounded-xl border-2 border-dashed border-border bg-muted/30 p-6">
+          <h2 className="font-heading text-lg font-bold text-foreground mb-2">Esto es solo una foto rápida</h2>
+          <p className="text-sm text-foreground/80 leading-relaxed">
+            Este diagnóstico muestra dónde estás hoy. Pero no mide cómo te comportas en situaciones reales complejas, ni qué tan grande es la brecha entre lo que crees que haces y lo que realmente haces. <strong>Eso es el diagnóstico profundo.</strong>
+          </p>
+        </div>
+
+        {/* ─── 5. CTA ─── */}
+        <div className="rounded-xl border border-primary/30 bg-primary/5 p-8 text-center space-y-4">
+          <h2 className="font-heading text-xl font-bold text-foreground">¿Quieres saber realmente dónde estás?</h2>
+          <p className="text-sm text-muted-foreground leading-relaxed max-w-lg mx-auto">
+            El diagnóstico profundo incluye escenarios reales, pruebas prácticas y un análisis accionable de tus brechas. Es un diagnóstico diseñado para equipos. Habla con quien lidera Recursos Humanos o Transformación Digital en tu organización — ellos pueden contratar el diagnóstico completo para todo el equipo.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <Button
+              size="lg"
+              className="px-8"
+              onClick={() => {
+                const urlDiag = `${window.location.origin}/diagnostico-individual`;
+                const texto = `Acabo de medir mi AI Fluency con BeTek Radar:\n\nMi score: ${scores.overall}/100 — Nivel: ${nivel.nivel} ${nivel.emoji}\n\n¿Ya sabes cuál es tu nivel? Diagnóstico gratuito:\n${urlDiag}\n\n#AIFluency #InteligenciaArtificial #FuturoDelTrabajo #BeTekRadar`;
+                navigator.clipboard.writeText(texto).then(() => {
+                  toast({ title: '✓ Texto copiado al portapapeles', description: 'Pégalo en LinkedIn, WhatsApp o donde quieras.', duration: 8000 });
+                });
+              }}
+            >
+              Compartir mi resultado
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => {
+                const msg = encodeURIComponent(`Hola BeTek,\n\nHice el diagnóstico de AI Fluency y obtuve ${scores.overall}/100 — nivel ${nivel.nivel}.\n\nQuiero saber cómo contratar el diagnóstico profundo para mi empresa.\n\nGracias.`);
+                window.open(`https://wa.me/573001234567?text=${msg}`, '_blank');
+              }}
+            >
+              Solicitar diagnóstico para mi empresa
+            </Button>
           </div>
         </div>
 
-        {/* Qué Sigue section */}
+        {/* ─── GUARDAR (si no tiene empresa) ─── */}
         {!savedToCompany && (
           <div id="referido-section">
             <QueSigueSection
@@ -1025,20 +952,21 @@ export default function DiagnosticoIndividualPage() {
         )}
 
         {savedToCompany && (
-          <div className="rounded-lg border border-success/30 bg-success/5 p-6 text-center">
+          <div className="rounded-xl border border-success/30 bg-success/5 p-6 text-center">
             <span className="text-3xl mb-3 block">✅</span>
             <h3 className="font-heading text-lg font-bold text-foreground mb-2">¡Tu diagnóstico está guardado!</h3>
             <p className="text-sm text-muted-foreground">Tu resultado está vinculado a tu empresa.</p>
           </div>
         )}
 
-        {/* Repeat or home */}
+        {/* Repetir / Inicio */}
         <div className="text-center pb-8">
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button onClick={() => { setPhase('intro'); setRespuestas({}); setCurrentQ(0); setCurrentPerfilQ(0); setPerfilRespuestas({}); setSavedToCompany(false); sessionStorage.removeItem('diagnostico_individual'); }}>
-              Repetir diagnóstico
-            </Button>
-            <Link to="/"><Button variant="outline">Volver al inicio</Button></Link>
+            <Button variant="ghost" size="sm" onClick={() => {
+              sessionStorage.removeItem('diagnostico_individual');
+              setPhase('intro'); setCurrentQ(0); setRespuestas({}); setPerfilRespuestas({}); setCurrentPerfilQ(0); setSavedToCompany(false);
+            }}>🔄 Hacer de nuevo</Button>
+            <Link to="/"><Button variant="ghost" size="sm">← Volver al inicio</Button></Link>
           </div>
         </div>
       </main>
