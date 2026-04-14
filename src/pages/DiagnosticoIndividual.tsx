@@ -662,6 +662,15 @@ export default function DiagnosticoIndividualPage() {
               multiValue={multiVal}
               onSingleChange={(idx) => {
                 setPerfilRespuestas(prev => ({ ...prev, [pregunta.id]: idx }));
+                // Auto-advance for single-select profile questions
+                setTimeout(() => {
+                  if (currentPerfilQ < PREGUNTAS_PERFIL.length - 1) {
+                    setCurrentPerfilQ(c => c + 1);
+                  } else {
+                    setPhase('preguntas');
+                    setCurrentQ(0);
+                  }
+                }, 300);
               }}
               onMultiChange={(idx) => {
                 const current = Array.isArray(perfilRespuestas[pregunta.id]) ? [...(perfilRespuestas[pregunta.id] as number[])] : [];
@@ -673,7 +682,7 @@ export default function DiagnosticoIndividualPage() {
               }}
             />
 
-            {(pregunta.tipo === 'multi' || canAdvance) && (
+            {pregunta.tipo === 'multi' && (
               <div className="mt-6">
                 <Button className="w-full" disabled={!canAdvance} onClick={handlePerfilNext}>
                   Continuar ›
