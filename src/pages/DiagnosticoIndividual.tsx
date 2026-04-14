@@ -671,7 +671,7 @@ export default function DiagnosticoIndividualPage() {
                     setCurrentQ(0);
                   }
                 }, 300);
-              }
+              }}
               onMultiChange={(idx) => {
                 const current = Array.isArray(perfilRespuestas[pregunta.id]) ? [...(perfilRespuestas[pregunta.id] as number[])] : [];
                 if (current.includes(idx)) {
@@ -682,7 +682,7 @@ export default function DiagnosticoIndividualPage() {
               }}
             />
 
-            {(pregunta.tipo === 'multi' || canAdvance) && (
+            {pregunta.tipo === 'multi' && (
               <div className="mt-6">
                 <Button className="w-full" disabled={!canAdvance} onClick={handlePerfilNext}>
                   Continuar ›
