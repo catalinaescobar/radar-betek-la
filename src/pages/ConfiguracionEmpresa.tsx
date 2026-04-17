@@ -59,7 +59,8 @@ export default function ConfiguracionEmpresaPage() {
     }).eq('id', perfil.empresa_id);
 
     if (error) {
-      toast({ title: 'Error al guardar', description: error.message, variant: 'destructive' });
+      logError('ConfiguracionEmpresa.empresas.update', error);
+      toast({ title: 'Error al guardar', description: safeErrorMessage(error), variant: 'destructive' });
     } else {
       toast({ title: '✅ Empresa actualizada' });
     }

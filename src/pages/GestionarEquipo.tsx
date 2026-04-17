@@ -146,7 +146,8 @@ export default function GestionarEquipoPage() {
   const handleEliminar = async (inv: Invitacion) => {
     const { error } = await supabase.from('invitaciones').delete().eq('id', inv.id);
     if (error) {
-      toast({ title: 'Error al eliminar', description: error.message, variant: 'destructive' });
+      logError('GestionarEquipo.invitaciones.delete', error);
+      toast({ title: 'Error al eliminar', description: safeErrorMessage(error), variant: 'destructive' });
     } else {
       toast({ title: `🗑 Invitación a ${inv.email} eliminada` });
       fetchData();

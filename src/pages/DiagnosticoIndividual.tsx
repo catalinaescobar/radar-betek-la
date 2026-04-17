@@ -342,8 +342,8 @@ export default function DiagnosticoIndividualPage() {
       } as any]);
       
       if (error) {
-        console.error('Error guardando diagnóstico:', error);
-        toast({ title: 'Error al guardar', description: `Tu resultado se muestra pero no se pudo guardar: ${error.message}`, variant: 'destructive', duration: 10000 });
+        logError('DiagnosticoIndividual.diagnosticos_ind.insert', error);
+        toast({ title: 'Error al guardar', description: `Tu resultado se muestra pero no se pudo guardar. ${safeErrorMessage(error, '')}`.trim(), variant: 'destructive', duration: 10000 });
         return false;
       }
 

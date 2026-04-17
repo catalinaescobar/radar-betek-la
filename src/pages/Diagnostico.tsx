@@ -119,8 +119,8 @@ export default function DiagnosticoPage() {
         };
         const { error } = await supabase.from('diagnosticos_org').insert(diagInsert as never).select();
         if (error) {
-          console.error('Error INSERT diagnosticos_org:', error);
-          toast({ title: 'Error al guardar', description: error.message, variant: 'destructive' });
+          logError('Diagnostico.diagnosticos_org.insert', error);
+          toast({ title: 'Error al guardar', description: safeErrorMessage(error), variant: 'destructive' });
         } else {
           saved = true;
           toast({ title: '¡Diagnóstico guardado!', description: 'Resultados almacenados en tu cuenta.' });
