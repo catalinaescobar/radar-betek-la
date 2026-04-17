@@ -284,7 +284,8 @@ export default function DiagnosticoIndividualPage() {
           return;
         }
       }
-      const { data: empData } = await supabase.from('empresas').select('id, nombre').eq('id', token).maybeSingle();
+      const { data: empArr } = await supabase.rpc('get_empresa_publica', { p_id: token });
+      const empData = empArr && empArr.length > 0 ? (empArr[0] as { id: string; nombre: string }) : null;
       if (empData?.id) {
         setTokenEmpresaId(empData.id);
         if (empData.nombre) setEmpresaNombre(empData.nombre);
