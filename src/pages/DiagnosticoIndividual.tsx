@@ -20,6 +20,7 @@ import {
 } from '@/data/diagnostico-individual';
 import type { PreguntaPerfil } from '@/data/diagnostico-individual';
 import { supabase } from '@/integrations/supabase/client';
+import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { useToast } from '@/hooks/use-toast';
 
 function RadarChartInd({ data }: { data: { dimension: string; label: string; value: number }[] }) {

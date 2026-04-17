@@ -13,6 +13,7 @@ import { ProgramCard } from '@/components/ProgramCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
+import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { useToast } from '@/hooks/use-toast';
 
 type Phase = 'intro' | 'diagnostico' | 'contacto' | 'resultado';
