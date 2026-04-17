@@ -26,15 +26,12 @@ export async function verificarDominio(email: string): Promise<VerificacionDomin
   const dominio = extraerDominio(email);
   if (!dominio || !esDominioCorporativo(dominio)) return { ok: true };
 
-  const { data, error } = await supabase
-    .from('empresas')
-    .select('id, nombre, plan')
-    .eq('dominio_email', dominio)
-    .limit(1);
+  const { data, error } = await supabase.rpc('check_empresa_dominio', { p_dominio: dominio });
 
   if (error) return { ok: true };
   if (data && data.length > 0) {
-    return { ok: false, empresaExistente: data[0], dominio };
+    const row = data[0] as { id: string; nombre: string; plan: string | null };
+    return { ok: false, empresaExistente: row, dominio };
   }
   return { ok: true, dominio };
 }

@@ -405,6 +405,21 @@ export type Database = {
     }
     Functions: {
       assign_admin_empresa_role: { Args: never; Returns: undefined }
+      check_empresa_dominio: {
+        Args: { p_dominio: string }
+        Returns: {
+          id: string
+          nombre: string
+          plan: string
+        }[]
+      }
+      get_empresa_publica: {
+        Args: { p_id: string }
+        Returns: {
+          id: string
+          nombre: string
+        }[]
+      }
       get_my_empresa_id: { Args: never; Returns: string }
       has_role: {
         Args: {

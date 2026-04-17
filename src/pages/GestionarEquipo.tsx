@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -146,7 +147,8 @@ export default function GestionarEquipoPage() {
   const handleEliminar = async (inv: Invitacion) => {
     const { error } = await supabase.from('invitaciones').delete().eq('id', inv.id);
     if (error) {
-      toast({ title: 'Error al eliminar', description: error.message, variant: 'destructive' });
+      logError('GestionarEquipo.invitaciones.delete', error);
+      toast({ title: 'Error al eliminar', description: safeErrorMessage(error), variant: 'destructive' });
     } else {
       toast({ title: `🗑 Invitación a ${inv.email} eliminada` });
       fetchData();

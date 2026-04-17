@@ -20,6 +20,7 @@ import {
 } from '@/data/diagnostico-individual';
 import type { PreguntaPerfil } from '@/data/diagnostico-individual';
 import { supabase } from '@/integrations/supabase/client';
+import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { useToast } from '@/hooks/use-toast';
 
 function RadarChartInd({ data }: { data: { dimension: string; label: string; value: number }[] }) {
@@ -284,7 +285,8 @@ export default function DiagnosticoIndividualPage() {
           return;
         }
       }
-      const { data: empData } = await supabase.from('empresas').select('id, nombre').eq('id', token).maybeSingle();
+      const { data: empArr } = await supabase.rpc('get_empresa_publica', { p_id: token });
+      const empData = empArr && empArr.length > 0 ? (empArr[0] as { id: string; nombre: string }) : null;
       if (empData?.id) {
         setTokenEmpresaId(empData.id);
         if (empData.nombre) setEmpresaNombre(empData.nombre);
@@ -341,8 +343,8 @@ export default function DiagnosticoIndividualPage() {
       } as any]);
       
       if (error) {
-        console.error('Error guardando diagnóstico:', error);
-        toast({ title: 'Error al guardar', description: `Tu resultado se muestra pero no se pudo guardar: ${error.message}`, variant: 'destructive', duration: 10000 });
+        logError('DiagnosticoIndividual.diagnosticos_ind.insert', error);
+        toast({ title: 'Error al guardar', description: `Tu resultado se muestra pero no se pudo guardar. ${safeErrorMessage(error, '')}`.trim(), variant: 'destructive', duration: 10000 });
         return false;
       }
 

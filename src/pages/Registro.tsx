@@ -9,6 +9,7 @@ import { verificarDominio, extraerDominio, esDominioCorporativo, type Verificaci
 import { Textarea } from '@/components/ui/textarea';
 import { PasswordStrength, isPasswordValid } from '@/components/PasswordStrength';
 import { PolicyNotice } from '@/components/AppFooter';
+import { safeErrorMessage, logError } from '@/lib/safe-error';
 
 export default function RegistroPage() {
   const location = useLocation();
@@ -126,9 +127,8 @@ export default function RegistroPage() {
         navigate('/dashboard');
       }
     } catch (err: unknown) {
-      console.error(err);
-      const message = err instanceof Error ? err.message : JSON.stringify(err);
-      toast({ title: 'Error', description: message, variant: 'destructive' });
+      logError('Registro.handleSubmit', err);
+      toast({ title: 'Error', description: safeErrorMessage(err, 'No se pudo crear la cuenta. Inténtalo de nuevo.'), variant: 'destructive' });
     } finally {
       setLoading(false);
     }

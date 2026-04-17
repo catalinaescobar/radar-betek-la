@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -59,7 +60,8 @@ export default function ConfiguracionEmpresaPage() {
     }).eq('id', perfil.empresa_id);
 
     if (error) {
-      toast({ title: 'Error al guardar', description: error.message, variant: 'destructive' });
+      logError('ConfiguracionEmpresa.empresas.update', error);
+      toast({ title: 'Error al guardar', description: safeErrorMessage(error), variant: 'destructive' });
     } else {
       toast({ title: '✅ Empresa actualizada' });
     }

@@ -13,6 +13,7 @@ import { ProgramCard } from '@/components/ProgramCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
+import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { useToast } from '@/hooks/use-toast';
 
 type Phase = 'intro' | 'diagnostico' | 'contacto' | 'resultado';
@@ -119,8 +120,8 @@ export default function DiagnosticoPage() {
         };
         const { error } = await supabase.from('diagnosticos_org').insert(diagInsert as never).select();
         if (error) {
-          console.error('Error INSERT diagnosticos_org:', error);
-          toast({ title: 'Error al guardar', description: error.message, variant: 'destructive' });
+          logError('Diagnostico.diagnosticos_org.insert', error);
+          toast({ title: 'Error al guardar', description: safeErrorMessage(error), variant: 'destructive' });
         } else {
           saved = true;
           toast({ title: '¡Diagnóstico guardado!', description: 'Resultados almacenados en tu cuenta.' });
