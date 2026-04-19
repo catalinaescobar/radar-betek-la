@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
 import { UserMenu } from '@/components/UserMenu';
+import { MainNav } from '@/components/MainNav';
 import { Slider } from '@/components/ui/slider';
 import { PROGRAMAS, LINEAS, calcularCotizacion, formatCOP, type Programa } from '@/data/programas';
 import { getPlan } from '@/data/planes';

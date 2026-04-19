@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
 import { PricingTable } from '@/components/PricingTable';
 import { UserMenu } from '@/components/UserMenu';
+import { MainNav } from '@/components/MainNav';
 import { getPlan } from '@/data/planes';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
