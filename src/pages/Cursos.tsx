@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
 import { UserMenu } from '@/components/UserMenu';
+import { MainNav } from '@/components/MainNav';
 import { Slider } from '@/components/ui/slider';
 import { PROGRAMAS, LINEAS, calcularCotizacion, formatCOP, type Programa } from '@/data/programas';
 import { getPlan } from '@/data/planes';
@@ -124,11 +125,7 @@ export default function CursosPage() {
       <header className="border-b border-border px-6 py-4 sticky top-0 z-50 bg-background/80 backdrop-blur-md">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <Logo size="md" linkTo="/" />
-          <nav className="hidden md:flex items-center gap-6">
-            <a href="/nosotros" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Nosotros</a>
-            <a href="/cursos" className="text-sm text-foreground font-medium transition-colors">Cursos</a>
-            <a href="/#planes" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Planes</a>
-          </nav>
+          <MainNav active="cursos" planesHref="/#planes" />
           <div className="flex items-center gap-3">
             {user ? (
               <UserMenu userName={userName} userEmail={userEmail} empresaNombre={empresaInfo.nombre} planNombre={empresaInfo.planNombre} planSlug={empresaInfo.planSlug} />
