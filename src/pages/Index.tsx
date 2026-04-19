@@ -207,7 +207,7 @@ export default function Index() {
                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Para cada colaborador del equipo</span>
               </div>
               <h3 className="font-heading text-xl font-bold text-foreground mb-1">Diagnóstico individual de IA</h3>
-              <p className="text-sm text-muted-foreground mb-4">15 preguntas · ~5 minutos · Basado en el AI Fluency Framework de Anthropic · Adaptado a tu rol</p>
+              <p className="text-sm text-muted-foreground mb-4">15 preguntas · ~5 minutos · Basado en el AI Fluency Framework de Anthropic</p>
               <p className="text-sm text-foreground/70 mb-2 font-medium">Mide las 4 competencias clave para colaborar con IA:</p>
               <ul className="space-y-1 text-sm text-foreground/70 mb-4">
                 <li>🎯 <span className="font-medium">Delegación</span> — qué tareas confiar a la IA</li>
@@ -217,7 +217,7 @@ export default function Index() {
               </ul>
               <p className="text-sm text-foreground/70 mb-1 font-medium">Resultado:</p>
               <ul className="space-y-1 text-sm text-foreground/60 mb-5">
-                <li>→ Perfil de fluidez con IA según tu rol</li>
+                <li>→ Perfil de fluidez con IA en las 4 competencias</li>
                 <li>→ Nivel: Novato / Explorador / Usuario efectivo / Colaborador avanzado / Referente</li>
                 <li>→ Programas de formación personalizados</li>
               </ul>
