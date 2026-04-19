@@ -162,21 +162,6 @@ export default function CursosPage() {
               {LINEAS.map(l => <Pill key={l} label={l} active={lineaFilter === l} onClick={() => setLineaFilter(l)} />)}
             </div>
           </div>
-          <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground mr-3">Duración</span>
-            <div className="inline-flex flex-wrap gap-2 mt-1">
-              {DURACION_LABELS.map((l, i) => (
-                <Pill key={l} label={l} active={duracionFilter === DURACION_VALUES[i]} onClick={() => setDuracionFilter(DURACION_VALUES[i])} />
-              ))}
-            </div>
-          </div>
-          <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground mr-3">Modalidad</span>
-            <div className="inline-flex flex-wrap gap-2 mt-1">
-              <Pill label="Virtual" active={modalidadFilter === 'Virtual'} onClick={() => setModalidadFilter('Virtual')} />
-              <Pill label="Presencial" active={modalidadFilter === 'Presencial'} onClick={() => setModalidadFilter('Presencial')} />
-            </div>
-          </div>
         </div>
       </section>
 
