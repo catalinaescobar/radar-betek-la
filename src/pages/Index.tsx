@@ -207,18 +207,18 @@ export default function Index() {
                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Para cada colaborador del equipo</span>
               </div>
               <h3 className="font-heading text-xl font-bold text-foreground mb-1">Diagnóstico individual de IA</h3>
-              <p className="text-sm text-muted-foreground mb-4">12 preguntas · ~5 minutos · Adaptado a tu rol: líder · técnico · no técnico</p>
-              <p className="text-sm text-foreground/70 mb-2 font-medium">Descubre tu nivel real de preparación para la IA:</p>
+              <p className="text-sm text-muted-foreground mb-4">15 preguntas · ~5 minutos · Basado en el AI Fluency Framework de Anthropic · Adaptado a tu rol</p>
+              <p className="text-sm text-foreground/70 mb-2 font-medium">Mide las 4 competencias clave para colaborar con IA:</p>
               <ul className="space-y-1 text-sm text-foreground/70 mb-4">
-                <li>💻 Habilidades digitales base</li>
-                <li>📊 Uso de datos e IA en tu trabajo</li>
-                <li>🧬 Adaptabilidad y aprendizaje continuo</li>
-                <li>+ dimensión exclusiva según rol</li>
+                <li>🎯 <span className="font-medium">Delegación</span> — qué tareas confiar a la IA</li>
+                <li>📝 <span className="font-medium">Descripción</span> — cómo darle instrucciones efectivas</li>
+                <li>🔍 <span className="font-medium">Discernimiento</span> — evaluar críticamente sus respuestas</li>
+                <li>🛡️ <span className="font-medium">Diligencia</span> — usarla con responsabilidad y ética</li>
               </ul>
               <p className="text-sm text-foreground/70 mb-1 font-medium">Resultado:</p>
               <ul className="space-y-1 text-sm text-foreground/60 mb-5">
-                <li>→ Perfil de preparación para la IA por rol</li>
-                <li>→ Nivel: Iniciando / Explorando / Aplicando / Referente</li>
+                <li>→ Perfil de fluidez con IA según tu rol</li>
+                <li>→ Nivel: Novato / Explorador / Usuario efectivo / Colaborador avanzado / Referente</li>
                 <li>→ Programas de formación personalizados</li>
               </ul>
               <p className="text-xs text-green-400 font-medium mb-1">✅ Gratis · Sin registro</p>
