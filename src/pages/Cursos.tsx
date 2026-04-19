@@ -11,8 +11,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import type { User } from '@supabase/supabase-js';
 
-const DURACION_LABELS = ['Todas', '4 horas (Básico)', '6 horas (Estándar)', '8 horas (Profundo)'];
-const DURACION_VALUES = [0, 4, 6, 8];
 
 export default function CursosPage() {
   const navigate = useNavigate();
@@ -23,8 +21,6 @@ export default function CursosPage() {
 
   // Filters
   const [lineaFilter, setLineaFilter] = useState<string>('Todas');
-  const [duracionFilter, setDuracionFilter] = useState<number>(0);
-  const [modalidadFilter, setModalidadFilter] = useState<'Virtual' | 'Presencial'>('Virtual');
 
   // Cotizador
   const [cotizadorOpen, setCotizadorOpen] = useState(false);
@@ -60,12 +56,8 @@ export default function CursosPage() {
   }, []);
 
   const filtered = useMemo(() => {
-    return PROGRAMAS.filter(p => {
-      if (lineaFilter !== 'Todas' && p.linea !== lineaFilter) return false;
-      if (duracionFilter > 0 && !p.duraciones.includes(duracionFilter)) return false;
-      return true;
-    });
-  }, [lineaFilter, duracionFilter]);
+    return PROGRAMAS.filter(p => lineaFilter === 'Todas' || p.linea === lineaFilter);
+  }, [lineaFilter]);
 
   const openCotizador = (programId?: string) => {
     if (programId && !selectedIds.includes(programId)) {
@@ -160,21 +152,6 @@ export default function CursosPage() {
             <div className="inline-flex flex-wrap gap-2 mt-1">
               <Pill label="Todas" active={lineaFilter === 'Todas'} onClick={() => setLineaFilter('Todas')} />
               {LINEAS.map(l => <Pill key={l} label={l} active={lineaFilter === l} onClick={() => setLineaFilter(l)} />)}
-            </div>
-          </div>
-          <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground mr-3">Duración</span>
-            <div className="inline-flex flex-wrap gap-2 mt-1">
-              {DURACION_LABELS.map((l, i) => (
-                <Pill key={l} label={l} active={duracionFilter === DURACION_VALUES[i]} onClick={() => setDuracionFilter(DURACION_VALUES[i])} />
-              ))}
-            </div>
-          </div>
-          <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground mr-3">Modalidad</span>
-            <div className="inline-flex flex-wrap gap-2 mt-1">
-              <Pill label="Virtual" active={modalidadFilter === 'Virtual'} onClick={() => setModalidadFilter('Virtual')} />
-              <Pill label="Presencial" active={modalidadFilter === 'Presencial'} onClick={() => setModalidadFilter('Presencial')} />
             </div>
           </div>
         </div>
