@@ -11,8 +11,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import type { User } from '@supabase/supabase-js';
 
-const DURACION_LABELS = ['Todas', '4 horas (Básico)', '6 horas (Estándar)', '8 horas (Profundo)'];
-const DURACION_VALUES = [0, 4, 6, 8];
 
 export default function CursosPage() {
   const navigate = useNavigate();
@@ -23,8 +21,6 @@ export default function CursosPage() {
 
   // Filters
   const [lineaFilter, setLineaFilter] = useState<string>('Todas');
-  const [duracionFilter, setDuracionFilter] = useState<number>(0);
-  const [modalidadFilter, setModalidadFilter] = useState<'Virtual' | 'Presencial'>('Virtual');
 
   // Cotizador
   const [cotizadorOpen, setCotizadorOpen] = useState(false);
@@ -60,12 +56,8 @@ export default function CursosPage() {
   }, []);
 
   const filtered = useMemo(() => {
-    return PROGRAMAS.filter(p => {
-      if (lineaFilter !== 'Todas' && p.linea !== lineaFilter) return false;
-      if (duracionFilter > 0 && !p.duraciones.includes(duracionFilter)) return false;
-      return true;
-    });
-  }, [lineaFilter, duracionFilter]);
+    return PROGRAMAS.filter(p => lineaFilter === 'Todas' || p.linea === lineaFilter);
+  }, [lineaFilter]);
 
   const openCotizador = (programId?: string) => {
     if (programId && !selectedIds.includes(programId)) {
