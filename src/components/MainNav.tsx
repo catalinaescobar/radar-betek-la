@@ -1,0 +1,61 @@
+import { ChevronDown } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+
+interface MainNavProps {
+  active?: 'nosotros' | 'cursos' | 'planes' | 'diagnosticos';
+  /** Si true, los enlaces internos al home usan /#planes (cuando no estamos en home) */
+  planesHref?: string;
+}
+
+export function MainNav({ active, planesHref = '#planes' }: MainNavProps) {
+  const linkBase = 'text-sm transition-colors';
+  const idle = 'text-muted-foreground hover:text-foreground';
+  const current = 'text-foreground font-medium';
+
+  return (
+    <nav className="hidden md:flex items-center gap-6">
+      <a href="/nosotros" className={`${linkBase} ${active === 'nosotros' ? current : idle}`}>
+        Nosotros
+      </a>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          className={`${linkBase} ${active === 'diagnosticos' ? current : idle} flex items-center gap-1 outline-none`}
+        >
+          Diagnósticos
+          <ChevronDown className="h-3 w-3 opacity-70" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-72">
+          <DropdownMenuItem asChild>
+            <a href="/diagnostico" className="flex flex-col items-start gap-0.5 py-2 cursor-pointer">
+              <span className="text-sm font-medium text-foreground">Diagnóstico organizacional</span>
+              <span className="text-xs text-muted-foreground">
+                Para líderes y RRHH · 24 preguntas · ~10 min
+              </span>
+            </a>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <a href="/diagnostico-individual" className="flex flex-col items-start gap-0.5 py-2 cursor-pointer">
+              <span className="text-sm font-medium text-foreground">Diagnóstico individual</span>
+              <span className="text-xs text-muted-foreground">
+                Para cada colaborador · 12 preguntas · ~5 min
+              </span>
+            </a>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <a href="/cursos" className={`${linkBase} ${active === 'cursos' ? current : idle}`}>
+        Cursos
+      </a>
+      <a href={planesHref} className={`${linkBase} ${active === 'planes' ? current : idle}`}>
+        Planes
+      </a>
+    </nav>
+  );
+}
