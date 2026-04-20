@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { PasswordStrength, isPasswordValid } from '@/components/PasswordStrength';
 import { PolicyNotice } from '@/components/AppFooter';
 import { safeErrorMessage, logError } from '@/lib/safe-error';
+import { savePendingSignup } from '@/lib/post-signup-setup';
 
 export default function RegistroPage() {
   const location = useLocation();
@@ -20,8 +21,27 @@ export default function RegistroPage() {
   const [showSoporte, setShowSoporte] = useState(false);
   const [soporteMensaje, setSoporteMensaje] = useState('');
   const [soporteEnviado, setSoporteEnviado] = useState(false);
+  const [emailEnviado, setEmailEnviado] = useState(false);
+  const [resending, setResending] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  const handleResend = async () => {
+    setResending(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: form.email,
+        options: { emailRedirectTo: window.location.origin + '/login' },
+      });
+      if (error) throw error;
+      toast({ title: 'Correo reenviado', description: `Revisa la bandeja de ${form.email}.` });
+    } catch (err) {
+      toast({ title: 'Error', description: safeErrorMessage(err, 'No se pudo reenviar el correo.'), variant: 'destructive' });
+    } finally {
+      setResending(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,95 +57,29 @@ export default function RegistroPage() {
         return;
       }
 
-      // 2. Crear cuenta
-      const { data, error } = await supabase.auth.signUp({
+      // 2. Guardar datos pendientes — se aplicarán tras confirmar email
+      savePendingSignup({
+        email: form.email,
+        nombre: form.nombre,
+        empresa: form.empresa,
+        cargo: form.cargo,
+        whatsapp: form.whatsapp,
+      });
+
+      // 3. Crear cuenta (sin auto-confirm, usuario debe verificar email)
+      const { error } = await supabase.auth.signUp({
         email: form.email,
         password: form.password,
         options: {
           data: { nombre: form.nombre },
-          emailRedirectTo: window.location.origin,
+          emailRedirectTo: window.location.origin + '/login',
         },
       });
 
       if (error) throw error;
 
-      if (data.user) {
-        const userId = data.user.id;
-        const dominio = extraerDominio(form.email);
-        const dominioCorp = dominio && esDominioCorporativo(dominio) ? dominio : null;
-
-        // PASO 2 — Crear empresa (let Supabase generate the id)
-        const { data: empresaData, error: empErr } = await supabase
-          .from('empresas')
-          .insert({ nombre: form.empresa, dominio_email: dominioCorp } as never)
-          .select()
-          .single();
-
-        if (empErr || !empresaData) throw empErr || new Error('No se pudo crear la empresa');
-
-        const empresaId = (empresaData as { id: string }).id;
-
-        // PASO 3 — Vincular perfil con upsert + reintento (trigger puede no haber creado el perfil aún)
-        let perfilLinked = false;
-        for (let attempt = 0; attempt < 5; attempt++) {
-          await new Promise(r => setTimeout(r, 800));
-          const { error: perfilErr } = await supabase
-            .from('perfiles')
-            .upsert({
-              id: userId,
-              nombre: form.nombre,
-              empresa_id: empresaId,
-              cargo: form.cargo,
-              whatsapp: form.whatsapp || null,
-            } as never);
-
-          if (!perfilErr) {
-            perfilLinked = true;
-            break;
-          }
-          console.warn(`Intento ${attempt + 1} de vincular perfil falló:`, perfilErr);
-        }
-
-        if (!perfilLinked) {
-          throw new Error('No se pudo vincular el perfil con la empresa después de 5 intentos');
-        }
-
-        // Verificar que empresa_id quedó guardado
-        const { data: verifyPerfil } = await supabase
-          .from('perfiles')
-          .select('empresa_id')
-          .eq('id', userId)
-          .maybeSingle();
-
-        if (!verifyPerfil?.empresa_id) {
-          toast({ title: 'Advertencia', description: 'La cuenta se creó pero hubo un problema vinculando tu empresa. Contacta a soporte en ingrid.espitia@betek.la', variant: 'destructive' });
-          setLoading(false);
-          return;
-        }
-
-        await supabase.rpc('assign_admin_empresa_role' as any);
-
-        // Recover pending org diagnostico from sessionStorage
-        const pendiente = sessionStorage.getItem('diagnostico_org_pendiente');
-        if (pendiente) {
-          try {
-            const diagData = JSON.parse(pendiente);
-            await supabase.from('diagnosticos_org').insert({
-              empresa_id: empresaId,
-              creado_por: data.user.id,
-              respuestas: diagData.respuestas,
-              scores: diagData.scores,
-              nivel: diagData.nivel,
-            } as never);
-            sessionStorage.removeItem('diagnostico_org_pendiente');
-          } catch (diagErr) {
-            console.error('Error guardando diagnóstico pendiente:', diagErr);
-          }
-        }
-
-        toast({ title: '¡Cuenta creada!', description: 'Bienvenido a BeTek Radar IA.' });
-        navigate('/dashboard');
-      }
+      // 4. Mostrar pantalla "revisa tu correo"
+      setEmailEnviado(true);
     } catch (err: unknown) {
       logError('Registro.handleSubmit', err);
       toast({ title: 'Error', description: safeErrorMessage(err, 'No se pudo crear la cuenta. Inténtalo de nuevo.'), variant: 'destructive' });
