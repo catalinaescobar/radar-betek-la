@@ -1026,6 +1026,27 @@ export default function DiagnosticoIndividualPage() {
 
       <main className="max-w-3xl mx-auto px-6 py-10 space-y-10">
 
+        {/* ─── 0. GUARDAR (PRIMERO — para que no se les pase por alto) ─── */}
+        {!savedToCompany && (
+          <div id="referido-section">
+            <QueSigueSection
+              linkInput={linkInput} setLinkInput={setLinkInput}
+              linkError={linkError} setLinkError={setLinkError}
+              linkSaving={linkSaving} handleLinkSubmit={handleLinkSubmit}
+              getWhatsAppUrl={getWhatsAppUrl} getMailtoUrl={getMailtoUrl}
+              resultados={displayResults} respuestas={respuestas}
+            />
+          </div>
+        )}
+
+        {savedToCompany && (
+          <div className="rounded-xl border border-success/30 bg-success/5 p-6 text-center">
+            <span className="text-3xl mb-3 block">✅</span>
+            <h3 className="font-heading text-lg font-bold text-foreground mb-2">¡Tu diagnóstico está guardado!</h3>
+            <p className="text-sm text-muted-foreground">Tu resultado está vinculado a tu empresa.</p>
+          </div>
+        )}
+
         {/* ─── 1. SCORE GENERAL + NIVEL ─── */}
         <div className="text-center">
           <p className="text-sm text-muted-foreground mb-4 uppercase tracking-wider font-medium">Tu resultado</p>
