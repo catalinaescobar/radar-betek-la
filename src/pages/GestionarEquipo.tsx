@@ -7,11 +7,13 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Logo } from '@/components/Logo';
 import { useToast } from '@/hooks/use-toast';
 import { UserMenu } from '@/components/UserMenu';
 import { InvitePanel } from '@/components/InvitePanel';
 import { getPlan } from '@/data/planes';
+import { DIMENSIONES_IND, getNivelInd } from '@/data/diagnostico-individual';
 
 interface Invitacion {
   id: string; email: string; nombre: string | null; area: string | null;
