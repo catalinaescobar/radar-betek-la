@@ -395,6 +395,56 @@ export default function GestionarEquipoPage() {
         usedDiagCount={completedCount}
         onInviteSent={fetchData}
       />
+
+      <Dialog open={!!detalle} onOpenChange={(o) => !o && setDetalle(null)}>
+        <DialogContent className="max-w-md">
+          {detalle && (() => {
+            const overall = Number(detalle.scores.overall ?? 0);
+            const nivel = getNivelInd(overall);
+            const dims = (detalle.scores.dimensiones ?? {}) as Record<string, number>;
+            return (
+              <>
+                <DialogHeader>
+                  <DialogTitle className="font-heading">{detalle.nombre}</DialogTitle>
+                  <DialogDescription>
+                    {detalle.area || 'Sin área'}
+                    {detalle.fecha && ` • ${new Date(detalle.fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })}`}
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="text-center py-4 border-y border-border">
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Score general</p>
+                  <div className="text-4xl font-extrabold text-foreground">{overall}<span className="text-lg text-muted-foreground">/100</span></div>
+                  <p className={`mt-2 font-bold ${nivel.color}`}>
+                    <span className="mr-1">{nivel.emoji}</span>{nivel.nivel}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">{nivel.frase}</p>
+                </div>
+
+                <div className="space-y-3">
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Por dimensión</p>
+                  {DIMENSIONES_IND.map(dim => {
+                    const v = Number(dims[dim.id] ?? 0);
+                    return (
+                      <div key={dim.id}>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-sm text-foreground">
+                            <span className="mr-2">{dim.icono}</span>{dim.nombre}
+                          </span>
+                          <span className="text-sm font-bold text-foreground">{v}%</span>
+                        </div>
+                        <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                          <div className="h-full rounded-full" style={{ width: `${v}%`, backgroundColor: dim.color }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
