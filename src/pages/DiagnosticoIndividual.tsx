@@ -567,8 +567,8 @@ export default function DiagnosticoIndividualPage() {
   // ═══════════════ PHASE: IDENTITY (shared link only) ═══════════════
   if (phase === 'identity') {
     const handleIdentitySubmit = async () => {
-      if (!identityData.nombre.trim() || !identityData.email.trim()) {
-        setIdentityError('Nombre y correo son obligatorios.');
+      if (!identityData.nombre.trim() || !identityData.email.trim() || !identityData.area.trim()) {
+        setIdentityError('Nombre, correo y área son obligatorios.');
         return;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identityData.email.trim())) {
