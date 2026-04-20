@@ -113,7 +113,7 @@ function QueSigueSection({
   linkError: string;
   setLinkError: (v: string) => void;
   linkSaving: boolean;
-  handleLinkSubmit: () => void;
+  handleLinkSubmit: (identity: { nombre: string; email: string; area: string }) => void;
   getWhatsAppUrl: () => string;
   getMailtoUrl: () => string;
   resultados: { scores: ReturnType<typeof calcularScoresInd>; nivel: ReturnType<typeof getNivelInd>; alertas: any[] } | null;
@@ -124,6 +124,8 @@ function QueSigueSection({
   const [formData, setFormData] = useState({
     nombre: '', empresa: '', contacto_nombre: '', email: '', whatsapp: '',
   });
+  const [linkStep, setLinkStep] = useState<'token' | 'identity'>('token');
+  const [linkIdentity, setLinkIdentity] = useState({ nombre: '', email: '', area: '' });
   const { toast } = useToast();
 
   const handleReferidoSubmit = async () => {
@@ -164,14 +166,65 @@ function QueSigueSection({
       <div className="grid md:grid-cols-2 gap-6">
         <div className="rounded-lg border border-border bg-background p-5">
           <h4 className="font-heading font-bold text-foreground mb-2">¿Ya tienes el link de tu empresa?</h4>
-          <p className="text-sm text-muted-foreground mb-3">Pégalo aquí para guardar tu resultado automáticamente.</p>
-          <div className="space-y-3">
-            <Input placeholder="Pega tu link o token aquí" value={linkInput} onChange={e => { setLinkInput(e.target.value); setLinkError(''); }} />
-            {linkError && <p className="text-xs text-destructive">{linkError}</p>}
-            <Button className="w-full" onClick={handleLinkSubmit} disabled={!linkInput.trim() || linkSaving}>
-              {linkSaving ? 'Verificando...' : 'Ingresar link ›'}
-            </Button>
-          </div>
+
+          {linkStep === 'token' && (
+            <>
+              <p className="text-sm text-muted-foreground mb-3">Pégalo aquí para guardar tu resultado en tu empresa.</p>
+              <div className="space-y-3">
+                <Input placeholder="Pega tu link o token aquí" value={linkInput} onChange={e => { setLinkInput(e.target.value); setLinkError(''); }} />
+                {linkError && <p className="text-xs text-destructive">{linkError}</p>}
+                <Button
+                  className="w-full"
+                  onClick={() => { if (linkInput.trim()) { setLinkError(''); setLinkStep('identity'); } }}
+                  disabled={!linkInput.trim()}
+                >
+                  Continuar ›
+                </Button>
+              </div>
+            </>
+          )}
+
+          {linkStep === 'identity' && (
+            <>
+              <p className="text-sm text-muted-foreground mb-3">
+                Antes de guardar, dinos quién eres para que tu empresa pueda identificar tu resultado.
+              </p>
+              <div className="space-y-3">
+                <div>
+                  <label className="text-xs text-muted-foreground">Nombre completo *</label>
+                  <Input value={linkIdentity.nombre} onChange={e => setLinkIdentity(d => ({ ...d, nombre: e.target.value }))} placeholder="Tu nombre completo" />
+                </div>
+                <div>
+                  <label className="text-xs text-muted-foreground">Correo corporativo *</label>
+                  <Input type="email" value={linkIdentity.email} onChange={e => setLinkIdentity(d => ({ ...d, email: e.target.value }))} placeholder="tu@empresa.com" />
+                </div>
+                <div>
+                  <label className="text-xs text-muted-foreground">Área / Departamento *</label>
+                  <Input value={linkIdentity.area} onChange={e => setLinkIdentity(d => ({ ...d, area: e.target.value }))} placeholder="Ej: Marketing, Ventas, TI" />
+                </div>
+                {linkError && <p className="text-xs text-destructive">{linkError}</p>}
+                <Button
+                  className="w-full"
+                  onClick={() => {
+                    const { nombre, email, area } = linkIdentity;
+                    if (!nombre.trim() || !email.trim() || !area.trim()) {
+                      setLinkError('Nombre, correo y área son obligatorios.');
+                      return;
+                    }
+                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+                      setLinkError('Ingresa un correo válido.');
+                      return;
+                    }
+                    handleLinkSubmit({ nombre: nombre.trim(), email: email.trim(), area: area.trim() });
+                  }}
+                  disabled={linkSaving}
+                >
+                  {linkSaving ? 'Guardando...' : 'Guardar mi diagnóstico ›'}
+                </Button>
+                <button className="text-xs text-muted-foreground hover:text-foreground text-center w-full" onClick={() => { setLinkStep('token'); setLinkError(''); }}>← Volver</button>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="rounded-lg border border-border bg-background p-5">
@@ -445,22 +498,89 @@ export default function DiagnosticoIndividualPage() {
     if (savedOk) sessionStorage.removeItem('diagnostico_individual');
   };
 
-  const handleLinkSubmit = async () => {
+  const handleLinkSubmit = async (identity?: { nombre: string; email: string; area: string }) => {
     setLinkError('');
     setLinkSaving(true);
     const linkToken = linkInput.includes('/') ? linkInput.split('/').pop()?.split('?token=').pop() || linkInput : linkInput;
     try {
-      const { data } = await supabase.from('invitaciones').select('empresa_id').eq('token', linkToken.trim()).eq('usada', false).maybeSingle();
-      if (data?.empresa_id) {
-        const saved = await saveToSupabase(respuestas, data.empresa_id);
+      // Try to resolve token: first as invitation token, then as empresa id (UUID)
+      let empresaId: string | null = null;
+      let invitacionId: string | null = null;
+
+      const { data: invData } = await supabase.from('invitaciones').select('empresa_id, id').eq('token', linkToken.trim()).eq('usada', false).maybeSingle();
+      if (invData?.empresa_id) {
+        empresaId = invData.empresa_id;
+        invitacionId = invData.id;
+      } else {
+        const { data: empArr } = await supabase.rpc('get_empresa_publica', { p_id: linkToken.trim() });
+        const empData = empArr && empArr.length > 0 ? (empArr[0] as { id: string; nombre: string }) : null;
+        if (empData?.id) empresaId = empData.id;
+      }
+
+      if (!empresaId) {
+        setLinkError('Ese link no es válido. Pídele a tu RRHH el link correcto.');
+        setLinkSaving(false);
+        return;
+      }
+
+      // If identity provided, persist it via invitaciones (so the admin sees who completed it)
+      if (identity) {
+        // Update local identityData so saveToSupabase picks up area + name
+        setIdentityData(identity);
+
+        if (invitacionId) {
+          await supabase.from('invitaciones').update({
+            nombre: identity.nombre.trim(),
+            email: identity.email.trim(),
+            area: identity.area.trim() || null,
+          } as never).eq('id', invitacionId);
+          setCreatedInvitacionId(invitacionId);
+        } else {
+          // No prior invitation — create one so the admin has nombre/email/area on record
+          const { data: newInv } = await supabase.from('invitaciones').insert([{
+            empresa_id: empresaId,
+            email: identity.email.trim(),
+            nombre: identity.nombre.trim(),
+            area: identity.area.trim() || null,
+            usada: false,
+          } as any]).select('id').maybeSingle();
+          if (newInv?.id) setCreatedInvitacionId(newInv.id);
+        }
+
+        // saveToSupabase reads identityData via closure — call with merged respuestas, but
+        // since state update is async, pass area through a small workaround: re-derive scores using current respuestas
+        // and inline the area in the insert by temporarily overriding via closure won't work.
+        // Simpler: do the insert here directly to ensure area+ids are correct.
+        const scores = calcularScoresInd(respuestas);
+        const { error } = await supabase.from('diagnosticos_ind').insert([{
+          empresa_id: empresaId,
+          respuestas: JSON.parse(JSON.stringify({ ...respuestas, perfil: perfilRespuestas })),
+          scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall })),
+          area: identity.area.trim() || null,
+          completado_en: new Date().toISOString(),
+        } as any]);
+        if (error) {
+          setLinkError('Error al guardar. Intenta de nuevo.');
+          setLinkSaving(false);
+          return;
+        }
+        // Mark invitation as used
+        const invIdToMark = invitacionId || createdInvitacionId;
+        if (invIdToMark) {
+          await supabase.from('invitaciones').update({ usada: true } as never).eq('id', invIdToMark);
+        }
+        setSavedToCompany(true);
+        sessionStorage.removeItem('diagnostico_individual');
+        toast({ title: '✅ ¡Diagnóstico guardado!', description: 'Tu resultado ahora está vinculado a tu empresa.' });
+      } else {
+        // Fallback (shouldn't happen now): old behavior
+        const saved = await saveToSupabase(respuestas, empresaId);
         if (saved) {
           setSavedToCompany(true);
           toast({ title: '✅ ¡Diagnóstico guardado!', description: 'Tu resultado ahora está vinculado a tu empresa.' });
         } else {
           setLinkError('Error al guardar. Intenta de nuevo.');
         }
-      } else {
-        setLinkError('Ese link no es válido. Pídele a tu RRHH el link correcto.');
       }
     } catch { setLinkError('Error de conexión. Intenta de nuevo.'); }
     setLinkSaving(false);
