@@ -94,7 +94,14 @@ export default function GestionarEquipoPage() {
     const fromInv = invitaciones.map(inv => {
       const estado = getEstado(inv, diagInds);
       const match = diagInds.find(d => d.completado_en && d.area === inv.area);
-      return { ...inv, estado, score: (match?.scores as any)?.overall as number | undefined, isOrphan: false };
+      return {
+        ...inv,
+        estado,
+        score: (match?.scores as any)?.overall as number | undefined,
+        scoresFull: (match?.scores as Record<string, any> | null) ?? null,
+        completadoEn: match?.completado_en ?? null,
+        isOrphan: false,
+      };
     });
 
     // Diagnósticos completados sin invitación asociada (link público sin identidad)
@@ -115,6 +122,8 @@ export default function GestionarEquipoPage() {
         expira_en: null,
         estado: { label: 'Completado', icon: '✅', color: 'text-success', date: d.completado_en } as ReturnType<typeof getEstado>,
         score: (d.scores as any)?.overall as number | undefined,
+        scoresFull: (d.scores as Record<string, any> | null) ?? null,
+        completadoEn: d.completado_en,
         isOrphan: true,
       }));
 
