@@ -166,14 +166,65 @@ function QueSigueSection({
       <div className="grid md:grid-cols-2 gap-6">
         <div className="rounded-lg border border-border bg-background p-5">
           <h4 className="font-heading font-bold text-foreground mb-2">¿Ya tienes el link de tu empresa?</h4>
-          <p className="text-sm text-muted-foreground mb-3">Pégalo aquí para guardar tu resultado automáticamente.</p>
-          <div className="space-y-3">
-            <Input placeholder="Pega tu link o token aquí" value={linkInput} onChange={e => { setLinkInput(e.target.value); setLinkError(''); }} />
-            {linkError && <p className="text-xs text-destructive">{linkError}</p>}
-            <Button className="w-full" onClick={handleLinkSubmit} disabled={!linkInput.trim() || linkSaving}>
-              {linkSaving ? 'Verificando...' : 'Ingresar link ›'}
-            </Button>
-          </div>
+
+          {linkStep === 'token' && (
+            <>
+              <p className="text-sm text-muted-foreground mb-3">Pégalo aquí para guardar tu resultado en tu empresa.</p>
+              <div className="space-y-3">
+                <Input placeholder="Pega tu link o token aquí" value={linkInput} onChange={e => { setLinkInput(e.target.value); setLinkError(''); }} />
+                {linkError && <p className="text-xs text-destructive">{linkError}</p>}
+                <Button
+                  className="w-full"
+                  onClick={() => { if (linkInput.trim()) { setLinkError(''); setLinkStep('identity'); } }}
+                  disabled={!linkInput.trim()}
+                >
+                  Continuar ›
+                </Button>
+              </div>
+            </>
+          )}
+
+          {linkStep === 'identity' && (
+            <>
+              <p className="text-sm text-muted-foreground mb-3">
+                Antes de guardar, dinos quién eres para que tu empresa pueda identificar tu resultado.
+              </p>
+              <div className="space-y-3">
+                <div>
+                  <label className="text-xs text-muted-foreground">Nombre completo *</label>
+                  <Input value={linkIdentity.nombre} onChange={e => setLinkIdentity(d => ({ ...d, nombre: e.target.value }))} placeholder="Tu nombre completo" />
+                </div>
+                <div>
+                  <label className="text-xs text-muted-foreground">Correo corporativo *</label>
+                  <Input type="email" value={linkIdentity.email} onChange={e => setLinkIdentity(d => ({ ...d, email: e.target.value }))} placeholder="tu@empresa.com" />
+                </div>
+                <div>
+                  <label className="text-xs text-muted-foreground">Área / Departamento *</label>
+                  <Input value={linkIdentity.area} onChange={e => setLinkIdentity(d => ({ ...d, area: e.target.value }))} placeholder="Ej: Marketing, Ventas, TI" />
+                </div>
+                {linkError && <p className="text-xs text-destructive">{linkError}</p>}
+                <Button
+                  className="w-full"
+                  onClick={() => {
+                    const { nombre, email, area } = linkIdentity;
+                    if (!nombre.trim() || !email.trim() || !area.trim()) {
+                      setLinkError('Nombre, correo y área son obligatorios.');
+                      return;
+                    }
+                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+                      setLinkError('Ingresa un correo válido.');
+                      return;
+                    }
+                    handleLinkSubmit({ nombre: nombre.trim(), email: email.trim(), area: area.trim() });
+                  }}
+                  disabled={linkSaving}
+                >
+                  {linkSaving ? 'Guardando...' : 'Guardar mi diagnóstico ›'}
+                </Button>
+                <button className="text-xs text-muted-foreground hover:text-foreground text-center w-full" onClick={() => { setLinkStep('token'); setLinkError(''); }}>← Volver</button>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="rounded-lg border border-border bg-background p-5">
