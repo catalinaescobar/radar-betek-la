@@ -297,7 +297,9 @@ export default function GestionarEquipoPage() {
                         {(row as any).isOrphan ? <span className="italic opacity-60">Anónimo</span> : (row.nombre || '—')}
                       </td>
                       <td className="py-3 px-4 text-muted-foreground">
-                        {row.email.endsWith('@diagnostico-publico.local') ? <span className="italic opacity-60">Sin correo</span> : row.email}
+                        {(row as any).isOrphan || row.email === '—' || row.email.endsWith('@diagnostico-publico.local')
+                          ? <span className="italic opacity-60">Sin correo</span>
+                          : row.email}
                       </td>
                       <td className="py-3 px-4 text-muted-foreground">{row.area || '—'}</td>
                       <td className="py-3 px-4">
