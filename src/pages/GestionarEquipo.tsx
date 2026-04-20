@@ -322,7 +322,23 @@ export default function GestionarEquipoPage() {
                           {row.estado.icon} {row.estado.label}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-bold text-foreground">{row.score != null ? `${row.score}/100` : '—'}</td>
+                      <td className="py-3 px-4 font-bold text-foreground">
+                        {row.score != null && row.scoresFull ? (
+                          <button
+                            type="button"
+                            onClick={() => setDetalle({
+                              nombre: (row as any).isOrphan ? 'Anónimo' : (row.nombre || row.email || 'Colaborador'),
+                              area: row.area,
+                              scores: row.scoresFull!,
+                              fecha: row.completadoEn,
+                            })}
+                            className="text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-primary/40 rounded px-1"
+                            title="Ver desglose"
+                          >
+                            {row.score}/100 ›
+                          </button>
+                        ) : (row.score != null ? `${row.score}/100` : '—')}
+                      </td>
                       <td className="py-3 px-4 text-muted-foreground text-xs">
                         {row.estado.date
                           ? new Date(row.estado.date).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -334,8 +350,20 @@ export default function GestionarEquipoPage() {
                           <Button variant="ghost" size="sm" className="text-xs h-7" onClick={() => handleReenviar(row)}>Reenviar</Button>
                         )}
                         {/* Ver resultado: only for completed */}
-                        {row.estado.label === 'Completado' && row.score != null && (
-                          <Button variant="ghost" size="sm" className="text-xs h-7">Ver resultado</Button>
+                        {row.estado.label === 'Completado' && row.score != null && row.scoresFull && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-xs h-7"
+                            onClick={() => setDetalle({
+                              nombre: (row as any).isOrphan ? 'Anónimo' : (row.nombre || row.email || 'Colaborador'),
+                              area: row.area,
+                              scores: row.scoresFull!,
+                              fecha: row.completadoEn,
+                            })}
+                          >
+                            Ver resultado
+                          </Button>
                         )}
                         {/* Eliminar: only for pending/sent — NOT for expired or completed */}
                         {row.estado.label === 'Invitación enviada' && (
