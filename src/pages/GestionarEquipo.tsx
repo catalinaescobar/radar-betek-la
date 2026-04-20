@@ -267,7 +267,9 @@ export default function GestionarEquipoPage() {
                     <tr key={row.id} className="border-b border-border/50">
                       <td className="py-3 px-4"><Checkbox checked={selected.has(row.id)} onCheckedChange={() => toggleSelect(row.id)} /></td>
                       <td className="py-3 px-4 text-foreground font-medium">{row.nombre || '—'}</td>
-                      <td className="py-3 px-4 text-muted-foreground">{row.email}</td>
+                      <td className="py-3 px-4 text-muted-foreground">
+                        {row.email.endsWith('@diagnostico-publico.local') ? <span className="italic opacity-60">Sin correo</span> : row.email}
+                      </td>
                       <td className="py-3 px-4 text-muted-foreground">{row.area || '—'}</td>
                       <td className="py-3 px-4">
                         <span
