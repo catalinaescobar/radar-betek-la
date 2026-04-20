@@ -645,7 +645,7 @@ export default function DiagnosticoIndividualPage() {
                   <Input type="email" value={identityData.email} onChange={e => setIdentityData(d => ({ ...d, email: e.target.value }))} placeholder="tu@empresa.com" />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-foreground mb-1 block">Área / Departamento</label>
+                  <label className="text-sm font-medium text-foreground mb-1 block">Área / Departamento *</label>
                   <Input value={identityData.area} onChange={e => setIdentityData(d => ({ ...d, area: e.target.value }))} placeholder="Ej: Marketing, Operaciones, TI..." />
                 </div>
                 {identityError && <p className="text-sm text-destructive">{identityError}</p>}
