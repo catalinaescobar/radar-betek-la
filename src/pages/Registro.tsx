@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { PasswordStrength, isPasswordValid } from '@/components/PasswordStrength';
 import { PolicyNotice } from '@/components/AppFooter';
 import { safeErrorMessage, logError } from '@/lib/safe-error';
-import { savePendingSignup } from '@/lib/post-signup-setup';
+import { savePendingSignup, completePendingSignup } from '@/lib/post-signup-setup';
 
 export default function RegistroPage() {
   const location = useLocation();
@@ -21,27 +21,8 @@ export default function RegistroPage() {
   const [showSoporte, setShowSoporte] = useState(false);
   const [soporteMensaje, setSoporteMensaje] = useState('');
   const [soporteEnviado, setSoporteEnviado] = useState(false);
-  const [emailEnviado, setEmailEnviado] = useState(false);
-  const [resending, setResending] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
-
-  const handleResend = async () => {
-    setResending(true);
-    try {
-      const { error } = await supabase.auth.resend({
-        type: 'signup',
-        email: form.email,
-        options: { emailRedirectTo: window.location.origin + '/login' },
-      });
-      if (error) throw error;
-      toast({ title: 'Correo reenviado', description: `Revisa la bandeja de ${form.email}.` });
-    } catch (err) {
-      toast({ title: 'Error', description: safeErrorMessage(err, 'No se pudo reenviar el correo.'), variant: 'destructive' });
-    } finally {
-      setResending(false);
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,7 +38,7 @@ export default function RegistroPage() {
         return;
       }
 
-      // 2. Guardar datos pendientes — se aplicarán tras confirmar email
+      // 2. Guardar datos pendientes (respaldo por si el setup necesita reintentarse en login)
       savePendingSignup({
         email: form.email,
         nombre: form.nombre,
@@ -66,8 +47,8 @@ export default function RegistroPage() {
         whatsapp: form.whatsapp,
       });
 
-      // 3. Crear cuenta (sin auto-confirm, usuario debe verificar email)
-      const { error } = await supabase.auth.signUp({
+      // 3. Crear cuenta (auto-confirm activo: la sesión queda iniciada de inmediato)
+      const { data, error } = await supabase.auth.signUp({
         email: form.email,
         password: form.password,
         options: {
@@ -78,8 +59,19 @@ export default function RegistroPage() {
 
       if (error) throw error;
 
-      // 4. Mostrar pantalla "revisa tu correo"
-      setEmailEnviado(true);
+      // 4. Completar setup (empresa, perfil, rol) inmediatamente
+      if (data.user) {
+        const result = await completePendingSignup(data.user.id);
+        if (!result.ok) {
+          toast({
+            title: 'Cuenta creada con advertencia',
+            description: 'Hubo un problema configurando tu empresa. Contacta a soporte: ingrid.espitia@betek.la',
+            variant: 'destructive',
+          });
+        }
+      }
+
+      navigate('/dashboard');
     } catch (err: unknown) {
       logError('Registro.handleSubmit', err);
       toast({ title: 'Error', description: safeErrorMessage(err, 'No se pudo crear la cuenta. Inténtalo de nuevo.'), variant: 'destructive' });
@@ -114,31 +106,7 @@ export default function RegistroPage() {
           <p className="text-muted-foreground">Crea tu cuenta para diagnosticar la preparación de IA de tu equipo</p>
         </div>
 
-        {emailEnviado ? (
-          <div className="rounded-lg bg-card p-6 border border-border text-center space-y-4">
-            <span className="text-4xl block">📧</span>
-            <h2 className="text-lg font-bold text-foreground">Revisa tu correo</h2>
-            <p className="text-sm text-muted-foreground">
-              Enviamos un link de confirmación a{' '}
-              <span className="font-semibold text-foreground">{form.email}</span>.
-              <br />Haz clic en él para activar tu cuenta y completar la creación de tu empresa.
-            </p>
-            <p className="text-xs text-muted-foreground">
-              ¿No lo ves? Revisa la carpeta de spam o promociones.
-            </p>
-            <div className="pt-2 space-y-2 border-t border-border">
-              <Button variant="outline" className="w-full" onClick={handleResend} disabled={resending}>
-                {resending ? 'Reenviando...' : 'Reenviar correo de confirmación'}
-              </Button>
-              <button
-                onClick={() => navigate('/login')}
-                className="w-full text-sm text-primary hover:underline"
-              >
-                Ya confirmé · ir a iniciar sesión ›
-              </button>
-            </div>
-          </div>
-        ) : dominioBloqueado ? (
+        {dominioBloqueado ? (
           <div className="rounded-lg bg-card p-6 border border-border space-y-4">
             <div className="text-center">
               <span className="text-3xl mb-3 block">🏢</span>
