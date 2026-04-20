@@ -1172,26 +1172,6 @@ export default function DiagnosticoIndividualPage() {
           </div>
         </div>
 
-        {/* ─── GUARDAR (si no tiene empresa) ─── */}
-        {!savedToCompany && (
-          <div id="referido-section">
-            <QueSigueSection
-              linkInput={linkInput} setLinkInput={setLinkInput}
-              linkError={linkError} setLinkError={setLinkError}
-              linkSaving={linkSaving} handleLinkSubmit={handleLinkSubmit}
-              getWhatsAppUrl={getWhatsAppUrl} getMailtoUrl={getMailtoUrl}
-              resultados={displayResults} respuestas={respuestas}
-            />
-          </div>
-        )}
-
-        {savedToCompany && (
-          <div className="rounded-xl border border-success/30 bg-success/5 p-6 text-center">
-            <span className="text-3xl mb-3 block">✅</span>
-            <h3 className="font-heading text-lg font-bold text-foreground mb-2">¡Tu diagnóstico está guardado!</h3>
-            <p className="text-sm text-muted-foreground">Tu resultado está vinculado a tu empresa.</p>
-          </div>
-        )}
 
         {/* Repetir / Inicio */}
         <div className="text-center pb-8">
