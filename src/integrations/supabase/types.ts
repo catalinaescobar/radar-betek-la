@@ -413,6 +413,7 @@ export type Database = {
           plan: string
         }[]
       }
+      empresa_exists: { Args: { _id: string }; Returns: boolean }
       get_empresa_publica: {
         Args: { p_id: string }
         Returns: {
