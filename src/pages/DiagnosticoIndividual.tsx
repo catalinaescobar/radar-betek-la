@@ -492,13 +492,7 @@ export default function DiagnosticoIndividualPage() {
 
     return (
       <div className="min-h-screen bg-background flex flex-col">
-        <header className="border-b border-border px-6 py-4">
-          <div className="max-w-3xl mx-auto flex items-center justify-between">
-            <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors text-sm">← Inicio</Link>
-            <Logo size="sm" linkTo="/" />
-            <span className="text-sm text-muted-foreground">Diagnóstico AI Fluency</span>
-          </div>
-        </header>
+        <DiagHeader leftSlot={<Link to="/" className="text-muted-foreground hover:text-foreground transition-colors text-xs hidden sm:inline">← Inicio</Link>} />
 
         <main className="flex-1 flex items-center justify-center px-6 py-12">
           <div className="max-w-lg">
@@ -620,13 +614,7 @@ export default function DiagnosticoIndividualPage() {
 
     return (
       <div className="min-h-screen bg-background flex flex-col">
-        <header className="border-b border-border px-6 py-4">
-          <div className="max-w-3xl mx-auto flex items-center justify-between">
-            <button onClick={() => setPhase('intro')} className="text-muted-foreground hover:text-foreground transition-colors text-sm">← Atrás</button>
-            <Logo size="sm" linkTo="/" />
-            <span className="text-sm text-muted-foreground">Diagnóstico AI Fluency</span>
-          </div>
-        </header>
+        <DiagHeader leftSlot={<button onClick={() => setPhase('intro')} className="text-muted-foreground hover:text-foreground transition-colors text-xs hidden sm:inline">← Atrás</button>} />
 
         <main className="flex-1 flex items-center justify-center px-6 py-12">
           <div className="max-w-md w-full">
@@ -914,12 +902,7 @@ export default function DiagnosticoIndividualPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border px-6 py-4">
-        <div className="max-w-3xl mx-auto flex items-center justify-between">
-          <Logo size="md" linkTo="/" />
-          <span className="text-sm text-muted-foreground">Diagnóstico AI Fluency</span>
-        </div>
-      </header>
+      <DiagHeader />
 
       <main className="max-w-3xl mx-auto px-6 py-10 space-y-10">
 
