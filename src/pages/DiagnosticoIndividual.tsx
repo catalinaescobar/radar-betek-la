@@ -1,8 +1,10 @@
 import { useState, useMemo, useEffect } from 'react';
 import { AppFooter } from '@/components/AppFooter';
 import { trackEvento } from '@/lib/tracking';
-import { Link, useSearchParams, useParams } from 'react-router-dom';
+import { Link, useSearchParams, useParams, useNavigate } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
+import { MainNav } from '@/components/MainNav';
+import { UserMenu } from '@/components/UserMenu';
 import { PROGRAMAS } from '@/data/programas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,8 +22,70 @@ import {
 } from '@/data/diagnostico-individual';
 import type { PreguntaPerfil } from '@/data/diagnostico-individual';
 import { supabase } from '@/integrations/supabase/client';
+import { getPlan } from '@/data/planes';
 import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { useToast } from '@/hooks/use-toast';
+import type { User } from '@supabase/supabase-js';
+
+// Header global compartido por todas las fases del diagnóstico individual
+function DiagHeader({ leftSlot }: { leftSlot?: React.ReactNode }) {
+  const navigate = useNavigate();
+  const [user, setUser] = useState<User | null>(null);
+  const [userName, setUserName] = useState('');
+  const [userEmail, setUserEmail] = useState('');
+  const [empresaInfo, setEmpresaInfo] = useState({ nombre: '', planNombre: '', planSlug: '' });
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        setUser(session.user);
+        setUserEmail(session.user.email || '');
+        supabase.from('perfiles').select('nombre, empresa_id').eq('id', session.user.id).single()
+          .then(({ data }) => {
+            setUserName(data?.nombre || session.user!.email || '');
+            if (data?.empresa_id) {
+              supabase.from('empresas').select('nombre, plan').eq('id', data.empresa_id).single()
+                .then(({ data: emp }) => {
+                  if (emp) {
+                    const plan = getPlan(emp.plan || 'free');
+                    setEmpresaInfo({ nombre: emp.nombre, planNombre: plan.nombre, planSlug: emp.plan || 'free' });
+                  }
+                });
+            }
+          });
+      }
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  return (
+    <header className="border-b border-border px-6 py-4 sticky top-0 z-50 bg-background/80 backdrop-blur-md">
+      <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Logo size="md" linkTo="/" />
+          {leftSlot}
+        </div>
+        <div className="hidden md:block">
+          <MainNav active="diagnosticos" planesHref="/#planes" />
+        </div>
+        <div className="flex items-center gap-3">
+          {user ? (
+            <UserMenu userName={userName} userEmail={userEmail} empresaNombre={empresaInfo.nombre} planNombre={empresaInfo.planNombre} planSlug={empresaInfo.planSlug} />
+          ) : (
+            <>
+              <Button variant="ghost" size="sm" onClick={() => navigate('/login')} className="hidden sm:inline-flex">Iniciar sesión</Button>
+              <Button size="sm" onClick={() => navigate('/registro')}>Crear cuenta</Button>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
 
 function RadarChartInd({ data }: { data: { dimension: string; label: string; value: number }[] }) {
   const chartData = data.map(d => ({ dimension: d.label, score: d.value, fullMark: 100 }));
