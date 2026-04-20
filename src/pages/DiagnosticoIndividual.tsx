@@ -124,6 +124,8 @@ function QueSigueSection({
   const [formData, setFormData] = useState({
     nombre: '', empresa: '', contacto_nombre: '', email: '', whatsapp: '',
   });
+  const [linkStep, setLinkStep] = useState<'token' | 'identity'>('token');
+  const [linkIdentity, setLinkIdentity] = useState({ nombre: '', email: '', area: '' });
   const { toast } = useToast();
 
   const handleReferidoSubmit = async () => {
