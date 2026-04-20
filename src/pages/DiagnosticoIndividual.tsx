@@ -113,7 +113,7 @@ function QueSigueSection({
   linkError: string;
   setLinkError: (v: string) => void;
   linkSaving: boolean;
-  handleLinkSubmit: () => void;
+  handleLinkSubmit: (identity: { nombre: string; email: string; area: string }) => void;
   getWhatsAppUrl: () => string;
   getMailtoUrl: () => string;
   resultados: { scores: ReturnType<typeof calcularScoresInd>; nivel: ReturnType<typeof getNivelInd>; alertas: any[] } | null;
