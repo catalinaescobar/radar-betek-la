@@ -53,6 +53,7 @@ export default function GestionarEquipoPage() {
   const [areaFilter, setAreaFilter] = useState('todos');
   const [estadoFilter, setEstadoFilter] = useState('todos');
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [detalle, setDetalle] = useState<{ nombre: string; area: string | null; scores: Record<string, any>; fecha: string | null } | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
 
