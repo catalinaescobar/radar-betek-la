@@ -567,8 +567,8 @@ export default function DiagnosticoIndividualPage() {
   // ═══════════════ PHASE: IDENTITY (shared link only) ═══════════════
   if (phase === 'identity') {
     const handleIdentitySubmit = async () => {
-      if (!identityData.nombre.trim() || !identityData.email.trim()) {
-        setIdentityError('Nombre y correo son obligatorios.');
+      if (!identityData.nombre.trim() || !identityData.email.trim() || !identityData.area.trim()) {
+        setIdentityError('Nombre, correo y área son obligatorios.');
         return;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identityData.email.trim())) {
@@ -645,7 +645,7 @@ export default function DiagnosticoIndividualPage() {
                   <Input type="email" value={identityData.email} onChange={e => setIdentityData(d => ({ ...d, email: e.target.value }))} placeholder="tu@empresa.com" />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-foreground mb-1 block">Área / Departamento</label>
+                  <label className="text-sm font-medium text-foreground mb-1 block">Área / Departamento *</label>
                   <Input value={identityData.area} onChange={e => setIdentityData(d => ({ ...d, area: e.target.value }))} placeholder="Ej: Marketing, Operaciones, TI..." />
                 </div>
                 {identityError && <p className="text-sm text-destructive">{identityError}</p>}

@@ -87,11 +87,36 @@ export default function GestionarEquipoPage() {
   const shareableLink = `${window.location.origin}/diagnostico-individual?token=${empresaId}`;
   const areas = useMemo(() => Array.from(new Set(invitaciones.map(i => i.area).filter(Boolean) as string[])).sort(), [invitaciones]);
 
-  const enriched = useMemo(() => invitaciones.map(inv => {
-    const estado = getEstado(inv, diagInds);
-    const match = diagInds.find(d => d.completado_en && d.area === inv.area);
-    return { ...inv, estado, score: (match?.scores as any)?.overall as number | undefined };
-  }), [invitaciones, diagInds]);
+  const enriched = useMemo(() => {
+    const fromInv = invitaciones.map(inv => {
+      const estado = getEstado(inv, diagInds);
+      const match = diagInds.find(d => d.completado_en && d.area === inv.area);
+      return { ...inv, estado, score: (match?.scores as any)?.overall as number | undefined, isOrphan: false };
+    });
+
+    // Diagnósticos completados sin invitación asociada (link público sin identidad)
+    const matchedAreas = new Set(
+      invitaciones.filter(i => i.usada).map(i => i.area).filter(Boolean) as string[]
+    );
+    const orphans = diagInds
+      .filter(d => d.completado_en && !matchedAreas.has(d.area || ''))
+      .map(d => ({
+        id: `orphan-${d.id}`,
+        email: '—',
+        nombre: null as string | null,
+        area: d.area,
+        cargo: null,
+        token: '',
+        usada: true,
+        created_at: d.created_at,
+        expira_en: null,
+        estado: { label: 'Completado', icon: '✅', color: 'text-success', date: d.completado_en } as ReturnType<typeof getEstado>,
+        score: (d.scores as any)?.overall as number | undefined,
+        isOrphan: true,
+      }));
+
+    return [...fromInv, ...orphans];
+  }, [invitaciones, diagInds]);
 
   const filtered = useMemo(() => enriched.filter(e => {
     // Hide old expired (90+ days) unless showExpired is on
@@ -238,7 +263,7 @@ export default function GestionarEquipoPage() {
         )}
 
         {/* Table */}
-        {invitaciones.length > 0 ? (
+        {enriched.length > 0 ? (
           <div className="rounded-lg bg-card border border-border overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -265,10 +290,16 @@ export default function GestionarEquipoPage() {
                 <tbody>
                   {filtered.map(row => (
                     <tr key={row.id} className="border-b border-border/50">
-                      <td className="py-3 px-4"><Checkbox checked={selected.has(row.id)} onCheckedChange={() => toggleSelect(row.id)} /></td>
-                      <td className="py-3 px-4 text-foreground font-medium">{row.nombre || '—'}</td>
+                      <td className="py-3 px-4">
+                        {!(row as any).isOrphan && <Checkbox checked={selected.has(row.id)} onCheckedChange={() => toggleSelect(row.id)} />}
+                      </td>
+                      <td className="py-3 px-4 text-foreground font-medium">
+                        {(row as any).isOrphan ? <span className="italic opacity-60">Anónimo</span> : (row.nombre || '—')}
+                      </td>
                       <td className="py-3 px-4 text-muted-foreground">
-                        {row.email.endsWith('@diagnostico-publico.local') ? <span className="italic opacity-60">Sin correo</span> : row.email}
+                        {(row as any).isOrphan || row.email === '—' || row.email.endsWith('@diagnostico-publico.local')
+                          ? <span className="italic opacity-60">Sin correo</span>
+                          : row.email}
                       </td>
                       <td className="py-3 px-4 text-muted-foreground">{row.area || '—'}</td>
                       <td className="py-3 px-4">
