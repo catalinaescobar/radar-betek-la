@@ -263,7 +263,7 @@ export default function GestionarEquipoPage() {
         )}
 
         {/* Table */}
-        {invitaciones.length > 0 ? (
+        {enriched.length > 0 ? (
           <div className="rounded-lg bg-card border border-border overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
