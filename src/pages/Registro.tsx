@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/Logo';
-import { verificarDominio, extraerDominio, esDominioCorporativo, type VerificacionDominio } from '@/lib/dominio-utils';
+import { verificarDominio, extraerDominio, type VerificacionDominio } from '@/lib/dominio-utils';
 import { Textarea } from '@/components/ui/textarea';
 import { PasswordStrength, isPasswordValid } from '@/components/PasswordStrength';
 import { PolicyNotice } from '@/components/AppFooter';
@@ -114,7 +114,31 @@ export default function RegistroPage() {
           <p className="text-muted-foreground">Crea tu cuenta para diagnosticar la preparación de IA de tu equipo</p>
         </div>
 
-        {dominioBloqueado ? (
+        {emailEnviado ? (
+          <div className="rounded-lg bg-card p-6 border border-border text-center space-y-4">
+            <span className="text-4xl block">📧</span>
+            <h2 className="text-lg font-bold text-foreground">Revisa tu correo</h2>
+            <p className="text-sm text-muted-foreground">
+              Enviamos un link de confirmación a{' '}
+              <span className="font-semibold text-foreground">{form.email}</span>.
+              <br />Haz clic en él para activar tu cuenta y completar la creación de tu empresa.
+            </p>
+            <p className="text-xs text-muted-foreground">
+              ¿No lo ves? Revisa la carpeta de spam o promociones.
+            </p>
+            <div className="pt-2 space-y-2 border-t border-border">
+              <Button variant="outline" className="w-full" onClick={handleResend} disabled={resending}>
+                {resending ? 'Reenviando...' : 'Reenviar correo de confirmación'}
+              </Button>
+              <button
+                onClick={() => navigate('/login')}
+                className="w-full text-sm text-primary hover:underline"
+              >
+                Ya confirmé · ir a iniciar sesión ›
+              </button>
+            </div>
+          </div>
+        ) : dominioBloqueado ? (
           <div className="rounded-lg bg-card p-6 border border-border space-y-4">
             <div className="text-center">
               <span className="text-3xl mb-3 block">🏢</span>
