@@ -5,10 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/Logo';
+import { completePendingSignup } from '@/lib/post-signup-setup';
 
 function translateError(msg: string): string {
   if (msg.includes('Invalid login credentials')) return 'Correo o contraseña incorrectos';
-  if (msg.includes('Email not confirmed')) return 'Confirma tu correo antes de entrar.';
+  if (msg.includes('Email not confirmed')) return 'Aún no confirmas tu correo. Revisa tu bandeja o reenvía el correo de confirmación.';
   if (msg.includes('Too many requests') || msg.includes('rate limit')) return 'Demasiados intentos. Espera 15 minutos.';
   if (msg.includes('User not found')) return 'No encontramos una cuenta con ese correo';
   return msg;
@@ -21,18 +22,56 @@ export default function LoginPage() {
   const [mode, setMode] = useState<'login' | 'forgot'>('login');
   const [forgotSent, setForgotSent] = useState(false);
   const [forgotLoading, setForgotLoading] = useState(false);
+  const [needsConfirm, setNeedsConfirm] = useState(false);
+  const [resending, setResending] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  const handleResend = async () => {
+    if (!email) {
+      toast({ title: 'Falta el correo', description: 'Escribe tu correo arriba primero.', variant: 'destructive' });
+      return;
+    }
+    setResending(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: window.location.origin + '/login' },
+      });
+      if (error) throw error;
+      toast({ title: 'Correo reenviado', description: `Revisa la bandeja de ${email}.` });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'No se pudo reenviar';
+      toast({ title: 'Error', description: msg, variant: 'destructive' });
+    } finally {
+      setResending(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setNeedsConfirm(false);
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
+
+      // Si hay datos pendientes del signup (empresa, cargo...), completarlos ahora
+      if (data.user) {
+        const result = await completePendingSignup(data.user.id);
+        if (!result.ok) {
+          toast({
+            title: 'Cuenta iniciada con advertencia',
+            description: 'Hubo un problema configurando tu empresa. Contacta a soporte: ingrid.espitia@betek.la',
+            variant: 'destructive',
+          });
+        }
+      }
       navigate('/dashboard');
     } catch (err: unknown) {
       const raw = err instanceof Error ? err.message : 'Error al iniciar sesión';
+      if (raw.includes('Email not confirmed')) setNeedsConfirm(true);
       toast({ title: 'Error', description: translateError(raw), variant: 'destructive' });
     } finally {
       setLoading(false);
@@ -79,6 +118,18 @@ export default function LoginPage() {
             <Button type="submit" className="w-full" size="lg" disabled={loading}>
               {loading ? 'Ingresando...' : 'Iniciar sesión'}
             </Button>
+
+            {needsConfirm && (
+              <div className="rounded-md border border-border bg-muted/30 p-3 space-y-2">
+                <p className="text-xs text-muted-foreground">
+                  Aún no has confirmado tu correo. Revisa tu bandeja o reenvía el correo de confirmación.
+                </p>
+                <Button type="button" variant="outline" size="sm" className="w-full" onClick={handleResend} disabled={resending}>
+                  {resending ? 'Reenviando...' : 'Reenviar correo de confirmación'}
+                </Button>
+              </div>
+            )}
+
             <div className="flex items-center justify-between text-sm">
               <button type="button" onClick={() => setMode('forgot')} className="text-primary hover:underline">
                 ¿Olvidaste tu contraseña?
