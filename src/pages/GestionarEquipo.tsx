@@ -401,7 +401,8 @@ export default function GestionarEquipoPage() {
           {detalle && (() => {
             const overall = Number(detalle.scores.overall ?? 0);
             const nivel = getNivelInd(overall);
-            const dims = (detalle.scores.dimensiones ?? {}) as Record<string, number>;
+            // Soporta ambos formatos: scores.dimensiones.DEL o scores.DEL
+            const dims = (detalle.scores.dimensiones ?? detalle.scores) as Record<string, number>;
             return (
               <>
                 <DialogHeader>
