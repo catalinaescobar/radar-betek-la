@@ -87,11 +87,36 @@ export default function GestionarEquipoPage() {
   const shareableLink = `${window.location.origin}/diagnostico-individual?token=${empresaId}`;
   const areas = useMemo(() => Array.from(new Set(invitaciones.map(i => i.area).filter(Boolean) as string[])).sort(), [invitaciones]);
 
-  const enriched = useMemo(() => invitaciones.map(inv => {
-    const estado = getEstado(inv, diagInds);
-    const match = diagInds.find(d => d.completado_en && d.area === inv.area);
-    return { ...inv, estado, score: (match?.scores as any)?.overall as number | undefined };
-  }), [invitaciones, diagInds]);
+  const enriched = useMemo(() => {
+    const fromInv = invitaciones.map(inv => {
+      const estado = getEstado(inv, diagInds);
+      const match = diagInds.find(d => d.completado_en && d.area === inv.area);
+      return { ...inv, estado, score: (match?.scores as any)?.overall as number | undefined, isOrphan: false };
+    });
+
+    // Diagnósticos completados sin invitación asociada (link público sin identidad)
+    const matchedAreas = new Set(
+      invitaciones.filter(i => i.usada).map(i => i.area).filter(Boolean) as string[]
+    );
+    const orphans = diagInds
+      .filter(d => d.completado_en && !matchedAreas.has(d.area || ''))
+      .map(d => ({
+        id: `orphan-${d.id}`,
+        email: '—',
+        nombre: null as string | null,
+        area: d.area,
+        cargo: null,
+        token: '',
+        usada: true,
+        created_at: d.created_at,
+        expira_en: null,
+        estado: { label: 'Completado', icon: '✅', color: 'text-success', date: d.completado_en } as ReturnType<typeof getEstado>,
+        score: (d.scores as any)?.overall as number | undefined,
+        isOrphan: true,
+      }));
+
+    return [...fromInv, ...orphans];
+  }, [invitaciones, diagInds]);
 
   const filtered = useMemo(() => enriched.filter(e => {
     // Hide old expired (90+ days) unless showExpired is on
