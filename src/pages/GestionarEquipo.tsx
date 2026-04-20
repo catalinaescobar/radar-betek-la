@@ -7,11 +7,13 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Logo } from '@/components/Logo';
 import { useToast } from '@/hooks/use-toast';
 import { UserMenu } from '@/components/UserMenu';
 import { InvitePanel } from '@/components/InvitePanel';
 import { getPlan } from '@/data/planes';
+import { DIMENSIONES_IND, getNivelInd } from '@/data/diagnostico-individual';
 
 interface Invitacion {
   id: string; email: string; nombre: string | null; area: string | null;
@@ -51,6 +53,7 @@ export default function GestionarEquipoPage() {
   const [areaFilter, setAreaFilter] = useState('todos');
   const [estadoFilter, setEstadoFilter] = useState('todos');
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [detalle, setDetalle] = useState<{ nombre: string; area: string | null; scores: Record<string, any>; fecha: string | null } | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -91,7 +94,14 @@ export default function GestionarEquipoPage() {
     const fromInv = invitaciones.map(inv => {
       const estado = getEstado(inv, diagInds);
       const match = diagInds.find(d => d.completado_en && d.area === inv.area);
-      return { ...inv, estado, score: (match?.scores as any)?.overall as number | undefined, isOrphan: false };
+      return {
+        ...inv,
+        estado,
+        score: (match?.scores as any)?.overall as number | undefined,
+        scoresFull: (match?.scores as Record<string, any> | null) ?? null,
+        completadoEn: match?.completado_en ?? null,
+        isOrphan: false,
+      };
     });
 
     // Diagnósticos completados sin invitación asociada (link público sin identidad)
@@ -112,6 +122,8 @@ export default function GestionarEquipoPage() {
         expira_en: null,
         estado: { label: 'Completado', icon: '✅', color: 'text-success', date: d.completado_en } as ReturnType<typeof getEstado>,
         score: (d.scores as any)?.overall as number | undefined,
+        scoresFull: (d.scores as Record<string, any> | null) ?? null,
+        completadoEn: d.completado_en,
         isOrphan: true,
       }));
 
@@ -310,7 +322,23 @@ export default function GestionarEquipoPage() {
                           {row.estado.icon} {row.estado.label}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-bold text-foreground">{row.score != null ? `${row.score}/100` : '—'}</td>
+                      <td className="py-3 px-4 font-bold text-foreground">
+                        {row.score != null && row.scoresFull ? (
+                          <button
+                            type="button"
+                            onClick={() => setDetalle({
+                              nombre: (row as any).isOrphan ? 'Anónimo' : (row.nombre || row.email || 'Colaborador'),
+                              area: row.area,
+                              scores: row.scoresFull!,
+                              fecha: row.completadoEn,
+                            })}
+                            className="text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-primary/40 rounded px-1"
+                            title="Ver desglose"
+                          >
+                            {row.score}/100 ›
+                          </button>
+                        ) : (row.score != null ? `${row.score}/100` : '—')}
+                      </td>
                       <td className="py-3 px-4 text-muted-foreground text-xs">
                         {row.estado.date
                           ? new Date(row.estado.date).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -322,8 +350,20 @@ export default function GestionarEquipoPage() {
                           <Button variant="ghost" size="sm" className="text-xs h-7" onClick={() => handleReenviar(row)}>Reenviar</Button>
                         )}
                         {/* Ver resultado: only for completed */}
-                        {row.estado.label === 'Completado' && row.score != null && (
-                          <Button variant="ghost" size="sm" className="text-xs h-7">Ver resultado</Button>
+                        {row.estado.label === 'Completado' && row.score != null && row.scoresFull && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-xs h-7"
+                            onClick={() => setDetalle({
+                              nombre: (row as any).isOrphan ? 'Anónimo' : (row.nombre || row.email || 'Colaborador'),
+                              area: row.area,
+                              scores: row.scoresFull!,
+                              fecha: row.completadoEn,
+                            })}
+                          >
+                            Ver resultado
+                          </Button>
                         )}
                         {/* Eliminar: only for pending/sent — NOT for expired or completed */}
                         {row.estado.label === 'Invitación enviada' && (
@@ -355,6 +395,56 @@ export default function GestionarEquipoPage() {
         usedDiagCount={completedCount}
         onInviteSent={fetchData}
       />
+
+      <Dialog open={!!detalle} onOpenChange={(o) => !o && setDetalle(null)}>
+        <DialogContent className="max-w-md">
+          {detalle && (() => {
+            const overall = Number(detalle.scores.overall ?? 0);
+            const nivel = getNivelInd(overall);
+            const dims = (detalle.scores.dimensiones ?? {}) as Record<string, number>;
+            return (
+              <>
+                <DialogHeader>
+                  <DialogTitle className="font-heading">{detalle.nombre}</DialogTitle>
+                  <DialogDescription>
+                    {detalle.area || 'Sin área'}
+                    {detalle.fecha && ` • ${new Date(detalle.fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })}`}
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="text-center py-4 border-y border-border">
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Score general</p>
+                  <div className="text-4xl font-extrabold text-foreground">{overall}<span className="text-lg text-muted-foreground">/100</span></div>
+                  <p className={`mt-2 font-bold ${nivel.color}`}>
+                    <span className="mr-1">{nivel.emoji}</span>{nivel.nivel}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">{nivel.frase}</p>
+                </div>
+
+                <div className="space-y-3">
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Por dimensión</p>
+                  {DIMENSIONES_IND.map(dim => {
+                    const v = Number(dims[dim.id] ?? 0);
+                    return (
+                      <div key={dim.id}>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-sm text-foreground">
+                            <span className="mr-2">{dim.icono}</span>{dim.nombre}
+                          </span>
+                          <span className="text-sm font-bold text-foreground">{v}%</span>
+                        </div>
+                        <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                          <div className="h-full rounded-full" style={{ width: `${v}%`, backgroundColor: dim.color }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
