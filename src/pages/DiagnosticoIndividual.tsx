@@ -1073,7 +1073,7 @@ export default function DiagnosticoIndividualPage() {
                 <div key={dim.id} className="flex items-center gap-2">
                   <span className="text-sm">{dim.icono}</span>
                   <span className="text-sm text-foreground font-medium flex-1">{dim.nombre}</span>
-                  <span className="text-sm font-bold text-foreground">{dimScore}%</span>
+                  <span className="text-sm font-bold text-foreground">{dimScore}/100</span>
                 </div>
               );
             })}
