@@ -33,7 +33,7 @@ interface DiagnosticoOrg {
 
 interface DiagnosticoInd {
   id: string; scores: Record<string, number> | null; perfil_id: string | null;
-  area: string | null; created_at: string;
+  area: string | null; created_at: string; completado_en: string | null;
 }
 
 interface Invitacion {
@@ -108,7 +108,7 @@ export default function DashboardPage() {
         const [empRes, diagRes, indRes, invRes] = await Promise.all([
           supabase.from('empresas').select('nombre, plan').eq('id', perfilData.empresa_id).single(),
           supabase.from('diagnosticos_org').select('id, scores, nivel, created_at').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
-          supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
+          supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
           supabase.from('invitaciones').select('id, email, nombre, area, cargo, token, usada, created_at, expira_en').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
         ]);
         setEmpresa(empRes.data);
@@ -136,7 +136,7 @@ export default function DashboardPage() {
   const refreshTeamData = async () => {
     if (!perfil?.empresa_id) return;
     const [indRes, invRes] = await Promise.all([
-      supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false }),
+      supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false }),
       supabase.from('invitaciones').select('id, email, nombre, area, cargo, token, usada, created_at, expira_en').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false }),
     ]);
     setDiagInds((indRes.data as DiagnosticoInd[]) || []);
@@ -175,11 +175,40 @@ export default function DashboardPage() {
 
   // Team tab data
   const areas = Array.from(new Set(invitaciones.map(i => i.area).filter(Boolean) as string[])).sort();
-  const enrichedInvs = invitaciones.map(inv => {
+  const fromInvs = invitaciones.map(inv => {
     const estado = getEstadoColaborador(inv);
-    const match = diagInds.find(d => d.area === inv.area && inv.usada);
-    return { ...inv, estado, score: (match?.scores as any)?.overall as number | undefined };
+    const match = diagInds.find(d => d.completado_en && d.area === inv.area && inv.usada);
+    const fecha = match?.completado_en ?? inv.created_at;
+    return {
+      ...inv,
+      estado,
+      score: (match?.scores as any)?.overall as number | undefined,
+      fecha,
+      isOrphan: false,
+    };
   });
+  // Diagnósticos completados sin invitación asociada (link público sin identidad)
+  const matchedAreas = new Set(
+    invitaciones.filter(i => i.usada).map(i => i.area).filter(Boolean) as string[]
+  );
+  const orphans = diagInds
+    .filter(d => d.completado_en && !matchedAreas.has(d.area || ''))
+    .map(d => ({
+      id: `orphan-${d.id}`,
+      email: '—',
+      nombre: null as string | null,
+      area: d.area,
+      cargo: null,
+      token: '',
+      usada: true as boolean | null,
+      created_at: d.created_at,
+      expira_en: null,
+      estado: { label: 'Completado', icon: '✅', color: 'text-success' },
+      score: (d.scores as any)?.overall as number | undefined,
+      fecha: d.completado_en as string,
+      isOrphan: true,
+    }));
+  const enrichedInvs = [...fromInvs, ...orphans];
   const filteredInvs = enrichedInvs.filter(e => {
     if (search) {
       const q = search.toLowerCase();
@@ -457,7 +486,9 @@ export default function DashboardPage() {
                           <tr key={row.id} className="border-b border-border/50">
                             <td className="py-3 px-4">
                               <div>
-                                <p className="text-foreground font-medium">{row.nombre || '—'}</p>
+                                <p className="text-foreground font-medium">
+                                  {row.isOrphan ? <span className="italic opacity-60">Anónimo</span> : (row.nombre || '—')}
+                                </p>
                                 <p className="text-xs text-muted-foreground">{row.email}</p>
                               </div>
                             </td>
@@ -466,7 +497,7 @@ export default function DashboardPage() {
                               <span className={`text-xs font-medium ${row.estado.color}`}>{row.estado.icon} {row.estado.label}</span>
                             </td>
                             <td className="py-3 px-4 font-bold text-foreground">{row.score != null ? `${row.score}/100` : '—'}</td>
-                            <td className="py-3 px-4 text-muted-foreground text-xs">{new Date(row.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}</td>
+                            <td className="py-3 px-4 text-muted-foreground text-xs">{new Date(row.fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}</td>
                           </tr>
                         ))}
                       </tbody>
