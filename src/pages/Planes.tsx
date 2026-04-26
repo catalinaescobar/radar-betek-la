@@ -7,50 +7,111 @@ import { UserMenu } from '@/components/UserMenu';
 import { Logo } from '@/components/Logo';
 import { formatCOP } from '@/data/planes';
 import { toast } from 'sonner';
-import { FeatureTooltip } from '@/components/FeatureTooltip';
+type FeatureItem = {
+  text: string;
+  included?: boolean; // false => mostrar como "Sin ..."
+  highlight?: 'newsletter' | 'gap'; // estilos especiales
+};
 
-const PLANS = [
+const PLANS: Array<{
+  id: string;
+  nombre: string;
+  tagline: string;
+  popular: boolean;
+  precio_mes: number;
+  precio_anual: number;
+  precio_mes_anual: number;
+  features: FeatureItem[];
+}> = [
   {
-    id: 'free', nombre: 'Free', popular: false,
+    id: 'free', nombre: 'Descubrir', popular: false,
+    tagline: 'Conoce tu punto de partida sin compromiso',
     precio_mes: 0, precio_anual: 0, precio_mes_anual: 0,
-    diag_ind: '10 en total',
-    features: { diag_org: 'Ilimitados', diag_ind: '10 en total', dashboard_area: false, benchmarking: false, reportes: false, seguimiento: false },
+    features: [
+      { text: '1 diagnóstico organizacional', included: true },
+      { text: 'Resultados inmediatos con radar', included: true },
+      { text: 'Cursos BeTek recomendados', included: true },
+      { text: 'Sin historial ni seguimiento', included: false },
+      { text: 'Sin diagnósticos individuales', included: false },
+      { text: 'Sin newsletter para el equipo', included: false },
+    ],
   },
   {
-    id: 'starter', nombre: 'Starter', popular: false,
+    id: 'starter', nombre: 'Medir', popular: false,
+    tagline: 'Datos continuos para RRHH y liderazgo',
     precio_mes: 189000, precio_anual: 1814000, precio_mes_anual: 151000,
-    diag_ind: '50/año',
-    features: { diag_org: 'Ilimitados', diag_ind: '50/año', dashboard_area: true, benchmarking: false, reportes: false, seguimiento: false },
+    features: [
+      { text: 'Todo lo de Descubrir', included: true },
+      { text: 'Diagnósticos organizacionales ilimitados', included: true },
+      { text: 'Historial y evolución en el tiempo', included: true },
+      { text: '5 diagnósticos individuales / mes', included: true },
+      { text: 'Dashboard básico del equipo', included: true },
+      { text: '✉ Newsletter mensual para el equipo — tips de IA según su nivel', included: true, highlight: 'newsletter' },
+    ],
   },
   {
-    id: 'growth', nombre: 'Growth', popular: true,
+    id: 'growth', nombre: 'Transformar', popular: true,
+    tagline: 'Cierra brechas reales entre dirección y equipo',
     precio_mes: 449000, precio_anual: 4310000, precio_mes_anual: 359000,
-    diag_ind: '200/año',
-    features: { diag_org: 'Ilimitados', diag_ind: '200/año', dashboard_area: true, benchmarking: true, reportes: true, seguimiento: false },
+    features: [
+      { text: 'Todo lo de Medir', included: true },
+      { text: '20 diagnósticos individuales / mes', included: true },
+      { text: 'Dashboard por área / departamento', included: true },
+      { text: 'Benchmarking vs. sector', included: true },
+      { text: 'Reportes exportables PDF/PPT', included: true },
+      { text: '✉ Newsletter personalizado por dimensión más baja de cada colaborador', included: true, highlight: 'newsletter' },
+      { text: '★ Brecha de percepción — dirección vs. realidad del equipo', included: true, highlight: 'gap' },
+    ],
   },
   {
-    id: 'scale', nombre: 'Scale', popular: false,
+    id: 'scale', nombre: 'Liderar', popular: false,
+    tagline: 'Sé referente en IA en tu industria',
     precio_mes: 890000, precio_anual: 8544000, precio_mes_anual: 712000,
-    diag_ind: '500/año',
-    features: { diag_org: 'Ilimitados', diag_ind: '500/año', dashboard_area: true, benchmarking: true, reportes: true, seguimiento: true },
+    features: [
+      { text: 'Todo lo de Transformar', included: true },
+      { text: '50 diagnósticos individuales / mes', included: true },
+      { text: 'Seguimiento post-formación', included: true },
+      { text: '1 sesión mensual con consultor BeTek', included: true },
+      { text: 'Acceso anticipado a nuevas funciones', included: true },
+      { text: '✉ Newsletter + rutas de aprendizaje personalizadas por colaborador', included: true, highlight: 'newsletter' },
+    ],
   },
-];
-
-const FEATURES = [
-  { label: 'Diagnósticos organizacionales', key: 'diag_org' },
-  { label: 'Diagnósticos individuales / año', key: 'diag_ind' },
-  { label: 'Dashboard por área', key: 'dashboard_area' },
-  { label: 'Benchmarking sectorial', key: 'benchmarking' },
-  { label: 'Reportes exportables PDF/PPT', key: 'reportes' },
-  { label: 'Seguimiento post-formación', key: 'seguimiento' },
 ];
 
 const WA_URL = 'https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, me interesa conocer más sobre BeTek Radar IA para mi empresa.');
+const WA_PILOTO_URL = 'https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, me interesa el Proyecto Piloto de BeTek Radar IA (pago único).');
 
-function FeatureValue({ value }: { value: string | boolean }) {
-  if (typeof value === 'string') return <span className="text-sm text-foreground">{value}</span>;
-  if (value) return <span className="text-green-400 font-bold">✓</span>;
-  return <span className="text-muted-foreground/40">—</span>;
+function FeatureRow({ item }: { item: FeatureItem }) {
+  if (item.included === false) {
+    return (
+      <li className="flex items-start gap-2 text-sm text-muted-foreground/70">
+        <span className="text-muted-foreground/50 mt-0.5">—</span>
+        <span>{item.text}</span>
+      </li>
+    );
+  }
+  if (item.highlight === 'gap') {
+    return (
+      <li className="flex items-start gap-2 text-sm rounded-md px-2 py-1.5 -mx-1 bg-primary/15 border border-primary/30 text-foreground font-semibold">
+        <span className="mt-0.5">★</span>
+        <span>{item.text.replace(/^★\s*/, '')}</span>
+      </li>
+    );
+  }
+  if (item.highlight === 'newsletter') {
+    return (
+      <li className="flex items-start gap-2 text-sm rounded-md px-2 py-1.5 -mx-1 bg-green-500/10 border border-green-500/30 text-foreground">
+        <span className="mt-0.5">✉</span>
+        <span>{item.text.replace(/^✉\s*/, '')}</span>
+      </li>
+    );
+  }
+  return (
+    <li className="flex items-start gap-2 text-sm text-foreground/85">
+      <span className="text-green-400 mt-0.5">✓</span>
+      <span>{item.text}</span>
+    </li>
+  );
 }
 
 export default function PlanesPage() {
@@ -158,151 +219,129 @@ export default function PlanesPage() {
           </span>
         </div>
 
-        {/* TABLA COMPARATIVA — Desktop */}
-        <div className="hidden md:block overflow-visible">
-          <table className="w-full border-separate border-spacing-0">
-            <thead>
-              <tr>
-                <th className="text-left py-4 pr-4 w-[220px]" />
-                {PLANS.map(p => (
-                  <th key={p.id} className="text-center px-4 py-4 min-w-[170px] relative overflow-visible">
-                    {p.popular && (
-                      <span
-                        className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap uppercase"
-                        style={{
-                          top: '-14px',
-                          background: '#F9B32A',
-                          color: '#280384',
-                          fontSize: '11px',
-                          fontWeight: 800,
-                          letterSpacing: '0.08em',
-                          padding: '4px 14px',
-                          borderRadius: '20px',
-                          zIndex: 10,
-                        }}
-                      >
-                        Más popular
-                      </span>
-                    )}
-                    <div className={`rounded-t-lg py-4 ${p.id === currentPlan ? 'border-2 border-primary bg-primary/10 border-b-0 mt-5' : p.popular ? 'border border-primary/30 bg-primary/5 border-b-0 mt-5' : ''}`}>
-                      <div className="font-heading text-lg font-bold">{p.nombre}</div>
-                      {p.id === currentPlan && (
-                        <span className="text-[10px] bg-primary text-primary-foreground px-2 py-0.5 rounded-full font-semibold">Tu plan actual</span>
-                      )}
-                      <div className="mt-2">
-                        {p.id === 'free' ? (
-                          <div className="text-primary font-extrabold text-xl">Gratis</div>
-                        ) : annual ? (
-                          <div>
-                            <div className="text-primary font-extrabold text-lg">{formatCOP(p.precio_mes_anual)}<span className="text-sm font-medium text-muted-foreground">/mes</span></div>
-                            <div className="text-xs text-muted-foreground mt-1">{formatCOP(p.precio_anual)}/año</div>
-                          </div>
-                        ) : (
-                          <div>
-                            <div className="text-primary font-extrabold text-lg">{formatCOP(p.precio_mes)}<span className="text-sm font-medium text-muted-foreground">/mes</span></div>
-                            <div className="text-xs text-muted-foreground mt-1">o {formatCOP(p.precio_mes_anual)}/mes en plan anual</div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {FEATURES.map((f, i) => (
-                <tr key={f.key} className={i % 2 === 0 ? 'bg-card/30' : ''}>
-                  <td className="py-3 pr-4 text-sm text-muted-foreground whitespace-nowrap">{f.label}<FeatureTooltip featureKey={f.key} /></td>
-                  {PLANS.map(p => (
-                    <td key={p.id} className={`text-center py-3 px-4 ${p.id === currentPlan ? 'border-x-2 border-primary bg-primary/5' : p.popular ? 'border-x border-primary/30 bg-primary/5' : ''}`}>
-                      <FeatureValue value={(p.features as any)[f.key]} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-              <tr>
-                <td />
-                {PLANS.map(p => (
-                  <td key={p.id} className={`text-center py-4 px-4 ${p.id === currentPlan ? 'border-x-2 border-b-2 border-primary bg-primary/5 rounded-b-lg' : p.popular ? 'border-x border-b border-primary/30 bg-primary/5 rounded-b-lg' : ''}`}>
-                    <Button
-                      variant={p.id === currentPlan ? 'outline' : 'default'}
-                      size="sm"
-                      className="w-full"
-                      disabled={p.id === currentPlan}
-                      onClick={() => handleUpgrade(p.id)}
-                    >
-                      {p.id === currentPlan ? 'Plan actual' : 'Elegir este plan ›'}
-                    </Button>
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        {/* GRID DE PLANES */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {PLANS.map(p => {
+            const isCurrent = p.id === currentPlan;
+            const ringClass = isCurrent
+              ? 'border-2 border-primary bg-primary/5'
+              : p.popular
+                ? 'border-2 border-primary/60 bg-primary/[0.04]'
+                : 'border border-border bg-card';
+            return (
+              <div
+                key={p.id}
+                className={`relative rounded-xl p-5 flex flex-col ${ringClass} ${(p.popular || isCurrent) ? 'mt-5' : ''}`}
+              >
+                {p.popular && !isCurrent && (
+                  <span
+                    className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap uppercase"
+                    style={{
+                      top: '-14px',
+                      background: '#F9B32A',
+                      color: '#280384',
+                      fontSize: '11px',
+                      fontWeight: 800,
+                      letterSpacing: '0.08em',
+                      padding: '4px 14px',
+                      borderRadius: '20px',
+                      zIndex: 10,
+                    }}
+                  >
+                    Más popular
+                  </span>
+                )}
+                {isCurrent && (
+                  <span
+                    className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap uppercase bg-primary text-primary-foreground"
+                    style={{
+                      top: '-14px',
+                      fontSize: '11px',
+                      fontWeight: 800,
+                      letterSpacing: '0.08em',
+                      padding: '4px 14px',
+                      borderRadius: '20px',
+                      zIndex: 10,
+                    }}
+                  >
+                    Tu plan actual
+                  </span>
+                )}
 
-        {/* MOBILE CARDS */}
-        <div className="md:hidden space-y-4">
-          {PLANS.map(p => (
-            <div key={p.id} className={`rounded-lg border p-5 relative overflow-visible ${p.id === currentPlan ? 'border-2 border-primary bg-primary/5' : p.popular ? 'border-primary bg-primary/5 mt-5' : 'border-border bg-card'}`}>
-              {p.id === currentPlan && (
-                <span className="bg-primary text-primary-foreground text-[10px] font-bold px-3 py-1 rounded-full mb-3 inline-block">Tu plan actual</span>
-              )}
-              {p.popular && p.id !== currentPlan && (
-                <span
-                  className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap uppercase"
-                  style={{
-                    top: '-14px',
-                    background: '#F9B32A',
-                    color: '#280384',
-                    fontSize: '11px',
-                    fontWeight: 800,
-                    letterSpacing: '0.08em',
-                    padding: '4px 14px',
-                    borderRadius: '20px',
-                  }}
-                >
-                  Más popular
-                </span>
-              )}
-              <div className="flex items-start justify-between mb-4">
-                <h3 className="font-heading text-lg font-bold">{p.nombre}</h3>
-                <div className="text-right">
+                <div className="mb-3">
+                  <h3 className="font-heading text-xl font-bold">{p.nombre}</h3>
+                  <p className="text-xs text-muted-foreground mt-1 min-h-[32px]">{p.tagline}</p>
+                </div>
+
+                <div className="mb-5">
                   {p.id === 'free' ? (
-                    <div className="text-primary font-extrabold text-xl">Gratis</div>
+                    <div className="text-primary font-extrabold text-2xl">Gratis</div>
                   ) : annual ? (
                     <div>
-                      <div className="text-primary font-extrabold text-lg">{formatCOP(p.precio_mes_anual)}<span className="text-sm text-muted-foreground">/mes</span></div>
-                      <div className="text-xs text-muted-foreground">{formatCOP(p.precio_anual)}/año</div>
+                      <div className="text-primary font-extrabold text-xl">
+                        {formatCOP(p.precio_mes_anual)}
+                        <span className="text-sm font-medium text-muted-foreground">/mes</span>
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-1">{formatCOP(p.precio_anual)}/año</div>
                     </div>
                   ) : (
                     <div>
-                      <div className="text-primary font-extrabold text-lg">{formatCOP(p.precio_mes)}<span className="text-sm text-muted-foreground">/mes</span></div>
+                      <div className="text-primary font-extrabold text-xl">
+                        {formatCOP(p.precio_mes)}
+                        <span className="text-sm font-medium text-muted-foreground">/mes</span>
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-1">o {formatCOP(p.precio_mes_anual)}/mes anual</div>
                     </div>
                   )}
                 </div>
+
+                <ul className="space-y-2 mb-5 flex-1">
+                  {p.features.map((f, idx) => (
+                    <FeatureRow key={idx} item={f} />
+                  ))}
+                </ul>
+
+                <Button
+                  variant={isCurrent ? 'outline' : 'default'}
+                  className="w-full"
+                  disabled={isCurrent}
+                  onClick={() => handleUpgrade(p.id)}
+                >
+                  {isCurrent ? 'Plan actual' : 'Elegir este plan ›'}
+                </Button>
               </div>
-              <ul className="space-y-2 mb-4">
-                {FEATURES.map(f => {
-                  const val = (p.features as any)[f.key];
-                  if (val === false) return null;
-                  return (
-                    <li key={f.key} className="flex items-center gap-2 text-sm text-foreground/80">
-                      <span className="text-green-400 text-xs">✓</span>
-                      {f.label}{typeof val === 'string' ? `: ${val}` : ''}<FeatureTooltip featureKey={f.key} />
-                    </li>
-                  );
-                })}
+            );
+          })}
+        </div>
+
+        {/* PROYECTO PILOTO */}
+        <div className="rounded-xl border-2 border-accent/40 bg-gradient-to-br from-accent/5 to-primary/5 p-6 md:p-8">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div className="flex-1 space-y-3">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-accent/20 text-accent px-3 py-1 rounded-full">
+                Pago único · Sin suscripción
+              </span>
+              <h3 className="font-heading text-2xl font-bold">Proyecto piloto</h3>
+              <p className="text-sm text-muted-foreground">
+                Una experiencia completa para evaluar el impacto del Radar IA en tu organización, sin compromiso recurrente.
+              </p>
+              <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-foreground/85 pt-2">
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> 1 diagnóstico organizacional</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 30 diagnósticos individuales</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Reporte ejecutivo PDF</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> 1 sesión de resultados con consultor BeTek</li>
               </ul>
-              <Button
-                variant={p.id === currentPlan ? 'outline' : 'default'}
-                className="w-full"
-                disabled={p.id === currentPlan}
-                onClick={() => handleUpgrade(p.id)}
-              >
-                {p.id === currentPlan ? 'Plan actual' : 'Elegir este plan ›'}
+            </div>
+            <div className="md:text-right space-y-3 md:min-w-[200px]">
+              <div>
+                <div className="text-3xl font-extrabold text-primary">{formatCOP(1500000)}</div>
+                <div className="text-xs text-muted-foreground">Pago único</div>
+              </div>
+              <Button onClick={() => window.open(WA_PILOTO_URL, '_blank')} className="w-full md:w-auto">
+                Solicitar proyecto ›
               </Button>
             </div>
-          ))}
+          </div>
         </div>
 
         {/* ENTERPRISE */}
