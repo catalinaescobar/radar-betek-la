@@ -14,6 +14,7 @@ import type { User } from '@supabase/supabase-js';
 
 export default function CursosPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [user, setUser] = useState<User | null>(null);
   const [userName, setUserName] = useState('');
   const [userEmail, setUserEmail] = useState('');
