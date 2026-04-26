@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { PasswordStrength, isPasswordValid } from '@/components/PasswordStrength';
 import { PolicyNotice } from '@/components/AppFooter';
 import { safeErrorMessage, logError } from '@/lib/safe-error';
-import { savePendingSignup, completePendingSignup } from '@/lib/post-signup-setup';
+import { savePendingSignup } from '@/lib/post-signup-setup';
 
 export default function RegistroPage() {
   const location = useLocation();
