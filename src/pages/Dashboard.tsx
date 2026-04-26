@@ -486,7 +486,9 @@ export default function DashboardPage() {
                           <tr key={row.id} className="border-b border-border/50">
                             <td className="py-3 px-4">
                               <div>
-                                <p className="text-foreground font-medium">{row.nombre || '—'}</p>
+                                <p className="text-foreground font-medium">
+                                  {row.isOrphan ? <span className="italic opacity-60">Anónimo</span> : (row.nombre || '—')}
+                                </p>
                                 <p className="text-xs text-muted-foreground">{row.email}</p>
                               </div>
                             </td>
@@ -495,7 +497,7 @@ export default function DashboardPage() {
                               <span className={`text-xs font-medium ${row.estado.color}`}>{row.estado.icon} {row.estado.label}</span>
                             </td>
                             <td className="py-3 px-4 font-bold text-foreground">{row.score != null ? `${row.score}/100` : '—'}</td>
-                            <td className="py-3 px-4 text-muted-foreground text-xs">{new Date(row.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}</td>
+                            <td className="py-3 px-4 text-muted-foreground text-xs">{new Date(row.fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}</td>
                           </tr>
                         ))}
                       </tbody>
