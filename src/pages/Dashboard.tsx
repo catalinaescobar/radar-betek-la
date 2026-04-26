@@ -530,12 +530,6 @@ export default function DashboardPage() {
                   </div>
                 )}
               </div>
-              {lastScores && (
-                <OrgVsTeamComparison
-                  orgScores={lastScores}
-                  indScores={[]}
-                />
-              )}
               </>
             )}
           </div>
