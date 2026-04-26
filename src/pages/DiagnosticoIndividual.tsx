@@ -365,6 +365,8 @@ export default function DiagnosticoIndividualPage() {
     if (saved) { try { const p = JSON.parse(saved); if (p.timestamp && Date.now() - p.timestamp < 24*60*60*1000) return p.respuestas || {}; } catch {} }
     return {};
   });
+  // Track scenario option index per question (scores can collide, so we can't infer from value)
+  const [escenarioIdx, setEscenarioIdx] = useState<Record<string, number>>({});
   // Profile answers
   const [perfilRespuestas, setPerfilRespuestas] = useState<Record<string, number | number[]>>({});
   const [currentPerfilQ, setCurrentPerfilQ] = useState(0);
@@ -437,9 +439,12 @@ export default function DiagnosticoIndividualPage() {
     return null;
   }, [resultados, phase]);
 
-  const handleAnswer = (questionId: string, value: number) => {
+  const handleAnswer = (questionId: string, value: number, escenarioOptionIdx?: number) => {
     const newResp = { ...respuestas, [questionId]: value };
     setRespuestas(newResp);
+    if (escenarioOptionIdx !== undefined) {
+      setEscenarioIdx(prev => ({ ...prev, [questionId]: escenarioOptionIdx }));
+    }
 
     if (currentQ < PREGUNTAS_DIAG.length - 1) {
       setTimeout(() => setCurrentQ(c => c + 1), 300);
@@ -959,11 +964,11 @@ export default function DiagnosticoIndividualPage() {
                 {pregunta.opciones.map((opcion, idx) => {
                   const label = String.fromCharCode(65 + idx); // A, B, C, D
                   const score = pregunta.scores?.[idx] ?? (idx + 1);
-                  const isSelected = respuestas[pregunta.id] === score;
+                  const isSelected = escenarioIdx[pregunta.id] === idx;
                   return (
                     <button
                       key={idx}
-                      onClick={() => handleAnswer(pregunta.id, score)}
+                      onClick={() => handleAnswer(pregunta.id, score, idx)}
                       className={`text-left p-4 rounded-lg border transition-all duration-200 ${
                         isSelected
                           ? 'border-primary bg-primary/10 text-foreground'
@@ -1199,7 +1204,7 @@ export default function DiagnosticoIndividualPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Button variant="ghost" size="sm" onClick={() => {
               sessionStorage.removeItem('diagnostico_individual');
-              setPhase('intro'); setCurrentQ(0); setRespuestas({}); setPerfilRespuestas({}); setCurrentPerfilQ(0); setSavedToCompany(false);
+              setPhase('intro'); setCurrentQ(0); setRespuestas({}); setEscenarioIdx({}); setPerfilRespuestas({}); setCurrentPerfilQ(0); setSavedToCompany(false);
             }}>🔄 Hacer de nuevo</Button>
             <Link to="/"><Button variant="ghost" size="sm">← Volver al inicio</Button></Link>
           </div>
