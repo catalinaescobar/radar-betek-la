@@ -17,12 +17,12 @@ const corsHeaders = {
 }
 
 const EMAIL_SUBJECTS: Record<string, string> = {
-  signup: 'Confirm your email',
-  invite: "You've been invited",
-  magiclink: 'Your login link',
-  recovery: 'Reset your password',
-  email_change: 'Confirm your new email',
-  reauthentication: 'Your verification code',
+  signup: 'Confirma tu correo — BeTek Radar IA',
+  invite: 'Te invitaron a BeTek Radar IA',
+  magiclink: 'Tu enlace de acceso — BeTek Radar IA',
+  recovery: 'Restablece tu contraseña — BeTek Radar IA',
+  email_change: 'Confirma tu nuevo correo — BeTek Radar IA',
+  reauthentication: 'Código de verificación — BeTek Radar IA',
 }
 
 // Template mapping
