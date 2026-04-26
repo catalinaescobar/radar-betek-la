@@ -964,11 +964,11 @@ export default function DiagnosticoIndividualPage() {
                 {pregunta.opciones.map((opcion, idx) => {
                   const label = String.fromCharCode(65 + idx); // A, B, C, D
                   const score = pregunta.scores?.[idx] ?? (idx + 1);
-                  const isSelected = respuestas[pregunta.id] === score;
+                  const isSelected = escenarioIdx[pregunta.id] === idx;
                   return (
                     <button
                       key={idx}
-                      onClick={() => handleAnswer(pregunta.id, score)}
+                      onClick={() => handleAnswer(pregunta.id, score, idx)}
                       className={`text-left p-4 rounded-lg border transition-all duration-200 ${
                         isSelected
                           ? 'border-primary bg-primary/10 text-foreground'
