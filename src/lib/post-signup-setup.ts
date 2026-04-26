@@ -42,12 +42,17 @@ export async function completePendingSignup(userId: string): Promise<{ ok: boole
     .maybeSingle();
 
   if (existing?.empresa_id) {
+    // Try to recover any pending org diagnostic for this returning user
+    await recoverPendingOrgDiagnostic(userId, existing.empresa_id);
     clearPendingSignup();
     return { ok: true };
   }
 
   const pending = getPendingSignup();
-  if (!pending) return { ok: true }; // nothing to do (e.g. invited collaborator)
+  if (!pending) {
+    // Returning user without empresa yet — still attempt diag recovery if empresa gets linked elsewhere
+    return { ok: true };
+  }
 
   try {
     const dominio = extraerDominio(pending.email);
@@ -83,50 +88,65 @@ export async function completePendingSignup(userId: string): Promise<{ ok: boole
     // 3. Assign admin role
     await supabase.rpc('assign_admin_empresa_role' as never);
 
-    // 4. Recover pending org diagnostico (check both legacy sessionStorage and new localStorage with 24h TTL)
-    const TWENTY_FOUR_H = 24 * 60 * 60 * 1000;
-    let pendienteDiag = sessionStorage.getItem('diagnostico_org_pendiente');
-    let fromLocal = false;
-    if (!pendienteDiag) {
-      const localPending = localStorage.getItem('betek_diagnostico_pendiente');
-      if (localPending) {
-        try {
-          const parsed = JSON.parse(localPending);
-          if (parsed?.timestamp && Date.now() - parsed.timestamp <= TWENTY_FOUR_H) {
-            pendienteDiag = localPending;
-            fromLocal = true;
-          } else {
-            localStorage.removeItem('betek_diagnostico_pendiente');
-          }
-        } catch {
-          localStorage.removeItem('betek_diagnostico_pendiente');
-        }
-      }
-    }
-    if (pendienteDiag) {
-      try {
-        const diagData = JSON.parse(pendienteDiag);
-        const { error: insertErr } = await supabase.from('diagnosticos_org').insert({
-          empresa_id: empresaId,
-          creado_por: userId,
-          respuestas: diagData.respuestas,
-          scores: diagData.scores ?? diagData.resultados?.dimensiones,
-          nivel: diagData.nivel ?? diagData.resultados?.nivel,
-        } as never);
-        if (!insertErr) {
-          sessionStorage.removeItem('diagnostico_org_pendiente');
-          if (fromLocal) localStorage.removeItem('betek_diagnostico_pendiente');
-        }
-        // If insertErr, leave the localStorage entry so the user can retry from /diagnostico
-      } catch (e) {
-        console.error('Error guardando diagnóstico pendiente:', e);
-      }
-    }
+    // 4. Recover pending org diagnostico
+    await recoverPendingOrgDiagnostic(userId, empresaId);
 
     clearPendingSignup();
     return { ok: true };
   } catch (e) {
     console.error('completePendingSignup error:', e);
     return { ok: false, error: e instanceof Error ? e.message : 'Error desconocido' };
+  }
+}
+
+/**
+ * Recover any pending organizational diagnostic stored locally (from a guest session)
+ * and persist it to the authenticated user's empresa. Idempotent and safe to call from
+ * both the signup-completion flow and the standard login flow.
+ */
+export async function recoverPendingOrgDiagnostic(
+  userId: string,
+  empresaId: string,
+): Promise<{ recovered: boolean }> {
+  const TWENTY_FOUR_H = 24 * 60 * 60 * 1000;
+  let pendienteDiag = sessionStorage.getItem('diagnostico_org_pendiente');
+  let fromLocal = false;
+  if (!pendienteDiag) {
+    const localPending = localStorage.getItem('betek_diagnostico_pendiente');
+    if (localPending) {
+      try {
+        const parsed = JSON.parse(localPending);
+        if (parsed?.timestamp && Date.now() - parsed.timestamp <= TWENTY_FOUR_H) {
+          pendienteDiag = localPending;
+          fromLocal = true;
+        } else {
+          localStorage.removeItem('betek_diagnostico_pendiente');
+        }
+      } catch {
+        localStorage.removeItem('betek_diagnostico_pendiente');
+      }
+    }
+  }
+  if (!pendienteDiag) return { recovered: false };
+
+  try {
+    const diagData = JSON.parse(pendienteDiag);
+    const { error: insertErr } = await supabase.from('diagnosticos_org').insert({
+      empresa_id: empresaId,
+      creado_por: userId,
+      respuestas: diagData.respuestas,
+      scores: diagData.scores ?? diagData.resultados?.dimensiones,
+      nivel: diagData.nivel ?? diagData.resultados?.nivel,
+    } as never);
+    if (insertErr) {
+      console.error('recoverPendingOrgDiagnostic insert error:', insertErr);
+      return { recovered: false };
+    }
+    sessionStorage.removeItem('diagnostico_org_pendiente');
+    if (fromLocal) localStorage.removeItem('betek_diagnostico_pendiente');
+    return { recovered: true };
+  } catch (e) {
+    console.error('recoverPendingOrgDiagnostic error:', e);
+    return { recovered: false };
   }
 }
