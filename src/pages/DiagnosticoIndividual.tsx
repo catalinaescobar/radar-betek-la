@@ -1190,7 +1190,7 @@ export default function DiagnosticoIndividualPage() {
               variant="outline"
               onClick={() => {
                 const msg = encodeURIComponent(`Hola BeTek,\n\nHice el diagnóstico de AI Fluency y obtuve ${scores.overall}/100 — nivel ${nivel.nivel}.\n\nQuiero saber cómo contratar el diagnóstico profundo para mi empresa.\n\nGracias.`);
-                window.open(`https://wa.me/573001234567?text=${msg}`, '_blank');
+                window.open(`https://wa.me/573003038108?text=${msg}`, '_blank');
               }}
             >
               Solicitar diagnóstico para mi empresa
