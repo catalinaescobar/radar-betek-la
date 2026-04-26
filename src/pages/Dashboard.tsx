@@ -85,6 +85,7 @@ export default function DashboardPage() {
   const [search, setSearch] = useState('');
   const [areaFilter, setAreaFilter] = useState('todos');
   const [estadoFilter, setEstadoFilter] = useState('todos');
+  const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>([]);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -552,6 +553,9 @@ export default function DashboardPage() {
             {lastDiag && lastScores ? (() => {
               const recommended = getProgramasRecomendados(lastScores);
               const worstLabels = getWorstDimLabels(lastScores);
+              const toggleCourse = (id: string) => {
+                setSelectedCourseIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+              };
               return (
                 <>
                   <div>
@@ -561,12 +565,21 @@ export default function DashboardPage() {
                     <p className="text-sm text-muted-foreground">
                       Basados en las brechas detectadas en su diagnóstico — dimensiones más bajas: {worstLabels.join(' y ')}
                     </p>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      Selecciona varios programas y cotízalos juntos.
+                    </p>
                   </div>
                   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {recommended.map(p => {
                       const matchDim = p.dimLabels.find(d => worstLabels.includes(d));
+                      const isSelected = selectedCourseIds.includes(p.id);
                       return (
-                        <div key={p.id} className="rounded-xl border border-border bg-card p-5 flex flex-col">
+                        <div
+                          key={p.id}
+                          className={`rounded-xl border bg-card p-5 flex flex-col transition-all ${
+                            isSelected ? 'border-primary ring-1 ring-primary/30' : 'border-border'
+                          }`}
+                        >
                           {matchDim && (
                             <span className="self-start text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary mb-2">
                               Recomendado para tu brecha en {matchDim}
@@ -582,16 +595,37 @@ export default function DashboardPage() {
                           <p className="text-sm text-muted-foreground mb-3 flex-1">{p.descripcion}</p>
                           <p className="text-xs text-muted-foreground mb-1">Duración: {p.duraciones.map(d => `${d}h`).join(' / ')}</p>
                           <p className="text-sm font-bold text-foreground mb-3">Desde {formatCOP(p.precioBase)} / grupo</p>
-                          <Button variant="outline" size="sm" onClick={() => navigate(`/cursos`)}>
-                            Cotizar ›
+                          <Button
+                            variant={isSelected ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => toggleCourse(p.id)}
+                          >
+                            {isSelected ? '✓ Seleccionado' : 'Agregar a cotización'}
                           </Button>
                         </div>
                       );
                     })}
                   </div>
-                  <div className="text-center pt-4">
-                    <p className="text-sm text-muted-foreground mb-3">¿Quieres ver todos los programas disponibles?</p>
-                    <Button variant="outline" onClick={() => navigate('/cursos')}>Ver catálogo completo ›</Button>
+                  <div className="sticky bottom-4 z-10 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-border bg-card/95 backdrop-blur p-4 shadow-lg">
+                    <p className="text-sm text-foreground">
+                      {selectedCourseIds.length === 0
+                        ? 'Selecciona uno o más programas para cotizar.'
+                        : `${selectedCourseIds.length} programa${selectedCourseIds.length > 1 ? 's' : ''} seleccionado${selectedCourseIds.length > 1 ? 's' : ''}.`}
+                    </p>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        onClick={() => navigate('/cursos')}
+                      >
+                        Ver catálogo completo
+                      </Button>
+                      <Button
+                        disabled={selectedCourseIds.length === 0}
+                        onClick={() => navigate('/cursos', { state: { selectedIds: selectedCourseIds, openCotizador: true } })}
+                      >
+                        Cotizar {selectedCourseIds.length > 0 ? `(${selectedCourseIds.length})` : ''} ›
+                      </Button>
+                    </div>
                   </div>
                 </>
               );

@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
 import { UserMenu } from '@/components/UserMenu';
@@ -14,6 +14,7 @@ import type { User } from '@supabase/supabase-js';
 
 export default function CursosPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [user, setUser] = useState<User | null>(null);
   const [userName, setUserName] = useState('');
   const [userEmail, setUserEmail] = useState('');
@@ -53,6 +54,21 @@ export default function CursosPage() {
       setUser(session?.user ?? null);
     });
     return () => subscription.unsubscribe();
+  }, []);
+
+  // Pre-seleccionar cursos venidos desde el dashboard y abrir el cotizador
+  useEffect(() => {
+    const state = location.state as { selectedIds?: string[]; openCotizador?: boolean } | null;
+    if (state?.selectedIds && state.selectedIds.length > 0) {
+      const valid = state.selectedIds.filter(id => PROGRAMAS.some(p => p.id === id));
+      if (valid.length > 0) {
+        setSelectedIds(prev => Array.from(new Set([...prev, ...valid])));
+      }
+      if (state.openCotizador) setCotizadorOpen(true);
+      // limpiar el state para que un refresh no vuelva a abrir
+      navigate(location.pathname, { replace: true, state: null });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const filtered = useMemo(() => {
