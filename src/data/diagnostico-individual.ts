@@ -133,7 +133,7 @@ export const PREGUNTAS_DIAG: PreguntaDiag[] = [
     id: 'DEL-L2',
     dimension: 'DEL',
     tipo: 'likert',
-    pregunta: 'Uso la IA como una herramienta de apoyo, sin reemplazar mi propio juicio ni mi responsabilidad sobre los resultados.',
+    pregunta: 'Cuando entrego trabajo apoyado en IA, hago ajustes o correcciones propias antes de enviarlo.',
     opciones: [],
   },
   {
@@ -184,14 +184,14 @@ export const PREGUNTAS_DIAG: PreguntaDiag[] = [
     id: 'DIS-L1',
     dimension: 'DIS',
     tipo: 'likert',
-    pregunta: 'Antes de usar o compartir información generada por IA, la verifico con fuentes confiables.',
+    pregunta: 'Cuando la IA menciona estadísticas o cita estudios, busco confirmar esos datos antes de usarlos.',
     opciones: [],
   },
   {
     id: 'DIS-L2',
     dimension: 'DIS',
     tipo: 'likert',
-    pregunta: 'Cuando la IA me da una respuesta, evalúo si puede contener errores, sesgos o información desactualizada.',
+    pregunta: 'Sé identificar señales de que una respuesta de IA puede ser incorrecta o desactualizada, aunque suene convincente.',
     opciones: [],
   },
   {
@@ -213,14 +213,14 @@ export const PREGUNTAS_DIAG: PreguntaDiag[] = [
     id: 'DIL-L1',
     dimension: 'DIL',
     tipo: 'likert',
-    pregunta: 'Evito ingresar información confidencial o datos sensibles de mi empresa en herramientas de IA públicas.',
+    pregunta: 'Antes de usar IA para trabajar con información de mi empresa, pienso si el contenido es apropiado para compartir con una herramienta externa.',
     opciones: [],
   },
   {
     id: 'DIL-L2',
     dimension: 'DIL',
     tipo: 'likert',
-    pregunta: 'Cuando entrego trabajo que desarrollé con ayuda de IA, lo comunico de forma transparente cuando es relevante.',
+    pregunta: 'En mi trabajo, indico cuando he usado IA para desarrollar un entregable o análisis.',
     opciones: [],
   },
   {
