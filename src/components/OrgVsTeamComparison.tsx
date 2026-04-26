@@ -114,7 +114,7 @@ export function OrgVsTeamComparison({ orgScores, indScores }: OrgVsTeamCompariso
     return (
       <div className="rounded-lg border border-border bg-card p-8 text-center space-y-3">
         <span className="text-3xl block">🔍</span>
-        <h3 className="font-heading text-lg font-bold text-foreground">Percepción directiva vs realidad del equipo</h3>
+        <h3 className="font-heading text-lg font-bold text-foreground">Brecha de percepción</h3>
         <p className="text-sm text-muted-foreground max-w-lg mx-auto">
           Invita a tu equipo para descubrir si la percepción del liderazgo coincide con las habilidades reales.
         </p>
