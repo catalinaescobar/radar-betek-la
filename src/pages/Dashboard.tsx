@@ -175,11 +175,40 @@ export default function DashboardPage() {
 
   // Team tab data
   const areas = Array.from(new Set(invitaciones.map(i => i.area).filter(Boolean) as string[])).sort();
-  const enrichedInvs = invitaciones.map(inv => {
+  const fromInvs = invitaciones.map(inv => {
     const estado = getEstadoColaborador(inv);
-    const match = diagInds.find(d => d.area === inv.area && inv.usada);
-    return { ...inv, estado, score: (match?.scores as any)?.overall as number | undefined };
+    const match = diagInds.find(d => d.completado_en && d.area === inv.area && inv.usada);
+    const fecha = match?.completado_en ?? inv.created_at;
+    return {
+      ...inv,
+      estado,
+      score: (match?.scores as any)?.overall as number | undefined,
+      fecha,
+      isOrphan: false,
+    };
   });
+  // Diagnósticos completados sin invitación asociada (link público sin identidad)
+  const matchedAreas = new Set(
+    invitaciones.filter(i => i.usada).map(i => i.area).filter(Boolean) as string[]
+  );
+  const orphans = diagInds
+    .filter(d => d.completado_en && !matchedAreas.has(d.area || ''))
+    .map(d => ({
+      id: `orphan-${d.id}`,
+      email: '—',
+      nombre: null as string | null,
+      area: d.area,
+      cargo: null,
+      token: '',
+      usada: true as boolean | null,
+      created_at: d.created_at,
+      expira_en: null,
+      estado: { label: 'Completado', icon: '✅', color: 'text-success' },
+      score: (d.scores as any)?.overall as number | undefined,
+      fecha: d.completado_en as string,
+      isOrphan: true,
+    }));
+  const enrichedInvs = [...fromInvs, ...orphans];
   const filteredInvs = enrichedInvs.filter(e => {
     if (search) {
       const q = search.toLowerCase();
