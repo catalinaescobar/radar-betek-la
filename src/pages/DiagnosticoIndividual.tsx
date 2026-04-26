@@ -365,6 +365,8 @@ export default function DiagnosticoIndividualPage() {
     if (saved) { try { const p = JSON.parse(saved); if (p.timestamp && Date.now() - p.timestamp < 24*60*60*1000) return p.respuestas || {}; } catch {} }
     return {};
   });
+  // Track scenario option index per question (scores can collide, so we can't infer from value)
+  const [escenarioIdx, setEscenarioIdx] = useState<Record<string, number>>({});
   // Profile answers
   const [perfilRespuestas, setPerfilRespuestas] = useState<Record<string, number | number[]>>({});
   const [currentPerfilQ, setCurrentPerfilQ] = useState(0);
