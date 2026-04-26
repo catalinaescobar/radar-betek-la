@@ -898,11 +898,22 @@ export default function DiagnosticoIndividualPage() {
         <main className="flex-1 flex items-center justify-center px-6 py-8">
           <div className="max-w-2xl w-full">
             {currentPerfilQ === 0 && (
-              <div className="rounded-lg border border-border bg-card p-4 mb-6">
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  Primero, 3 preguntas rápidas sobre tu experiencia con IA. No afectan tu puntaje.
-                </p>
-              </div>
+              <>
+                <div className="rounded-lg border border-border bg-muted/40 p-4 mb-4 flex items-start gap-3">
+                  <span aria-hidden className="text-base leading-none mt-0.5">🔒</span>
+                  <div className="text-sm text-muted-foreground leading-relaxed">
+                    <p className="font-medium text-foreground mb-1">Responde con honestidad</p>
+                    <p>
+                      No hay respuestas correctas ni incorrectas — solo tu experiencia real. Responder con honestidad hace que tu resultado sea más útil para ti y para tu empresa. Tu empresa podrá ver tu score general, pero nunca el detalle de cada respuesta individual.
+                    </p>
+                  </div>
+                </div>
+                <div className="rounded-lg border border-border bg-card p-4 mb-6">
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    Primero, 3 preguntas rápidas sobre tu experiencia con IA. No afectan tu puntaje.
+                  </p>
+                </div>
+              </>
             )}
 
             <ProfileQuestion
