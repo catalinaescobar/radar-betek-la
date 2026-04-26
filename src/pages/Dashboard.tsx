@@ -193,10 +193,10 @@ export default function DashboardPage() {
   );
   const orphans = diagInds
     .filter(d => d.completado_en && !matchedAreas.has(d.area || ''))
-    .map(d => ({
+    .map((d: any) => ({
       id: `orphan-${d.id}`,
-      email: '—',
-      nombre: null as string | null,
+      email: d.email || '—',
+      nombre: d.nombre || null,
       area: d.area,
       cargo: null,
       token: '',
@@ -206,7 +206,7 @@ export default function DashboardPage() {
       estado: { label: 'Completado', icon: '✅', color: 'text-success' },
       score: (d.scores as any)?.overall as number | undefined,
       fecha: d.completado_en as string,
-      isOrphan: true,
+      isOrphan: !d.nombre && !d.email,
     }));
   const enrichedInvs = [...fromInvs, ...orphans];
   const filteredInvs = enrichedInvs.filter(e => {
