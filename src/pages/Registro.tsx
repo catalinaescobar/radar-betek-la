@@ -119,7 +119,44 @@ export default function RegistroPage() {
           <p className="text-muted-foreground">Crea tu cuenta para diagnosticar la preparación de IA de tu equipo</p>
         </div>
 
-        {dominioBloqueado ? (
+        {correoYaRegistrado ? (
+          <div className="rounded-lg bg-card p-6 border border-border space-y-4">
+            <div className="text-center">
+              <span className="text-3xl mb-3 block">👋</span>
+              <h2 className="text-lg font-bold text-foreground mb-2">
+                ¡Ya tienes una cuenta con nosotros!
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                El correo <span className="font-semibold text-foreground">{correoYaRegistrado}</span> ya está registrado en Radar IA.
+                No te preocupes, te ayudamos a entrar.
+              </p>
+            </div>
+
+            <Button
+              className="w-full"
+              size="lg"
+              onClick={() => navigate('/login', { state: { email: correoYaRegistrado } })}
+            >
+              Iniciar sesión ›
+            </Button>
+
+            <Button
+              className="w-full"
+              variant="outline"
+              size="lg"
+              onClick={() => navigate('/login', { state: { email: correoYaRegistrado, mode: 'forgot' } })}
+            >
+              No recuerdo mi contraseña — recuperarla
+            </Button>
+
+            <button
+              onClick={() => setCorreoYaRegistrado(null)}
+              className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              ← Usar otro correo
+            </button>
+          </div>
+        ) : dominioBloqueado ? (
           <div className="rounded-lg bg-card p-6 border border-border space-y-4">
             <div className="text-center">
               <span className="text-3xl mb-3 block">🏢</span>
