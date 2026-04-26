@@ -62,16 +62,83 @@ export default function DiagnosticoPage() {
           const { data: empresa } = await supabase.from('empresas').select('nombre').eq('id', perfil.empresa_id).single();
           empresaNombre = empresa?.nombre || '';
         }
-        setAuthUserData({
+        const userData = {
           nombre: perfil?.nombre || session.user.email || '',
           correo: session.user.email || '',
           empresa: empresaNombre,
           empresaId,
-        });
+        };
+        setAuthUserData(userData);
+
+        // Try restore pending diagnostic saved before signup redirect
+        await restorePendingDiagnostic(session.user.id, empresaId);
       }
     };
+
+    const restorePendingDiagnostic = async (userId: string, empresaId: string | null) => {
+      const TWENTY_FOUR_H = 24 * 60 * 60 * 1000;
+      const raw = localStorage.getItem('betek_diagnostico_pendiente');
+      if (!raw) return;
+      let datos: {
+        respuestas?: Record<string, number>;
+        resultados?: { dimensiones: Record<string, number>; overall: number; nivel: string };
+        scores?: Record<string, number> & { overall?: number };
+        nivel?: string;
+        timestamp?: number;
+      };
+      try {
+        datos = JSON.parse(raw);
+      } catch {
+        localStorage.removeItem('betek_diagnostico_pendiente');
+        return;
+      }
+      if (!datos.timestamp || Date.now() - datos.timestamp > TWENTY_FOUR_H) {
+        localStorage.removeItem('betek_diagnostico_pendiente');
+        return;
+      }
+
+      const dimensiones = datos.resultados?.dimensiones
+        ?? (datos.scores ? Object.fromEntries(Object.entries(datos.scores).filter(([k]) => k !== 'overall')) as Record<string, number> : null);
+      const overall = datos.resultados?.overall ?? datos.scores?.overall;
+      const nivel = datos.resultados?.nivel ?? datos.nivel;
+      const respuestas = datos.respuestas ?? {};
+
+      if (!dimensiones || overall === undefined || !nivel) {
+        localStorage.removeItem('betek_diagnostico_pendiente');
+        return;
+      }
+
+      // Show results immediately from cache (no red error, no re-do)
+      setRespuestas(respuestas);
+      setScores({ dimensiones, overall, nivel } as ReturnType<typeof calcularScores>);
+      setPhase('resultado');
+
+      // Try to persist to backend in background
+      try {
+        const { error } = await supabase.from('diagnosticos_org').insert({
+          empresa_id: empresaId,
+          creado_por: userId,
+          respuestas,
+          scores: { ...dimensiones, overall },
+          nivel,
+        } as never);
+        if (error) {
+          toast({
+            title: 'No pudimos guardar tu diagnóstico',
+            description: 'Tus resultados están visibles. Intentaremos guardarlos de nuevo más tarde.',
+          });
+        } else {
+          localStorage.removeItem('betek_diagnostico_pendiente');
+          sessionStorage.removeItem('diagnostico_org_pendiente');
+          toast({ title: '¡Diagnóstico guardado!', description: 'Resultados almacenados en tu cuenta.' });
+        }
+      } catch (e) {
+        logError('Diagnostico.restorePending.insert', e);
+      }
+    };
+
     checkAuth();
-  }, []);
+  }, [toast]);
 
   const pregunta = PREGUNTAS[currentQ];
   const dimActual = pregunta ? DIMENSIONES[pregunta.dimension] : null;
@@ -579,12 +646,22 @@ export default function DiagnosticoPage() {
                 <Button
                   size="lg"
                   onClick={() => {
-                    sessionStorage.setItem('diagnostico_org_pendiente', JSON.stringify({
+                    const payload = {
                       respuestas,
+                      resultados: {
+                        dimensiones: scores.dimensiones,
+                        overall: scores.overall,
+                        nivel: scores.nivel,
+                      },
                       scores: { ...scores.dimensiones, overall: scores.overall },
                       nivel: scores.nivel,
                       empresa: contacto.empresa,
-                    }));
+                      timestamp: Date.now(),
+                    };
+                    // Persist in BOTH stores: sessionStorage for same-tab flow,
+                    // localStorage with timestamp survives auth redirects (24h TTL).
+                    sessionStorage.setItem('diagnostico_org_pendiente', JSON.stringify(payload));
+                    localStorage.setItem('betek_diagnostico_pendiente', JSON.stringify(payload));
                     navigate('/registro', { state: { nombre: contacto.nombre, correo: contacto.correo } });
                   }}
                   style={{ backgroundColor: '#6C46EB' }}
