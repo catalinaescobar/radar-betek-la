@@ -19,6 +19,8 @@ export default function RegistroPage() {
   const [loading, setLoading] = useState(false);
   const [dominioBloqueado, setDominioBloqueado] = useState<VerificacionDominio | null>(null);
   const [correoYaRegistrado, setCorreoYaRegistrado] = useState<string | null>(null);
+  const [signupExitoso, setSignupExitoso] = useState<string | null>(null);
+  const [reenviando, setReenviando] = useState(false);
   const [showSoporte, setShowSoporte] = useState(false);
   const [soporteMensaje, setSoporteMensaje] = useState('');
   const [soporteEnviado, setSoporteEnviado] = useState(false);
