@@ -114,7 +114,7 @@ export function OrgVsTeamComparison({ orgScores, indScores }: OrgVsTeamCompariso
     return (
       <div className="rounded-lg border border-border bg-card p-8 text-center space-y-3">
         <span className="text-3xl block">🔍</span>
-        <h3 className="font-heading text-lg font-bold text-foreground">Percepción directiva vs realidad del equipo</h3>
+        <h3 className="font-heading text-lg font-bold text-foreground">Brecha de percepción</h3>
         <p className="text-sm text-muted-foreground max-w-lg mx-auto">
           Invita a tu equipo para descubrir si la percepción del liderazgo coincide con las habilidades reales.
         </p>
@@ -126,11 +126,9 @@ export function OrgVsTeamComparison({ orgScores, indScores }: OrgVsTeamCompariso
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h3 className="font-heading text-lg font-bold text-foreground">Percepción directiva vs realidad del equipo</h3>
+        <h3 className="font-heading text-lg font-bold text-foreground">Brecha de percepción</h3>
         <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-          El diagnóstico organizacional muestra cómo percibe el liderazgo el nivel de la empresa.
-          Los diagnósticos individuales muestran las habilidades reales del equipo.
-          La diferencia entre ambos es el insight más valioso.
+          La diferencia entre lo que la dirección percibe y lo que el equipo realmente mide. Este es el insight más estratégico del diagnóstico.
         </p>
       </div>
 
