@@ -508,13 +508,6 @@ export default function DashboardPage() {
                     </table>
                   </div>
                 </div>
-                {/* Org vs Team Comparison */}
-                {lastScores && (
-                  <OrgVsTeamComparison
-                    orgScores={lastScores}
-                    indScores={diagInds.filter(d => d.scores).map(d => d.scores as Record<string, number>)}
-                  />
-                )}
               </>
             ) : (
               /* Empty state */
