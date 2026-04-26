@@ -536,7 +536,30 @@ export default function DashboardPage() {
         )}
 
         {/* ═══════════════════════════════════════════ */}
-        {/* TAB 3 — Cursos recomendados                */}
+        {/* TAB 3 — Brecha de percepción               */}
+        {/* ═══════════════════════════════════════════ */}
+        {activeTab === 'brecha' && (
+          <div className="space-y-6">
+            {lastScores ? (
+              <OrgVsTeamComparison
+                orgScores={lastScores}
+                indScores={diagInds.filter(d => d.scores).map(d => d.scores as Record<string, number>)}
+              />
+            ) : (
+              <div className="rounded-lg bg-card p-12 border border-border text-center space-y-3">
+                <span className="text-4xl block">🔍</span>
+                <p className="text-foreground font-medium">Aún no hay diagnóstico organizacional</p>
+                <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                  Completa el diagnóstico de la empresa para visualizar la brecha entre la percepción directiva y la realidad del equipo.
+                </p>
+                <Button onClick={() => navigate('/diagnostico')}>+ Hacer diagnóstico</Button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ═══════════════════════════════════════════ */}
+        {/* TAB 4 — Cursos recomendados                */}
         {/* ═══════════════════════════════════════════ */}
         {activeTab === 'cursos' && (
           <div className="space-y-6">
