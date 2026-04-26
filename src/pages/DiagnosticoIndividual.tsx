@@ -772,6 +772,7 @@ export default function DiagnosticoIndividualPage() {
                 <div>
                   <label className="text-sm font-medium text-foreground mb-1 block">Correo corporativo *</label>
                   <Input type="email" value={identityData.email} onChange={e => setIdentityData(d => ({ ...d, email: e.target.value }))} placeholder="tu@empresa.com" />
+                  <p className="text-xs text-muted-foreground mt-1">📩 Te enviaremos tus resultados a este correo al finalizar.</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-foreground mb-1 block">Área / Departamento *</label>
