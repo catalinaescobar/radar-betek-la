@@ -625,6 +625,9 @@ export default function DiagnosticoPage() {
               <div>
                 <label className="text-sm text-muted-foreground mb-1 block">Correo corporativo *</label>
                 <Input required type="email" value={contacto.correo} onChange={e => setContacto(p => ({ ...p, correo: e.target.value }))} placeholder="tu@empresa.com" />
+                <p className="text-xs text-muted-foreground mt-1">
+                  📩 A este correo enviaremos tu informe completo con resultados y recomendaciones.
+                </p>
               </div>
               <div>
                 <label className="text-sm text-muted-foreground mb-1 block">Empresa *</label>
