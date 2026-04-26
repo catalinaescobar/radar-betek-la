@@ -7,11 +7,13 @@ export function getPasswordCriteria(password: string) {
     minLength: password.length >= 8,
     hasNumber: /\d/.test(password),
     hasUppercase: /[A-Z]/.test(password),
+    hasSpecial: /[!@#$%^&*()_+\-=\[\]{}|;':",./<>?`~\\]/.test(password),
   };
 }
 
 export function isPasswordValid(password: string) {
   const c = getPasswordCriteria(password);
+  // hasSpecial es solo sugerencia visual, no bloquea el registro
   return c.minLength && c.hasNumber && c.hasUppercase;
 }
 
@@ -46,6 +48,9 @@ export function PasswordStrength({ password }: PasswordStrengthProps) {
         </li>
         <li className={criteria.hasUppercase ? 'text-[#00C98D]' : ''}>
           {criteria.hasUppercase ? '✓' : '○'} Al menos 1 mayúscula
+        </li>
+        <li className={criteria.hasSpecial ? 'text-[#00C98D]' : ''}>
+          {criteria.hasSpecial ? '✓' : '○'} Un carácter especial (!@#...) — sugerido
         </li>
       </ul>
     </div>
