@@ -439,9 +439,12 @@ export default function DiagnosticoIndividualPage() {
     return null;
   }, [resultados, phase]);
 
-  const handleAnswer = (questionId: string, value: number) => {
+  const handleAnswer = (questionId: string, value: number, escenarioOptionIdx?: number) => {
     const newResp = { ...respuestas, [questionId]: value };
     setRespuestas(newResp);
+    if (escenarioOptionIdx !== undefined) {
+      setEscenarioIdx(prev => ({ ...prev, [questionId]: escenarioOptionIdx }));
+    }
 
     if (currentQ < PREGUNTAS_DIAG.length - 1) {
       setTimeout(() => setCurrentQ(c => c + 1), 300);
