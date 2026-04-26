@@ -67,7 +67,7 @@ function UpsellBlock({ feature, planName }: { feature: string; planName: string 
   );
 }
 
-type TabId = 'empresa' | 'equipo' | 'cursos';
+type TabId = 'empresa' | 'equipo' | 'brecha' | 'cursos';
 
 export default function DashboardPage() {
   const [user, setUser] = useState<User | null>(null);
