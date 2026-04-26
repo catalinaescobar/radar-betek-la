@@ -29,6 +29,7 @@ export default function RegistroPage() {
     e.preventDefault();
     setLoading(true);
     setDominioBloqueado(null);
+    setCorreoYaRegistrado(null);
 
     try {
       // 1. Verificar dominio antes de signup
