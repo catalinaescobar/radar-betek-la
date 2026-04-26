@@ -453,6 +453,56 @@ export default function DiagnosticoIndividualPage() {
     }
   };
 
+  const sendResultadosEmail = async (
+    finalResp: Record<string, number>,
+    identity: { nombre: string; email: string; area: string },
+  ) => {
+    try {
+      const email = identity.email.trim();
+      if (!email) return;
+      const scores = calcularScoresInd(finalResp);
+      const nivel = getNivelInd(scores.overall);
+      const dimensiones = DIMENSIONES_IND.map(d => ({
+        id: d.id,
+        nombre: d.nombre,
+        score: scores.dimensiones[d.id] ?? 0,
+      }));
+      // Lowest dimension + insight
+      const sorted = [...dimensiones].sort((a, b) => a.score - b.score);
+      const weak = sorted[0];
+      const insightMap: Record<string, string> = {
+        DEL: 'Trabaja en identificar mejor qué tareas puedes delegar a la IA y cuáles requieren tu criterio.',
+        DES: 'Practica dar instrucciones más específicas y contextualizadas a la IA.',
+        DIS: 'Desarrolla el hábito de verificar y cuestionar lo que la IA te entrega antes de usarlo.',
+        DIL: 'Fortalece tus prácticas de privacidad, ética y transparencia en tu uso de IA.',
+      };
+      const dimensionMasBaja = weak ? {
+        nombre: weak.nombre,
+        score: weak.score,
+        insight: insightMap[weak.id] ?? '',
+      } : undefined;
+      const idempotencyKey = `diag-ind-${email.toLowerCase()}-${Math.floor(Date.now() / 1000)}`;
+      await supabase.functions.invoke('send-transactional-email', {
+        body: {
+          templateName: 'diagnostico-individual-resultados',
+          recipientEmail: email,
+          idempotencyKey,
+          templateData: {
+            nombre: identity.nombre.trim() || 'Colaborador',
+            scoreGeneral: scores.overall,
+            nivel: nivel.nivel,
+            nivelFrase: nivel.frase,
+            dimensiones,
+            dimensionMasBaja,
+            resultadosUrl: `${window.location.origin}/diagnostico-individual`,
+          },
+        },
+      });
+    } catch (err) {
+      console.warn('No se pudo enviar email de resultados:', err);
+    }
+  };
+
   const saveToSupabase = async (finalResp: Record<string, number>, empresaId: string) => {
     const scores = calcularScoresInd(finalResp);
     try {
