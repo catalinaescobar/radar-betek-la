@@ -65,20 +65,11 @@ export function OrgVsTeamComparison({ orgScores, indScores }: OrgVsTeamCompariso
   // We show org dimensions on org radar, and ind dimensions on team radar
   const teamData = useMemo(() => {
     if (!hasIndividuals) return [];
-    const indDimNames: Record<string, string> = {
-      HDB: 'Habilidades Digitales',
-      DIA: 'Datos & IA',
-      ADP: 'Adaptabilidad',
-      LID: 'Liderazgo Digital',
-      TEC: 'Habilidades Técnicas',
-    };
-    return Object.entries(teamAvg)
-      .filter(([key]) => key !== 'overall')
-      .map(([key, score]) => ({
-        dimension: indDimNames[key] || key,
-        score,
-        fullMark: 100,
-      }));
+    return IND_DIMENSIONS.map(({ key, label }) => ({
+      dimension: label,
+      score: teamAvg[key] ?? 0,
+      fullMark: 100,
+    }));
   }, [teamAvg, hasIndividuals]);
 
   // Generate insights — compare conceptual overlaps
