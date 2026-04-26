@@ -51,8 +51,10 @@ export default function RegistroPage() {
         whatsapp: form.whatsapp,
       });
 
-      // 3. Crear cuenta (auto-confirm activo: la sesión queda iniciada de inmediato)
-      const { data, error } = await supabase.auth.signUp({
+      // 3. Crear cuenta — Supabase enviará correo de verificación.
+      // El setup de empresa/perfil/rol se ejecutará automáticamente en el primer login
+      // (ver Login.tsx → completePendingSignup), porque sin sesión RLS bloquea los inserts.
+      const { error } = await supabase.auth.signUp({
         email: form.email,
         password: form.password,
         options: {
@@ -63,19 +65,8 @@ export default function RegistroPage() {
 
       if (error) throw error;
 
-      // 4. Completar setup (empresa, perfil, rol) inmediatamente
-      if (data.user) {
-        const result = await completePendingSignup(data.user.id);
-        if (!result.ok) {
-          toast({
-            title: 'Cuenta creada con advertencia',
-            description: 'Hubo un problema configurando tu empresa. Contacta a soporte: ingrid.espitia@betek.la',
-            variant: 'destructive',
-          });
-        }
-      }
-
-      navigate('/dashboard');
+      // 4. Mostrar pantalla intermedia: revisa tu correo
+      setSignupExitoso(form.email);
     } catch (err: unknown) {
       logError('Registro.handleSubmit', err);
       const e = err as { message?: string };
