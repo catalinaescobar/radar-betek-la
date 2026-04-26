@@ -73,8 +73,11 @@ export default function LoginPage() {
       navigate('/dashboard');
     } catch (err: unknown) {
       const raw = err instanceof Error ? err.message : 'Error al iniciar sesión';
-      if (raw.includes('Email not confirmed')) setNeedsConfirm(true);
-      toast({ title: 'Error', description: translateError(raw), variant: 'destructive' });
+      if (raw.includes('Email not confirmed')) {
+        setNeedsConfirm(true);
+      } else {
+        toast({ title: 'Error', description: translateError(raw), variant: 'destructive' });
+      }
     } finally {
       setLoading(false);
     }
@@ -122,12 +125,15 @@ export default function LoginPage() {
             </Button>
 
             {needsConfirm && (
-              <div className="rounded-md border border-border bg-muted/30 p-3 space-y-2">
+              <div className="rounded-md border border-warning/30 bg-warning/5 p-4 space-y-3 text-center">
+                <span className="text-2xl block">✉️</span>
+                <h3 className="text-sm font-bold text-foreground">Falta verificar tu correo</h3>
                 <p className="text-xs text-muted-foreground">
-                  Aún no has confirmado tu correo. Revisa tu bandeja o reenvía el correo de confirmación.
+                  Haz clic en el enlace que te enviamos a{' '}
+                  <span className="font-semibold text-foreground">{email}</span> para activar tu cuenta.
                 </p>
                 <Button type="button" variant="outline" size="sm" className="w-full" onClick={handleResend} disabled={resending}>
-                  {resending ? 'Reenviando...' : 'Reenviar correo de confirmación'}
+                  {resending ? 'Reenviando...' : 'Reenviar correo de verificación'}
                 </Button>
               </div>
             )}

@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { PasswordStrength, isPasswordValid } from '@/components/PasswordStrength';
 import { PolicyNotice } from '@/components/AppFooter';
 import { safeErrorMessage, logError } from '@/lib/safe-error';
-import { savePendingSignup, completePendingSignup } from '@/lib/post-signup-setup';
+import { savePendingSignup } from '@/lib/post-signup-setup';
 
 export default function RegistroPage() {
   const location = useLocation();
@@ -19,6 +19,8 @@ export default function RegistroPage() {
   const [loading, setLoading] = useState(false);
   const [dominioBloqueado, setDominioBloqueado] = useState<VerificacionDominio | null>(null);
   const [correoYaRegistrado, setCorreoYaRegistrado] = useState<string | null>(null);
+  const [signupExitoso, setSignupExitoso] = useState<string | null>(null);
+  const [reenviando, setReenviando] = useState(false);
   const [showSoporte, setShowSoporte] = useState(false);
   const [soporteMensaje, setSoporteMensaje] = useState('');
   const [soporteEnviado, setSoporteEnviado] = useState(false);
@@ -49,8 +51,10 @@ export default function RegistroPage() {
         whatsapp: form.whatsapp,
       });
 
-      // 3. Crear cuenta (auto-confirm activo: la sesión queda iniciada de inmediato)
-      const { data, error } = await supabase.auth.signUp({
+      // 3. Crear cuenta — Supabase enviará correo de verificación.
+      // El setup de empresa/perfil/rol se ejecutará automáticamente en el primer login
+      // (ver Login.tsx → completePendingSignup), porque sin sesión RLS bloquea los inserts.
+      const { error } = await supabase.auth.signUp({
         email: form.email,
         password: form.password,
         options: {
@@ -61,19 +65,8 @@ export default function RegistroPage() {
 
       if (error) throw error;
 
-      // 4. Completar setup (empresa, perfil, rol) inmediatamente
-      if (data.user) {
-        const result = await completePendingSignup(data.user.id);
-        if (!result.ok) {
-          toast({
-            title: 'Cuenta creada con advertencia',
-            description: 'Hubo un problema configurando tu empresa. Contacta a soporte: ingrid.espitia@betek.la',
-            variant: 'destructive',
-          });
-        }
-      }
-
-      navigate('/dashboard');
+      // 4. Mostrar pantalla intermedia: revisa tu correo
+      setSignupExitoso(form.email);
     } catch (err: unknown) {
       logError('Registro.handleSubmit', err);
       const e = err as { message?: string };
@@ -90,6 +83,24 @@ export default function RegistroPage() {
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleReenviarVerificacion = async () => {
+    if (!signupExitoso) return;
+    setReenviando(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: signupExitoso,
+        options: { emailRedirectTo: window.location.origin + '/login' },
+      });
+      if (error) throw error;
+      toast({ title: 'Correo reenviado', description: 'Revisa tu bandeja de entrada o spam.' });
+    } catch (err) {
+      toast({ title: 'No se pudo reenviar', description: safeErrorMessage(err, 'Intenta de nuevo en unos minutos.'), variant: 'destructive' });
+    } finally {
+      setReenviando(false);
     }
   };
 
@@ -119,7 +130,27 @@ export default function RegistroPage() {
           <p className="text-muted-foreground">Crea tu cuenta para diagnosticar la preparación de IA de tu equipo</p>
         </div>
 
-        {correoYaRegistrado ? (
+        {signupExitoso ? (
+          <div className="rounded-lg bg-card p-6 border border-border space-y-4 text-center">
+            <span className="text-4xl block">✉️</span>
+            <h2 className="text-lg font-bold text-foreground">Revisa tu correo</h2>
+            <p className="text-sm text-muted-foreground">
+              Te enviamos un enlace de verificación a{' '}
+              <span className="font-semibold text-foreground">{signupExitoso}</span>.
+              Haz clic en él para activar tu cuenta y acceder a tu diagnóstico.
+            </p>
+            <p className="text-xs text-muted-foreground">¿No lo ves? Revisa tu carpeta de spam.</p>
+            <Button className="w-full" size="lg" variant="outline" onClick={handleReenviarVerificacion} disabled={reenviando}>
+              {reenviando ? 'Reenviando...' : 'Reenviar correo de verificación'}
+            </Button>
+            <button
+              onClick={() => navigate('/login', { state: { email: signupExitoso } })}
+              className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Ya verifiqué mi correo — iniciar sesión
+            </button>
+          </div>
+        ) : correoYaRegistrado ? (
           <div className="rounded-lg bg-card p-6 border border-border space-y-4">
             <div className="text-center">
               <span className="text-3xl mb-3 block">👋</span>
