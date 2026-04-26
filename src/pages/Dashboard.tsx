@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { RadarChart } from '@/components/RadarChart';
 import { ScoreRing } from '@/components/ScoreRing';
-import { OrgVsTeamComparison } from '@/components/OrgVsTeamComparison';
+import { AlineacionOrgEquipo } from '@/components/AlineacionOrgEquipo';
 import { DimensionCard } from '@/components/DimensionCard';
 import { DIMENSIONES } from '@/data/diagnostico-preguntas';
 import { getProgramasRecomendados, getWorstDimLabels, formatCOP, type Programa } from '@/data/programas';
@@ -294,7 +294,7 @@ export default function DashboardPage() {
             👥 Diagnósticos del equipo
           </button>
           <button style={tabStyle(activeTab === 'brecha')} onClick={() => setActiveTab('brecha')}>
-            🔍 Brecha de percepción
+            🎯 Alineación Org-Equipo
           </button>
           <button style={tabStyle(activeTab === 'cursos')} onClick={() => setActiveTab('cursos')}>
             🎓 Cursos recomendados
@@ -536,25 +536,15 @@ export default function DashboardPage() {
         )}
 
         {/* ═══════════════════════════════════════════ */}
-        {/* TAB 3 — Brecha de percepción               */}
+        {/* TAB 3 — Alineación Org-Equipo              */}
         {/* ═══════════════════════════════════════════ */}
         {activeTab === 'brecha' && (
           <div className="space-y-6">
-            {lastScores ? (
-              <OrgVsTeamComparison
-                orgScores={lastScores}
-                indScores={diagInds.filter(d => d.scores).map(d => d.scores as Record<string, number>)}
-              />
-            ) : (
-              <div className="rounded-lg bg-card p-12 border border-border text-center space-y-3">
-                <span className="text-4xl block">🔍</span>
-                <p className="text-foreground font-medium">Aún no hay diagnóstico organizacional</p>
-                <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                  Completa el diagnóstico de la empresa para visualizar la brecha entre la percepción directiva y la realidad del equipo.
-                </p>
-                <Button onClick={() => navigate('/diagnostico')}>+ Hacer diagnóstico</Button>
-              </div>
-            )}
+            <AlineacionOrgEquipo
+              orgScores={lastScores ?? null}
+              indScores={diagInds.filter(d => d.scores).map(d => d.scores as Record<string, number>)}
+              shareableLink={shareableLink}
+            />
           </div>
         )}
 
