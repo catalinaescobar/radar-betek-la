@@ -42,12 +42,17 @@ export async function completePendingSignup(userId: string): Promise<{ ok: boole
     .maybeSingle();
 
   if (existing?.empresa_id) {
+    // Try to recover any pending org diagnostic for this returning user
+    await recoverPendingOrgDiagnostic(userId, existing.empresa_id);
     clearPendingSignup();
     return { ok: true };
   }
 
   const pending = getPendingSignup();
-  if (!pending) return { ok: true }; // nothing to do (e.g. invited collaborator)
+  if (!pending) {
+    // Returning user without empresa yet — still attempt diag recovery if empresa gets linked elsewhere
+    return { ok: true };
+  }
 
   try {
     const dominio = extraerDominio(pending.email);
