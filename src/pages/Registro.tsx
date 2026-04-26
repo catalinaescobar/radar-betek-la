@@ -130,7 +130,27 @@ export default function RegistroPage() {
           <p className="text-muted-foreground">Crea tu cuenta para diagnosticar la preparación de IA de tu equipo</p>
         </div>
 
-        {correoYaRegistrado ? (
+        {signupExitoso ? (
+          <div className="rounded-lg bg-card p-6 border border-border space-y-4 text-center">
+            <span className="text-4xl block">✉️</span>
+            <h2 className="text-lg font-bold text-foreground">Revisa tu correo</h2>
+            <p className="text-sm text-muted-foreground">
+              Te enviamos un enlace de verificación a{' '}
+              <span className="font-semibold text-foreground">{signupExitoso}</span>.
+              Haz clic en él para activar tu cuenta y acceder a tu diagnóstico.
+            </p>
+            <p className="text-xs text-muted-foreground">¿No lo ves? Revisa tu carpeta de spam.</p>
+            <Button className="w-full" size="lg" variant="outline" onClick={handleReenviarVerificacion} disabled={reenviando}>
+              {reenviando ? 'Reenviando...' : 'Reenviar correo de verificación'}
+            </Button>
+            <button
+              onClick={() => navigate('/login', { state: { email: signupExitoso } })}
+              className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Ya verifiqué mi correo — iniciar sesión
+            </button>
+          </div>
+        ) : correoYaRegistrado ? (
           <div className="rounded-lg bg-card p-6 border border-border space-y-4">
             <div className="text-center">
               <span className="text-3xl mb-3 block">👋</span>
