@@ -461,6 +461,8 @@ export default function DiagnosticoIndividualPage() {
         respuestas: JSON.parse(JSON.stringify({ ...finalResp, perfil: perfilRespuestas })),
         scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall })),
         area: identityData.area.trim() || null,
+        nombre: identityData.nombre.trim() || null,
+        email: identityData.email.trim() || null,
         completado_en: new Date().toISOString(),
       } as any]);
       
