@@ -56,6 +56,21 @@ export default function CursosPage() {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Pre-seleccionar cursos venidos desde el dashboard y abrir el cotizador
+  useEffect(() => {
+    const state = location.state as { selectedIds?: string[]; openCotizador?: boolean } | null;
+    if (state?.selectedIds && state.selectedIds.length > 0) {
+      const valid = state.selectedIds.filter(id => PROGRAMAS.some(p => p.id === id));
+      if (valid.length > 0) {
+        setSelectedIds(prev => Array.from(new Set([...prev, ...valid])));
+      }
+      if (state.openCotizador) setCotizadorOpen(true);
+      // limpiar el state para que un refresh no vuelva a abrir
+      navigate(location.pathname, { replace: true, state: null });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const filtered = useMemo(() => {
     return PROGRAMAS.filter(p => lineaFilter === 'Todas' || p.linea === lineaFilter);
   }, [lineaFilter]);
