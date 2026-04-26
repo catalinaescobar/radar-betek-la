@@ -527,6 +527,8 @@ export default function DiagnosticoIndividualPage() {
       } else if (token) {
         await supabase.from('invitaciones').update({ usada: true } as never).eq('token', token);
       }
+      // Fire-and-forget email send
+      sendResultadosEmail(finalResp, identityData);
       return true;
     } catch (err) {
       console.error('Error saving diagnostico:', err);
