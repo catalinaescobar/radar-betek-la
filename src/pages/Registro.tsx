@@ -18,6 +18,7 @@ export default function RegistroPage() {
   const [form, setForm] = useState({ email: prefill.correo || '', password: '', nombre: prefill.nombre || '', empresa: '', cargo: '', whatsapp: '+57 ' });
   const [loading, setLoading] = useState(false);
   const [dominioBloqueado, setDominioBloqueado] = useState<VerificacionDominio | null>(null);
+  const [correoYaRegistrado, setCorreoYaRegistrado] = useState<string | null>(null);
   const [showSoporte, setShowSoporte] = useState(false);
   const [soporteMensaje, setSoporteMensaje] = useState('');
   const [soporteEnviado, setSoporteEnviado] = useState(false);
