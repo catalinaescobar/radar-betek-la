@@ -51,7 +51,7 @@ const DiagnosticoResultadosEmail = ({
   return (
     <Html lang="es" dir="ltr">
       <Head />
-      <Preview>Tu resultado: {scoreGeneral}/100 — nivel {nivel}</Preview>
+      <Preview>{`Tu resultado: ${scoreGeneral}/100 — nivel ${nivel}`}</Preview>
       <Body style={main}>
         <Container style={container}>
           <Section style={brand}>
