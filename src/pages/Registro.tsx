@@ -76,7 +76,18 @@ export default function RegistroPage() {
       navigate('/dashboard');
     } catch (err: unknown) {
       logError('Registro.handleSubmit', err);
-      toast({ title: 'Error', description: safeErrorMessage(err, 'No se pudo crear la cuenta. Inténtalo de nuevo.'), variant: 'destructive' });
+      const e = err as { message?: string };
+      const msg = (e?.message || '').toLowerCase();
+      const yaRegistrado =
+        msg.includes('user already registered') ||
+        msg.includes('already registered') ||
+        msg.includes('email address is already') ||
+        msg.includes('already been registered');
+      if (yaRegistrado) {
+        setCorreoYaRegistrado(form.email);
+      } else {
+        toast({ title: 'Error', description: safeErrorMessage(err, 'No se pudo crear la cuenta. Inténtalo de nuevo.'), variant: 'destructive' });
+      }
     } finally {
       setLoading(false);
     }
