@@ -18,6 +18,7 @@ export default function RegistroPage() {
   const [form, setForm] = useState({ email: prefill.correo || '', password: '', nombre: prefill.nombre || '', empresa: '', cargo: '', whatsapp: '+57 ' });
   const [loading, setLoading] = useState(false);
   const [dominioBloqueado, setDominioBloqueado] = useState<VerificacionDominio | null>(null);
+  const [correoYaRegistrado, setCorreoYaRegistrado] = useState<string | null>(null);
   const [showSoporte, setShowSoporte] = useState(false);
   const [soporteMensaje, setSoporteMensaje] = useState('');
   const [soporteEnviado, setSoporteEnviado] = useState(false);
@@ -28,6 +29,7 @@ export default function RegistroPage() {
     e.preventDefault();
     setLoading(true);
     setDominioBloqueado(null);
+    setCorreoYaRegistrado(null);
 
     try {
       // 1. Verificar dominio antes de signup
@@ -74,7 +76,18 @@ export default function RegistroPage() {
       navigate('/dashboard');
     } catch (err: unknown) {
       logError('Registro.handleSubmit', err);
-      toast({ title: 'Error', description: safeErrorMessage(err, 'No se pudo crear la cuenta. Inténtalo de nuevo.'), variant: 'destructive' });
+      const e = err as { message?: string };
+      const msg = (e?.message || '').toLowerCase();
+      const yaRegistrado =
+        msg.includes('user already registered') ||
+        msg.includes('already registered') ||
+        msg.includes('email address is already') ||
+        msg.includes('already been registered');
+      if (yaRegistrado) {
+        setCorreoYaRegistrado(form.email);
+      } else {
+        toast({ title: 'Error', description: safeErrorMessage(err, 'No se pudo crear la cuenta. Inténtalo de nuevo.'), variant: 'destructive' });
+      }
     } finally {
       setLoading(false);
     }
@@ -106,7 +119,44 @@ export default function RegistroPage() {
           <p className="text-muted-foreground">Crea tu cuenta para diagnosticar la preparación de IA de tu equipo</p>
         </div>
 
-        {dominioBloqueado ? (
+        {correoYaRegistrado ? (
+          <div className="rounded-lg bg-card p-6 border border-border space-y-4">
+            <div className="text-center">
+              <span className="text-3xl mb-3 block">👋</span>
+              <h2 className="text-lg font-bold text-foreground mb-2">
+                ¡Ya tienes una cuenta con nosotros!
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                El correo <span className="font-semibold text-foreground">{correoYaRegistrado}</span> ya está registrado en Radar IA.
+                No te preocupes, te ayudamos a entrar.
+              </p>
+            </div>
+
+            <Button
+              className="w-full"
+              size="lg"
+              onClick={() => navigate('/login', { state: { email: correoYaRegistrado } })}
+            >
+              Iniciar sesión ›
+            </Button>
+
+            <Button
+              className="w-full"
+              variant="outline"
+              size="lg"
+              onClick={() => navigate('/login', { state: { email: correoYaRegistrado, mode: 'forgot' } })}
+            >
+              No recuerdo mi contraseña — recuperarla
+            </Button>
+
+            <button
+              onClick={() => setCorreoYaRegistrado(null)}
+              className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              ← Usar otro correo
+            </button>
+          </div>
+        ) : dominioBloqueado ? (
           <div className="rounded-lg bg-card p-6 border border-border space-y-4">
             <div className="text-center">
               <span className="text-3xl mb-3 block">🏢</span>
