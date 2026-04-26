@@ -808,6 +808,18 @@ export default function DiagnosticoIndividualPage() {
               </p>
             </div>
 
+            {!existingDiag && (
+              <div className="rounded-lg border border-border bg-muted/40 p-4 mb-6 flex items-start gap-3">
+                <span aria-hidden className="text-base leading-none mt-0.5">🔒</span>
+                <div className="text-sm text-muted-foreground leading-relaxed">
+                  <p className="font-medium text-foreground mb-1">Responde con honestidad</p>
+                  <p>
+                    No hay respuestas correctas ni incorrectas — solo tu experiencia real. Responder con honestidad hace que tu resultado sea más útil para ti y para tu empresa. Tu empresa podrá ver tu score general, pero nunca el detalle de cada respuesta individual.
+                  </p>
+                </div>
+              </div>
+            )}
+
             {existingDiag && (
               <div className="rounded-lg border p-5 mb-6 space-y-3" style={{ borderColor: '#F9B32A', backgroundColor: 'rgba(249,179,42,0.08)' }}>
                 <p className="text-sm text-foreground font-medium">Ya completaste el diagnóstico con este correo.</p>
