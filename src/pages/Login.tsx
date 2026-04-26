@@ -16,10 +16,12 @@ function translateError(msg: string): string {
 }
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
+  const location = useLocation();
+  const initial = (location.state as { email?: string; mode?: 'login' | 'forgot' } | null) || {};
+  const [email, setEmail] = useState(initial.email || '');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [mode, setMode] = useState<'login' | 'forgot'>('login');
+  const [mode, setMode] = useState<'login' | 'forgot'>(initial.mode === 'forgot' ? 'forgot' : 'login');
   const [forgotSent, setForgotSent] = useState(false);
   const [forgotLoading, setForgotLoading] = useState(false);
   const [needsConfirm, setNeedsConfirm] = useState(false);
