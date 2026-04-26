@@ -85,6 +85,7 @@ export default function DashboardPage() {
   const [search, setSearch] = useState('');
   const [areaFilter, setAreaFilter] = useState('todos');
   const [estadoFilter, setEstadoFilter] = useState('todos');
+  const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>([]);
   const navigate = useNavigate();
   const { toast } = useToast();
 
