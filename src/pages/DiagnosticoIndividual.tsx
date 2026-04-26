@@ -1127,22 +1127,40 @@ export default function DiagnosticoIndividualPage() {
           </div>
         </div>
 
-        <div
-          className="rounded-xl p-6"
-          style={{
-            backgroundColor: `${weakestDim?.color}10`,
-            borderLeft: `4px solid ${weakestDim?.color || 'hsl(var(--primary))'}`,
-          }}
-        >
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-xl">🪞</span>
-            <h2 className="font-heading text-lg font-bold text-foreground">Tu punto ciego</h2>
+        {mostrarPuntoCiego ? (
+          <div
+            className="rounded-xl p-6"
+            style={{
+              backgroundColor: `${weakestDim?.color}10`,
+              borderLeft: `4px solid ${weakestDim?.color || 'hsl(var(--primary))'}`,
+            }}
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-xl">🪞</span>
+              <h2 className="font-heading text-lg font-bold text-foreground">Tu punto ciego</h2>
+            </div>
+            <p className="text-sm text-foreground/90 leading-relaxed">{insightIncomodo}</p>
+            <p className="text-xs text-muted-foreground mt-3">
+              Dimensión más baja: {weakestDim?.icono} <strong>{weakestDim?.nombre}</strong> — {scores.dimensiones[weakestDimId]}%
+            </p>
           </div>
-          <p className="text-sm text-foreground/90 leading-relaxed">{insightIncomodo}</p>
-          <p className="text-xs text-muted-foreground mt-3">
-            Dimensión más baja: {weakestDim?.icono} <strong>{weakestDim?.nombre}</strong> — {scores.dimensiones[weakestDimId]}%
-          </p>
-        </div>
+        ) : (
+          <div
+            className="rounded-xl p-6"
+            style={{
+              backgroundColor: 'hsl(var(--primary) / 0.08)',
+              borderLeft: '4px solid hsl(var(--primary))',
+            }}
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-xl">🪞</span>
+              <h2 className="font-heading text-lg font-bold text-foreground">Tu punto ciego</h2>
+            </div>
+            <p className="text-sm text-foreground/90 leading-relaxed">
+              Tus 4 dimensiones están en nivel avanzado o referente. El riesgo ahora no es lo que no sabes — es no compartirlo. Considera ser el referente de IA de tu equipo.
+            </p>
+          </div>
+        )}
 
         {/* ─── 4. LO QUE NO MEDIMOS ─── */}
         <div className="rounded-xl border-2 border-dashed border-border bg-muted/30 p-6">
