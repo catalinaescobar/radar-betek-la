@@ -1204,7 +1204,7 @@ export default function DiagnosticoIndividualPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Button variant="ghost" size="sm" onClick={() => {
               sessionStorage.removeItem('diagnostico_individual');
-              setPhase('intro'); setCurrentQ(0); setRespuestas({}); setPerfilRespuestas({}); setCurrentPerfilQ(0); setSavedToCompany(false);
+              setPhase('intro'); setCurrentQ(0); setRespuestas({}); setEscenarioIdx({}); setPerfilRespuestas({}); setCurrentPerfilQ(0); setSavedToCompany(false);
             }}>🔄 Hacer de nuevo</Button>
             <Link to="/"><Button variant="ghost" size="sm">← Volver al inicio</Button></Link>
           </div>
