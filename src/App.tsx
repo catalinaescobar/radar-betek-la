@@ -17,6 +17,7 @@ import PlanesPage from "./pages/Planes";
 import NosotrosPage from "./pages/Nosotros";
 import CursosPage from "./pages/Cursos";
 import NuevaContrasenaPage from "./pages/NuevaContrasena";
+import UnsubscribePage from "./pages/Unsubscribe";
 
 const queryClient = new QueryClient();
 
