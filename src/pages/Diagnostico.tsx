@@ -177,21 +177,55 @@ export default function DiagnosticoPage() {
       setSaving(true);
       let saved = false;
       try {
-        const userId = (await supabase.auth.getUser()).data.user?.id;
-        const diagInsert: Record<string, unknown> = {
-          empresa_id: authUserData.empresaId,
-          creado_por: userId,
-          respuestas: newRespuestas,
-          scores: scoresPayload,
-          nivel: result.nivel,
-        };
-        const { error } = await supabase.from('diagnosticos_org').insert(diagInsert as never).select();
-        if (error) {
-          logError('Diagnostico.diagnosticos_org.insert', error);
-          toast({ title: 'Error al guardar', description: safeErrorMessage(error), variant: 'destructive' });
+        const { data: userResp } = await supabase.auth.getUser();
+        const userId = userResp.user?.id;
+
+        if (!userId) {
+          toast({
+            title: 'Sesión expirada',
+            description: 'Vuelve a iniciar sesión para guardar tu diagnóstico.',
+            variant: 'destructive',
+          });
         } else {
-          saved = true;
-          toast({ title: '¡Diagnóstico guardado!', description: 'Resultados almacenados en tu cuenta.' });
+          // Re-fetch the freshest empresa_id from perfiles to avoid stale state
+          // (the profile might have been linked after this page mounted).
+          const { data: perfilFresh } = await supabase
+            .from('perfiles')
+            .select('empresa_id')
+            .eq('id', userId)
+            .single();
+          const empresaId = perfilFresh?.empresa_id ?? authUserData.empresaId;
+
+          if (!empresaId) {
+            toast({
+              title: 'Tu cuenta aún no tiene empresa vinculada',
+              description: 'Configura tu empresa en Perfil para guardar el diagnóstico. Tus resultados quedarán disponibles para reintentar.',
+              variant: 'destructive',
+            });
+          } else {
+            const diagInsert: Record<string, unknown> = {
+              empresa_id: empresaId,
+              creado_por: userId,
+              respuestas: newRespuestas,
+              scores: scoresPayload,
+              nivel: result.nivel,
+            };
+            const { error } = await supabase.from('diagnosticos_org').insert(diagInsert as never).select();
+            if (error) {
+              logError('Diagnostico.diagnosticos_org.insert', error);
+              const isRls = /row-level security|permis/i.test(error.message || '');
+              toast({
+                title: 'No pudimos guardar tu diagnóstico',
+                description: isRls
+                  ? 'Tu cuenta no tiene permisos sobre esta empresa. Verifica tu perfil o contacta al admin.'
+                  : safeErrorMessage(error),
+                variant: 'destructive',
+              });
+            } else {
+              saved = true;
+              toast({ title: '¡Diagnóstico guardado!', description: 'Resultados almacenados en tu cuenta.' });
+            }
+          }
         }
       } catch (err) {
         console.error('Error catch diagnosticos_org:', err);
