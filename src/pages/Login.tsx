@@ -73,8 +73,11 @@ export default function LoginPage() {
       navigate('/dashboard');
     } catch (err: unknown) {
       const raw = err instanceof Error ? err.message : 'Error al iniciar sesión';
-      if (raw.includes('Email not confirmed')) setNeedsConfirm(true);
-      toast({ title: 'Error', description: translateError(raw), variant: 'destructive' });
+      if (raw.includes('Email not confirmed')) {
+        setNeedsConfirm(true);
+      } else {
+        toast({ title: 'Error', description: translateError(raw), variant: 'destructive' });
+      }
     } finally {
       setLoading(false);
     }
