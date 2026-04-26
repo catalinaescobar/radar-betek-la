@@ -83,19 +83,41 @@ export async function completePendingSignup(userId: string): Promise<{ ok: boole
     // 3. Assign admin role
     await supabase.rpc('assign_admin_empresa_role' as never);
 
-    // 4. Recover pending org diagnostico
-    const pendienteDiag = sessionStorage.getItem('diagnostico_org_pendiente');
+    // 4. Recover pending org diagnostico (check both legacy sessionStorage and new localStorage with 24h TTL)
+    const TWENTY_FOUR_H = 24 * 60 * 60 * 1000;
+    let pendienteDiag = sessionStorage.getItem('diagnostico_org_pendiente');
+    let fromLocal = false;
+    if (!pendienteDiag) {
+      const localPending = localStorage.getItem('betek_diagnostico_pendiente');
+      if (localPending) {
+        try {
+          const parsed = JSON.parse(localPending);
+          if (parsed?.timestamp && Date.now() - parsed.timestamp <= TWENTY_FOUR_H) {
+            pendienteDiag = localPending;
+            fromLocal = true;
+          } else {
+            localStorage.removeItem('betek_diagnostico_pendiente');
+          }
+        } catch {
+          localStorage.removeItem('betek_diagnostico_pendiente');
+        }
+      }
+    }
     if (pendienteDiag) {
       try {
         const diagData = JSON.parse(pendienteDiag);
-        await supabase.from('diagnosticos_org').insert({
+        const { error: insertErr } = await supabase.from('diagnosticos_org').insert({
           empresa_id: empresaId,
           creado_por: userId,
           respuestas: diagData.respuestas,
-          scores: diagData.scores,
-          nivel: diagData.nivel,
+          scores: diagData.scores ?? diagData.resultados?.dimensiones,
+          nivel: diagData.nivel ?? diagData.resultados?.nivel,
         } as never);
-        sessionStorage.removeItem('diagnostico_org_pendiente');
+        if (!insertErr) {
+          sessionStorage.removeItem('diagnostico_org_pendiente');
+          if (fromLocal) localStorage.removeItem('betek_diagnostico_pendiente');
+        }
+        // If insertErr, leave the localStorage entry so the user can retry from /diagnostico
       } catch (e) {
         console.error('Error guardando diagnóstico pendiente:', e);
       }
