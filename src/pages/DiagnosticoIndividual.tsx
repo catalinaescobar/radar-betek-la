@@ -453,6 +453,56 @@ export default function DiagnosticoIndividualPage() {
     }
   };
 
+  const sendResultadosEmail = async (
+    finalResp: Record<string, number>,
+    identity: { nombre: string; email: string; area: string },
+  ) => {
+    try {
+      const email = identity.email.trim();
+      if (!email) return;
+      const scores = calcularScoresInd(finalResp);
+      const nivel = getNivelInd(scores.overall);
+      const dimensiones = DIMENSIONES_IND.map(d => ({
+        id: d.id,
+        nombre: d.nombre,
+        score: scores.dimensiones[d.id] ?? 0,
+      }));
+      // Lowest dimension + insight
+      const sorted = [...dimensiones].sort((a, b) => a.score - b.score);
+      const weak = sorted[0];
+      const insightMap: Record<string, string> = {
+        DEL: 'Trabaja en identificar mejor qué tareas puedes delegar a la IA y cuáles requieren tu criterio.',
+        DES: 'Practica dar instrucciones más específicas y contextualizadas a la IA.',
+        DIS: 'Desarrolla el hábito de verificar y cuestionar lo que la IA te entrega antes de usarlo.',
+        DIL: 'Fortalece tus prácticas de privacidad, ética y transparencia en tu uso de IA.',
+      };
+      const dimensionMasBaja = weak ? {
+        nombre: weak.nombre,
+        score: weak.score,
+        insight: insightMap[weak.id] ?? '',
+      } : undefined;
+      const idempotencyKey = `diag-ind-${email.toLowerCase()}-${Math.floor(Date.now() / 1000)}`;
+      await supabase.functions.invoke('send-transactional-email', {
+        body: {
+          templateName: 'diagnostico-individual-resultados',
+          recipientEmail: email,
+          idempotencyKey,
+          templateData: {
+            nombre: identity.nombre.trim() || 'Colaborador',
+            scoreGeneral: scores.overall,
+            nivel: nivel.nivel,
+            nivelFrase: nivel.frase,
+            dimensiones,
+            dimensionMasBaja,
+            resultadosUrl: `${window.location.origin}/diagnostico-individual`,
+          },
+        },
+      });
+    } catch (err) {
+      console.warn('No se pudo enviar email de resultados:', err);
+    }
+  };
+
   const saveToSupabase = async (finalResp: Record<string, number>, empresaId: string) => {
     const scores = calcularScoresInd(finalResp);
     try {
@@ -477,6 +527,8 @@ export default function DiagnosticoIndividualPage() {
       } else if (token) {
         await supabase.from('invitaciones').update({ usada: true } as never).eq('token', token);
       }
+      // Fire-and-forget email send
+      sendResultadosEmail(finalResp, identityData);
       return true;
     } catch (err) {
       console.error('Error saving diagnostico:', err);
@@ -580,7 +632,8 @@ export default function DiagnosticoIndividualPage() {
         }
         setSavedToCompany(true);
         sessionStorage.removeItem('diagnostico_individual');
-        toast({ title: '✅ ¡Diagnóstico guardado!', description: 'Tu resultado ahora está vinculado a tu empresa.' });
+        sendResultadosEmail(respuestas, identity);
+        toast({ title: '✅ ¡Diagnóstico guardado!', description: 'Tu resultado ahora está vinculado a tu empresa y te lo enviamos a tu correo.' });
       } else {
         // Fallback (shouldn't happen now): old behavior
         const saved = await saveToSupabase(respuestas, empresaId);
@@ -1055,7 +1108,7 @@ export default function DiagnosticoIndividualPage() {
           <div className="rounded-xl border border-success/30 bg-success/5 p-6 text-center">
             <span className="text-3xl mb-3 block">✅</span>
             <h3 className="font-heading text-lg font-bold text-foreground mb-2">¡Tu diagnóstico está guardado!</h3>
-            <p className="text-sm text-muted-foreground">Tu resultado está vinculado a tu empresa.</p>
+            <p className="text-sm text-muted-foreground">Tu resultado está vinculado a tu empresa y te lo enviamos a tu correo.</p>
           </div>
         )}
 

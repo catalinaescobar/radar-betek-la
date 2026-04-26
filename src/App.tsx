@@ -17,6 +17,7 @@ import PlanesPage from "./pages/Planes";
 import NosotrosPage from "./pages/Nosotros";
 import CursosPage from "./pages/Cursos";
 import NuevaContrasenaPage from "./pages/NuevaContrasena";
+import UnsubscribePage from "./pages/Unsubscribe";
 
 const queryClient = new QueryClient();
 
@@ -41,6 +42,7 @@ const App = () => (
           <Route path="/empresa/equipo" element={<GestionarEquipoPage />} />
           <Route path="/planes" element={<PlanesPage />} />
           <Route path="/nueva-contrasena" element={<NuevaContrasenaPage />} />
+          <Route path="/unsubscribe" element={<UnsubscribePage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
