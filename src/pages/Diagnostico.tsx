@@ -113,16 +113,32 @@ export default function DiagnosticoPage() {
       setScores({ dimensiones, overall, nivel } as ReturnType<typeof calcularScores>);
       setPhase('resultado');
 
-      // Try to persist to backend in background
+      // Try to persist to backend in background — re-fetch empresa_id to avoid stale state
       try {
+        const { data: perfilFresh } = await supabase
+          .from('perfiles')
+          .select('empresa_id')
+          .eq('id', userId)
+          .single();
+        const freshEmpresaId = perfilFresh?.empresa_id ?? empresaId;
+
+        if (!freshEmpresaId) {
+          toast({
+            title: 'No pudimos guardar tu diagnóstico',
+            description: 'Tu cuenta aún no tiene empresa vinculada. Configúrala en tu perfil para guardarlo.',
+          });
+          return;
+        }
+
         const { error } = await supabase.from('diagnosticos_org').insert({
-          empresa_id: empresaId,
+          empresa_id: freshEmpresaId,
           creado_por: userId,
           respuestas,
           scores: { ...dimensiones, overall },
           nivel,
         } as never);
         if (error) {
+          logError('Diagnostico.restorePending.insert', error);
           toast({
             title: 'No pudimos guardar tu diagnóstico',
             description: 'Tus resultados están visibles. Intentaremos guardarlos de nuevo más tarde.',
