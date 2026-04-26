@@ -178,6 +178,17 @@ export default function PerfilPage() {
             Cerrar sesión en todos los dispositivos
           </Button>
         </div>
+
+        {/* Delete account request */}
+        <div className="rounded-lg bg-card border border-border p-6 space-y-3">
+          <h2 className="font-heading text-lg font-bold text-foreground">¿Quieres eliminar tu cuenta?</h2>
+          <p className="text-sm text-muted-foreground">Escríbenos y procesamos tu solicitud en máximo 5 días hábiles.</p>
+          <Button variant="outline" asChild>
+            <a href="mailto:hola@betek.la?subject=Solicitud%20de%20eliminaci%C3%B3n%20de%20cuenta&body=Hola%2C%20solicito%20la%20eliminaci%C3%B3n%20de%20mi%20cuenta%20y%20datos%20asociados%20en%20BeTek%20Radar%20IA.">
+              Solicitar eliminación de cuenta
+            </a>
+          </Button>
+        </div>
       </main>
     </div>
   );
