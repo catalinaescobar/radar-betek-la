@@ -76,12 +76,12 @@ export function OrgVsTeamComparison({ orgScores, indScores }: OrgVsTeamCompariso
   const insights = useMemo(() => {
     if (!hasIndividuals) return [];
 
-    // Conceptual mapping: org dimension → ind dimension
+    // Conceptual mapping: org dimension → ind dimension (4D AI Fluency)
     const mapping: [string, string, string][] = [
-      ['L', 'LID', 'Liderazgo'],
-      ['D', 'DIA', 'Datos & IA'],
-      ['T', 'HDB', 'Habilidades Digitales'],
-      ['F', 'ADP', 'Adaptabilidad & Aprendizaje'],
+      ['L', 'DEL', 'Delegación / Liderazgo'],
+      ['C', 'DIL', 'Diligencia / Cultura'],
+      ['T', 'DES', 'Descripción / Talento'],
+      ['F', 'DIS', 'Discernimiento / Aprendizaje'],
     ];
 
     const result: { type: 'brecha' | 'fortaleza' | 'oportunidad'; text: string }[] = [];
