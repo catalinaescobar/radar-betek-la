@@ -632,7 +632,8 @@ export default function DiagnosticoIndividualPage() {
         }
         setSavedToCompany(true);
         sessionStorage.removeItem('diagnostico_individual');
-        toast({ title: '✅ ¡Diagnóstico guardado!', description: 'Tu resultado ahora está vinculado a tu empresa.' });
+        sendResultadosEmail(respuestas, identity);
+        toast({ title: '✅ ¡Diagnóstico guardado!', description: 'Tu resultado ahora está vinculado a tu empresa y te lo enviamos a tu correo.' });
       } else {
         // Fallback (shouldn't happen now): old behavior
         const saved = await saveToSupabase(respuestas, empresaId);
