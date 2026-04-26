@@ -579,12 +579,22 @@ export default function DiagnosticoPage() {
                 <Button
                   size="lg"
                   onClick={() => {
-                    sessionStorage.setItem('diagnostico_org_pendiente', JSON.stringify({
+                    const payload = {
                       respuestas,
+                      resultados: {
+                        dimensiones: scores.dimensiones,
+                        overall: scores.overall,
+                        nivel: scores.nivel,
+                      },
                       scores: { ...scores.dimensiones, overall: scores.overall },
                       nivel: scores.nivel,
                       empresa: contacto.empresa,
-                    }));
+                      timestamp: Date.now(),
+                    };
+                    // Persist in BOTH stores: sessionStorage for same-tab flow,
+                    // localStorage with timestamp survives auth redirects (24h TTL).
+                    sessionStorage.setItem('diagnostico_org_pendiente', JSON.stringify(payload));
+                    localStorage.setItem('betek_diagnostico_pendiente', JSON.stringify(payload));
                     navigate('/registro', { state: { nombre: contacto.nombre, correo: contacto.correo } });
                   }}
                   style={{ backgroundColor: '#6C46EB' }}
