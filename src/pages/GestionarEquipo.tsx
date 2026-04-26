@@ -76,7 +76,7 @@ export default function GestionarEquipoPage() {
     const { data: invData } = await supabase.from('invitaciones').select('*').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false });
     setInvitaciones((invData as Invitacion[]) || []);
 
-    const { data: indData } = await supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, empresa_id, completado_en').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false });
+    const { data: indData } = await supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, empresa_id, completado_en, nombre, email').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false });
     setDiagInds((indData as DiagInd[]) || []);
 
     setLoading(false);
@@ -110,10 +110,10 @@ export default function GestionarEquipoPage() {
     );
     const orphans = diagInds
       .filter(d => d.completado_en && !matchedAreas.has(d.area || ''))
-      .map(d => ({
+      .map((d: any) => ({
         id: `orphan-${d.id}`,
-        email: '—',
-        nombre: null as string | null,
+        email: d.email || '—',
+        nombre: d.nombre || null,
         area: d.area,
         cargo: null,
         token: '',
@@ -124,7 +124,7 @@ export default function GestionarEquipoPage() {
         score: (d.scores as any)?.overall as number | undefined,
         scoresFull: (d.scores as Record<string, any> | null) ?? null,
         completadoEn: d.completado_en,
-        isOrphan: true,
+        isOrphan: !d.nombre && !d.email,
       }));
 
     return [...fromInv, ...orphans];

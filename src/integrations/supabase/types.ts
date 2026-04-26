@@ -19,8 +19,10 @@ export type Database = {
           area: string | null
           completado_en: string | null
           created_at: string
+          email: string | null
           empresa_id: string | null
           id: string
+          nombre: string | null
           perfil_id: string | null
           respuestas: Json | null
           scores: Json | null
@@ -29,8 +31,10 @@ export type Database = {
           area?: string | null
           completado_en?: string | null
           created_at?: string
+          email?: string | null
           empresa_id?: string | null
           id?: string
+          nombre?: string | null
           perfil_id?: string | null
           respuestas?: Json | null
           scores?: Json | null
@@ -39,8 +43,10 @@ export type Database = {
           area?: string | null
           completado_en?: string | null
           created_at?: string
+          email?: string | null
           empresa_id?: string | null
           id?: string
+          nombre?: string | null
           perfil_id?: string | null
           respuestas?: Json | null
           scores?: Json | null

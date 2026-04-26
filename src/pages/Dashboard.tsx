@@ -108,7 +108,7 @@ export default function DashboardPage() {
         const [empRes, diagRes, indRes, invRes] = await Promise.all([
           supabase.from('empresas').select('nombre, plan').eq('id', perfilData.empresa_id).single(),
           supabase.from('diagnosticos_org').select('id, scores, nivel, created_at').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
-          supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
+          supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en, nombre, email').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
           supabase.from('invitaciones').select('id, email, nombre, area, cargo, token, usada, created_at, expira_en').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
         ]);
         setEmpresa(empRes.data);
@@ -136,7 +136,7 @@ export default function DashboardPage() {
   const refreshTeamData = async () => {
     if (!perfil?.empresa_id) return;
     const [indRes, invRes] = await Promise.all([
-      supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false }),
+      supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en, nombre, email').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false }),
       supabase.from('invitaciones').select('id, email, nombre, area, cargo, token, usada, created_at, expira_en').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false }),
     ]);
     setDiagInds((indRes.data as DiagnosticoInd[]) || []);
@@ -193,10 +193,10 @@ export default function DashboardPage() {
   );
   const orphans = diagInds
     .filter(d => d.completado_en && !matchedAreas.has(d.area || ''))
-    .map(d => ({
+    .map((d: any) => ({
       id: `orphan-${d.id}`,
-      email: '—',
-      nombre: null as string | null,
+      email: d.email || '—',
+      nombre: d.nombre || null,
       area: d.area,
       cargo: null,
       token: '',
@@ -206,7 +206,7 @@ export default function DashboardPage() {
       estado: { label: 'Completado', icon: '✅', color: 'text-success' },
       score: (d.scores as any)?.overall as number | undefined,
       fecha: d.completado_en as string,
-      isOrphan: true,
+      isOrphan: !d.nombre && !d.email,
     }));
   const enrichedInvs = [...fromInvs, ...orphans];
   const filteredInvs = enrichedInvs.filter(e => {
