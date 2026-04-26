@@ -1055,7 +1055,7 @@ export default function DiagnosticoIndividualPage() {
           <div className="rounded-xl border border-success/30 bg-success/5 p-6 text-center">
             <span className="text-3xl mb-3 block">✅</span>
             <h3 className="font-heading text-lg font-bold text-foreground mb-2">¡Tu diagnóstico está guardado!</h3>
-            <p className="text-sm text-muted-foreground">Tu resultado está vinculado a tu empresa.</p>
+            <p className="text-sm text-muted-foreground">Tu resultado está vinculado a tu empresa y te lo enviamos a tu correo.</p>
           </div>
         )}
 
