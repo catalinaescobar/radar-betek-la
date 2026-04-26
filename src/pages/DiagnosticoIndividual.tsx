@@ -1019,6 +1019,8 @@ export default function DiagnosticoIndividualPage() {
   )[0]?.id ?? 'DEL';
   const weakestDim = DIMENSIONES_IND.find(d => d.id === weakestDimId);
   const insightIncomodo = INSIGHTS_INCOMODOS[weakestDimId];
+  const minDimScore = Math.min(...DIMENSIONES_IND.map(d => scores.dimensiones[d.id] ?? 0));
+  const mostrarPuntoCiego = minDimScore < 80;
 
   return (
     <div className="min-h-screen bg-background">
