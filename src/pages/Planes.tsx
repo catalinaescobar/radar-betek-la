@@ -7,50 +7,111 @@ import { UserMenu } from '@/components/UserMenu';
 import { Logo } from '@/components/Logo';
 import { formatCOP } from '@/data/planes';
 import { toast } from 'sonner';
-import { FeatureTooltip } from '@/components/FeatureTooltip';
+type FeatureItem = {
+  text: string;
+  included?: boolean; // false => mostrar como "Sin ..."
+  highlight?: 'newsletter' | 'gap'; // estilos especiales
+};
 
-const PLANS = [
+const PLANS: Array<{
+  id: string;
+  nombre: string;
+  tagline: string;
+  popular: boolean;
+  precio_mes: number;
+  precio_anual: number;
+  precio_mes_anual: number;
+  features: FeatureItem[];
+}> = [
   {
-    id: 'free', nombre: 'Free', popular: false,
+    id: 'free', nombre: 'Descubrir', popular: false,
+    tagline: 'Conoce tu punto de partida sin compromiso',
     precio_mes: 0, precio_anual: 0, precio_mes_anual: 0,
-    diag_ind: '10 en total',
-    features: { diag_org: 'Ilimitados', diag_ind: '10 en total', dashboard_area: false, benchmarking: false, reportes: false, seguimiento: false },
+    features: [
+      { text: '1 diagnóstico organizacional', included: true },
+      { text: 'Resultados inmediatos con radar', included: true },
+      { text: 'Cursos BeTek recomendados', included: true },
+      { text: 'Sin historial ni seguimiento', included: false },
+      { text: 'Sin diagnósticos individuales', included: false },
+      { text: 'Sin newsletter para el equipo', included: false },
+    ],
   },
   {
-    id: 'starter', nombre: 'Starter', popular: false,
+    id: 'starter', nombre: 'Medir', popular: false,
+    tagline: 'Datos continuos para RRHH y liderazgo',
     precio_mes: 189000, precio_anual: 1814000, precio_mes_anual: 151000,
-    diag_ind: '50/año',
-    features: { diag_org: 'Ilimitados', diag_ind: '50/año', dashboard_area: true, benchmarking: false, reportes: false, seguimiento: false },
+    features: [
+      { text: 'Todo lo de Descubrir', included: true },
+      { text: 'Diagnósticos organizacionales ilimitados', included: true },
+      { text: 'Historial y evolución en el tiempo', included: true },
+      { text: '5 diagnósticos individuales / mes', included: true },
+      { text: 'Dashboard básico del equipo', included: true },
+      { text: '✉ Newsletter mensual para el equipo — tips de IA según su nivel', included: true, highlight: 'newsletter' },
+    ],
   },
   {
-    id: 'growth', nombre: 'Growth', popular: true,
+    id: 'growth', nombre: 'Transformar', popular: true,
+    tagline: 'Cierra brechas reales entre dirección y equipo',
     precio_mes: 449000, precio_anual: 4310000, precio_mes_anual: 359000,
-    diag_ind: '200/año',
-    features: { diag_org: 'Ilimitados', diag_ind: '200/año', dashboard_area: true, benchmarking: true, reportes: true, seguimiento: false },
+    features: [
+      { text: 'Todo lo de Medir', included: true },
+      { text: '20 diagnósticos individuales / mes', included: true },
+      { text: 'Dashboard por área / departamento', included: true },
+      { text: 'Benchmarking vs. sector', included: true },
+      { text: 'Reportes exportables PDF/PPT', included: true },
+      { text: '✉ Newsletter personalizado por dimensión más baja de cada colaborador', included: true, highlight: 'newsletter' },
+      { text: '★ Brecha de percepción — dirección vs. realidad del equipo', included: true, highlight: 'gap' },
+    ],
   },
   {
-    id: 'scale', nombre: 'Scale', popular: false,
+    id: 'scale', nombre: 'Liderar', popular: false,
+    tagline: 'Sé referente en IA en tu industria',
     precio_mes: 890000, precio_anual: 8544000, precio_mes_anual: 712000,
-    diag_ind: '500/año',
-    features: { diag_org: 'Ilimitados', diag_ind: '500/año', dashboard_area: true, benchmarking: true, reportes: true, seguimiento: true },
+    features: [
+      { text: 'Todo lo de Transformar', included: true },
+      { text: '50 diagnósticos individuales / mes', included: true },
+      { text: 'Seguimiento post-formación', included: true },
+      { text: '1 sesión mensual con consultor BeTek', included: true },
+      { text: 'Acceso anticipado a nuevas funciones', included: true },
+      { text: '✉ Newsletter + rutas de aprendizaje personalizadas por colaborador', included: true, highlight: 'newsletter' },
+    ],
   },
-];
-
-const FEATURES = [
-  { label: 'Diagnósticos organizacionales', key: 'diag_org' },
-  { label: 'Diagnósticos individuales / año', key: 'diag_ind' },
-  { label: 'Dashboard por área', key: 'dashboard_area' },
-  { label: 'Benchmarking sectorial', key: 'benchmarking' },
-  { label: 'Reportes exportables PDF/PPT', key: 'reportes' },
-  { label: 'Seguimiento post-formación', key: 'seguimiento' },
 ];
 
 const WA_URL = 'https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, me interesa conocer más sobre BeTek Radar IA para mi empresa.');
+const WA_PILOTO_URL = 'https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, me interesa el Proyecto Piloto de BeTek Radar IA (pago único).');
 
-function FeatureValue({ value }: { value: string | boolean }) {
-  if (typeof value === 'string') return <span className="text-sm text-foreground">{value}</span>;
-  if (value) return <span className="text-green-400 font-bold">✓</span>;
-  return <span className="text-muted-foreground/40">—</span>;
+function FeatureRow({ item }: { item: FeatureItem }) {
+  if (item.included === false) {
+    return (
+      <li className="flex items-start gap-2 text-sm text-muted-foreground/70">
+        <span className="text-muted-foreground/50 mt-0.5">—</span>
+        <span>{item.text}</span>
+      </li>
+    );
+  }
+  if (item.highlight === 'gap') {
+    return (
+      <li className="flex items-start gap-2 text-sm rounded-md px-2 py-1.5 -mx-1 bg-primary/15 border border-primary/30 text-foreground font-semibold">
+        <span className="mt-0.5">★</span>
+        <span>{item.text.replace(/^★\s*/, '')}</span>
+      </li>
+    );
+  }
+  if (item.highlight === 'newsletter') {
+    return (
+      <li className="flex items-start gap-2 text-sm rounded-md px-2 py-1.5 -mx-1 bg-green-500/10 border border-green-500/30 text-foreground">
+        <span className="mt-0.5">✉</span>
+        <span>{item.text.replace(/^✉\s*/, '')}</span>
+      </li>
+    );
+  }
+  return (
+    <li className="flex items-start gap-2 text-sm text-foreground/85">
+      <span className="text-green-400 mt-0.5">✓</span>
+      <span>{item.text}</span>
+    </li>
+  );
 }
 
 export default function PlanesPage() {
