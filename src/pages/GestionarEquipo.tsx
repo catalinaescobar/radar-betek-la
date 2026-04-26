@@ -110,10 +110,10 @@ export default function GestionarEquipoPage() {
     );
     const orphans = diagInds
       .filter(d => d.completado_en && !matchedAreas.has(d.area || ''))
-      .map(d => ({
+      .map((d: any) => ({
         id: `orphan-${d.id}`,
-        email: '—',
-        nombre: null as string | null,
+        email: d.email || '—',
+        nombre: d.nombre || null,
         area: d.area,
         cargo: null,
         token: '',
@@ -124,7 +124,7 @@ export default function GestionarEquipoPage() {
         score: (d.scores as any)?.overall as number | undefined,
         scoresFull: (d.scores as Record<string, any> | null) ?? null,
         completadoEn: d.completado_en,
-        isOrphan: true,
+        isOrphan: !d.nombre && !d.email,
       }));
 
     return [...fromInv, ...orphans];
