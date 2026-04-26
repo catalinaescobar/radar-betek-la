@@ -25,19 +25,24 @@ Object.entries(DIMENSIONES).forEach(([key, dim]) => {
   DIM_LABELS[key] = dim.nombre;
 });
 
+// 4D AI Fluency dimensions — only these are valid for the team radar
+const IND_DIMENSIONS: { key: string; label: string }[] = [
+  { key: 'DEL', label: 'Delegación' },
+  { key: 'DES', label: 'Descripción' },
+  { key: 'DIS', label: 'Discernimiento' },
+  { key: 'DIL', label: 'Diligencia' },
+];
+
 function averageByDimension(indScores: Record<string, number>[]): Record<string, number> {
   if (indScores.length === 0) return {};
-  const sums: Record<string, number[]> = {};
-  for (const scores of indScores) {
-    for (const [key, val] of Object.entries(scores)) {
-      if (key === 'overall') continue;
-      if (!sums[key]) sums[key] = [];
-      sums[key].push(val);
-    }
-  }
   const avg: Record<string, number> = {};
-  for (const [key, vals] of Object.entries(sums)) {
-    avg[key] = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  for (const { key } of IND_DIMENSIONS) {
+    const vals = indScores
+      .map(s => s?.[key])
+      .filter((v): v is number => typeof v === 'number' && !isNaN(v));
+    if (vals.length > 0) {
+      avg[key] = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+    }
   }
   return avg;
 }
