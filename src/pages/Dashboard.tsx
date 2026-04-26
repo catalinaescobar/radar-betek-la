@@ -293,6 +293,9 @@ export default function DashboardPage() {
           <button style={tabStyle(activeTab === 'equipo')} onClick={() => setActiveTab('equipo')}>
             👥 Diagnósticos del equipo
           </button>
+          <button style={tabStyle(activeTab === 'brecha')} onClick={() => setActiveTab('brecha')}>
+            🔍 Brecha de percepción
+          </button>
           <button style={tabStyle(activeTab === 'cursos')} onClick={() => setActiveTab('cursos')}>
             🎓 Cursos recomendados
           </button>
