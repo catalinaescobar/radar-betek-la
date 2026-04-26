@@ -86,6 +86,24 @@ export default function RegistroPage() {
     }
   };
 
+  const handleReenviarVerificacion = async () => {
+    if (!signupExitoso) return;
+    setReenviando(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: signupExitoso,
+        options: { emailRedirectTo: window.location.origin + '/login' },
+      });
+      if (error) throw error;
+      toast({ title: 'Correo reenviado', description: 'Revisa tu bandeja de entrada o spam.' });
+    } catch (err) {
+      toast({ title: 'No se pudo reenviar', description: safeErrorMessage(err, 'Intenta de nuevo en unos minutos.'), variant: 'destructive' });
+    } finally {
+      setReenviando(false);
+    }
+  };
+
   const handleSoporte = async () => {
     try {
       const dominio = extraerDominio(form.email);
