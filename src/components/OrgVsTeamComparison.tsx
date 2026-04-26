@@ -25,19 +25,24 @@ Object.entries(DIMENSIONES).forEach(([key, dim]) => {
   DIM_LABELS[key] = dim.nombre;
 });
 
+// 4D AI Fluency dimensions — only these are valid for the team radar
+const IND_DIMENSIONS: { key: string; label: string }[] = [
+  { key: 'DEL', label: 'Delegación' },
+  { key: 'DES', label: 'Descripción' },
+  { key: 'DIS', label: 'Discernimiento' },
+  { key: 'DIL', label: 'Diligencia' },
+];
+
 function averageByDimension(indScores: Record<string, number>[]): Record<string, number> {
   if (indScores.length === 0) return {};
-  const sums: Record<string, number[]> = {};
-  for (const scores of indScores) {
-    for (const [key, val] of Object.entries(scores)) {
-      if (key === 'overall') continue;
-      if (!sums[key]) sums[key] = [];
-      sums[key].push(val);
-    }
-  }
   const avg: Record<string, number> = {};
-  for (const [key, vals] of Object.entries(sums)) {
-    avg[key] = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  for (const { key } of IND_DIMENSIONS) {
+    const vals = indScores
+      .map(s => s?.[key])
+      .filter((v): v is number => typeof v === 'number' && !isNaN(v));
+    if (vals.length > 0) {
+      avg[key] = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+    }
   }
   return avg;
 }
@@ -60,32 +65,23 @@ export function OrgVsTeamComparison({ orgScores, indScores }: OrgVsTeamCompariso
   // We show org dimensions on org radar, and ind dimensions on team radar
   const teamData = useMemo(() => {
     if (!hasIndividuals) return [];
-    const indDimNames: Record<string, string> = {
-      HDB: 'Habilidades Digitales',
-      DIA: 'Datos & IA',
-      ADP: 'Adaptabilidad',
-      LID: 'Liderazgo Digital',
-      TEC: 'Habilidades Técnicas',
-    };
-    return Object.entries(teamAvg)
-      .filter(([key]) => key !== 'overall')
-      .map(([key, score]) => ({
-        dimension: indDimNames[key] || key,
-        score,
-        fullMark: 100,
-      }));
+    return IND_DIMENSIONS.map(({ key, label }) => ({
+      dimension: label,
+      score: teamAvg[key] ?? 0,
+      fullMark: 100,
+    }));
   }, [teamAvg, hasIndividuals]);
 
   // Generate insights — compare conceptual overlaps
   const insights = useMemo(() => {
     if (!hasIndividuals) return [];
 
-    // Conceptual mapping: org dimension → ind dimension
+    // Conceptual mapping: org dimension → ind dimension (4D AI Fluency)
     const mapping: [string, string, string][] = [
-      ['L', 'LID', 'Liderazgo'],
-      ['D', 'DIA', 'Datos & IA'],
-      ['T', 'HDB', 'Habilidades Digitales'],
-      ['F', 'ADP', 'Adaptabilidad & Aprendizaje'],
+      ['L', 'DEL', 'Delegación / Liderazgo'],
+      ['C', 'DIL', 'Diligencia / Cultura'],
+      ['T', 'DES', 'Descripción / Talento'],
+      ['F', 'DIS', 'Discernimiento / Aprendizaje'],
     ];
 
     const result: { type: 'brecha' | 'fortaleza' | 'oportunidad'; text: string }[] = [];
