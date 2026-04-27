@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { AppFooter } from '@/components/AppFooter';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
-import { PricingTable } from '@/components/PricingTable';
+
 import { UserMenu } from '@/components/UserMenu';
 import { MainNav } from '@/components/MainNav';
 import { getPlan } from '@/data/planes';
@@ -301,18 +301,70 @@ export default function Index() {
         </div>
       </section>
 
-      {/* S5 — Planes */}
+      {/* S5 — Trabaja con BeTek */}
       <section id="planes" className="px-6 py-16 md:py-20">
         <div className="max-w-5xl mx-auto">
           <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-foreground text-center mb-3">
-            Planes BeTek Radar IA
+            El Radar IA es gratuito
           </h2>
-          <p className="text-muted-foreground text-center mb-10">
-            Empieza gratis. Escala cuando veas el valor.
+          <p className="text-muted-foreground text-center mb-10 max-w-2xl mx-auto">
+            Diagnostica tu nivel de fluencia IA — sin costo, sin tarjeta, sin límites. Si quieres ir más lejos, BeTek te acompaña.
           </p>
-          <PricingTable />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto">
+            {/* Card 1 — Gratuito */}
+            <div className="rounded-xl p-6 border border-border bg-card flex flex-col">
+              <h3 className="font-heading text-xl font-bold text-foreground mb-1">Gratuito</h3>
+              <p className="text-xs text-muted-foreground mb-5">Para personas y organizaciones</p>
+              <ul className="space-y-2 mb-6 flex-1 text-sm text-foreground/85">
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico individual ilimitado</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico organizacional completo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Panel de Alineación Org-Equipo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Resultados por correo</li>
+              </ul>
+              <div className="text-accent font-extrabold text-2xl mb-4">Gratis, siempre</div>
+              <Button variant="outline" className="w-full" onClick={() => navigate('/diagnostico-individual')}>
+                Hacer mi diagnóstico_
+              </Button>
+            </div>
+
+            {/* Card 2 — Evaluación Estratégica */}
+            <div className="rounded-xl p-6 border-2 border-accent/40 bg-gradient-to-br from-accent/5 to-primary/5 flex flex-col">
+              <h3 className="font-heading text-xl font-bold text-foreground mb-1">Evaluación Estratégica</h3>
+              <p className="text-xs text-muted-foreground mb-5">Con acompañamiento experto</p>
+              <ul className="space-y-2 mb-6 flex-1 text-sm text-foreground/85">
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> 1 diagnóstico organizacional</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 30 diagnósticos individuales</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Reporte ejecutivo PDF</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> 1 sesión de resultados con consultor BeTek</li>
+              </ul>
+              <div className="mb-4">
+                <div className="text-accent font-extrabold text-2xl">$1.500.000</div>
+                <div className="text-xs text-muted-foreground">Pago único</div>
+              </div>
+              <Button
+                className="w-full"
+                onClick={() => window.open('https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, me interesa la Evaluación Estratégica de BeTek Radar IA (pago único).'), '_blank')}
+              >
+                Solicitar_
+              </Button>
+            </div>
+          </div>
+
+          <p className="text-center text-sm text-muted-foreground mt-8">
+            ¿Tu organización tiene más de 30 colaboradores? Diseñamos una propuesta a tu medida.{' '}
+            <a
+              href="https://wa.me/573003038108?text=Hola%20BeTek%2C%20mi%20organizaci%C3%B3n%20tiene%20m%C3%A1s%20de%2030%20colaboradores%20y%20quiero%20una%20propuesta%20a%20la%20medida."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline-offset-4 hover:underline font-medium"
+            >
+              Contáctanos
+            </a>
+          </p>
         </div>
       </section>
+
 
       {/* S6 — FAQ */}
       <section className="px-6 py-16 md:py-20 bg-card">
