@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { AppFooter } from '@/components/AppFooter';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
-import { PricingTable } from '@/components/PricingTable';
+
 import { UserMenu } from '@/components/UserMenu';
 import { MainNav } from '@/components/MainNav';
 import { getPlan } from '@/data/planes';
