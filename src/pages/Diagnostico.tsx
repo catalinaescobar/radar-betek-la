@@ -736,6 +736,38 @@ export default function DiagnosticoPage() {
             <h3 className="font-heading text-lg font-bold text-foreground mb-4">Radar de Preparación para la IA</h3>
             <RadarChart scores={scores.dimensiones} />
           </div>
+
+          {(() => {
+            const nivelActual = getNivelOrg(scores.overall).nivel;
+            const mensajes: Record<string, string> = {
+              'IA Ausente': 'Tu organización está en el punto de partida. Antes de adoptar herramientas, el trabajo está en construir las condiciones: liderazgo comprometido, cultura que tolere el error y equipos con criterio básico para usar IA.\n\nNuestros cursos te dan ese punto de partida estructurado, y podemos diseñar contigo un plan de arranque realista.',
+              'IA Explorando': 'Hay iniciativas, pero están desconectadas entre sí. El siguiente paso es pasar del ensayo al sistema: una hoja de ruta que conecte el liderazgo, el talento y la operación en torno a la IA.\n\nEn nuestros cursos encuentras el marco para hacerlo, y podemos ayudarte a priorizar según tus resultados específicos.',
+              'IA Adoptando': 'Tienes bases sólidas. Lo que frena el siguiente salto no es la tecnología — son las brechas de talento: equipos que aún no saben aprovechar las condiciones que la organización ya creó.\n\nNuestros cursos están diseñados exactamente para cerrar esa brecha, y podemos diseñar un plan según las dimensiones más débiles de tu diagnóstico.',
+              'IA Liderando': 'Tu organización está entre las más preparadas del mercado. El reto ahora es mantenerse en la frontera: escalar lo que funciona, anticipar lo que viene y asegurarte de que el equipo crece al mismo ritmo que la estrategia.\n\nConéctate con BeTek para explorar programas avanzados y alianzas estratégicas.',
+            };
+            const mensaje = mensajes[nivelActual] ?? mensajes['IA Explorando'];
+            const waUrl = 'https://wa.me/573003038108?text=' + encodeURIComponent(`Hola BeTek, acabo de hacer el diagnóstico organizacional y mi nivel es "${nivelActual}". Me gustaría conversar sobre los siguientes pasos.`);
+            return (
+              <div className="rounded-xl p-6 border border-border" style={{ backgroundColor: 'rgba(108,70,235,0.08)' }}>
+                <h3 className="font-heading text-xl font-bold text-foreground mb-3">¿Qué sigue para tu organización?</h3>
+                <p className="text-sm text-muted-foreground whitespace-pre-line mb-5">{mensaje}</p>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Button
+                    onClick={() => window.open('https://radar.betek.la/cursos', '_blank')}
+                    style={{ backgroundColor: '#6C46EB' }}
+                  >
+                    Ver cursos_
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => window.open(waUrl, '_blank')}
+                  >
+                    Hablar con BeTek_
+                  </Button>
+                </div>
+              </div>
+            );
+          })()}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {Object.entries(DIMENSIONES).map(([key, dim]) => (
               <DimensionCard key={key} icon={dim.icon} nombre={dim.nombre} score={scores.dimensiones[key]} accentColor={dim.color} />
