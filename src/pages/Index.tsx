@@ -331,12 +331,19 @@ export default function Index() {
             {/* Card 2 — Evaluación Estratégica */}
             <div className="rounded-xl p-6 border-2 border-accent/40 bg-gradient-to-br from-accent/5 to-primary/5 flex flex-col">
               <h3 className="font-heading text-xl font-bold text-foreground mb-1">Evaluación Estratégica</h3>
-              <p className="text-xs text-muted-foreground mb-5">Con acompañamiento experto</p>
+              <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
+                Todo lo que incluye el diagnóstico gratuito, más el criterio humano para convertir los datos en acción.
+              </p>
               <ul className="space-y-2 mb-6 flex-1 text-sm text-foreground/85">
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> 1 diagnóstico organizacional</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 30 diagnósticos individuales</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Reporte ejecutivo PDF</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> 1 sesión de resultados con consultor BeTek</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnósticos organizacionales ilimitados</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 30 diagnósticos individuales con análisis por áreas de trabajo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Panel de Alineación Org-Equipo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Sesión de orientación sobre la plataforma antes de empezar</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Taller con el equipo para interpretar resultados y construir el plan</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Análisis experto de tus resultados por un consultor BeTek</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Plan de acción personalizado según tus brechas y contexto</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Reporte ejecutivo PDF — construido con criterio, no generado automáticamente</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> 1 sesión de trabajo con tu equipo directivo</li>
               </ul>
               <div className="mb-4">
                 <div className="text-accent font-extrabold text-2xl">$1.500.000</div>
@@ -346,7 +353,7 @@ export default function Index() {
                 className="w-full"
                 onClick={() => window.open('https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, me interesa la Evaluación Estratégica de BeTek Radar IA (pago único).'), '_blank')}
               >
-                Solicitar_
+                Solicitar Evaluación Estratégica_
               </Button>
             </div>
           </div>

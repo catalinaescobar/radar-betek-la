@@ -110,13 +110,18 @@ export default function PlanesPage() {
               </span>
               <h2 className="font-heading text-2xl font-bold text-foreground">Evaluación Estratégica</h2>
               <p className="text-muted-foreground leading-relaxed">
-                Una experiencia completa para evaluar el impacto del Radar IA en tu organización, sin compromiso recurrente.
+                Todo lo que incluye el diagnóstico gratuito, más el criterio humano para convertir los datos en acción.
               </p>
               <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-foreground/85 pt-2">
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> 1 diagnóstico organizacional</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 30 diagnósticos individuales</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Reporte ejecutivo PDF</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> 1 sesión de resultados con consultor BeTek</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnósticos organizacionales ilimitados</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 30 diagnósticos individuales con análisis por áreas de trabajo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Panel de Alineación Org-Equipo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Sesión de orientación sobre la plataforma antes de empezar</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Taller con el equipo para interpretar resultados y construir el plan</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Análisis experto de tus resultados por un consultor BeTek</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Plan de acción personalizado según tus brechas y contexto</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Reporte ejecutivo PDF — construido con criterio, no generado automáticamente</li>
+                <li className="flex items-start gap-2 sm:col-span-2"><span className="text-green-400 mt-0.5">✓</span> 1 sesión de trabajo con tu equipo directivo</li>
               </ul>
             </div>
             <div className="md:text-right space-y-3 md:min-w-[220px]">
