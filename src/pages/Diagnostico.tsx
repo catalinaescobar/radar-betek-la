@@ -182,6 +182,53 @@ export default function DiagnosticoPage() {
     }, 150);
   }, []);
 
+  const sendResultadosEmail = useCallback(async (
+    recipientEmail: string,
+    empresaNombre: string,
+    result: ReturnType<typeof calcularScores>,
+  ) => {
+    if (!recipientEmail) return;
+    try {
+      const nivelInfo = getNivelOrg(result.overall);
+      const dimensiones = Object.entries(result.dimensiones).map(([id, score]) => ({
+        id,
+        nombre: DIMENSIONES[id]?.nombre ?? id,
+        icon: DIMENSIONES[id]?.icon ?? '•',
+        score: Math.round(score),
+      }));
+      const sorted = [...dimensiones].sort((a, b) => a.score - b.score).slice(0, 3);
+      const debiles = sorted.map(d => {
+        let mensaje: string;
+        if (d.score < 33) mensaje = 'Brecha crítica — requiere atención prioritaria';
+        else if (d.score <= 65) mensaje = 'En desarrollo — hay avances pero aún hay camino por recorrer';
+        else mensaje = 'Fortaleza en construcción — mantén el ritmo';
+        return { nombre: d.nombre, score: d.score, mensaje };
+      });
+      const idempotencyKey = `diag-org-${recipientEmail.toLowerCase()}-${Math.floor(Date.now() / 1000)}`;
+      await supabase.functions.invoke('send-transactional-email', {
+        body: {
+          templateName: 'diagnostico-org-resultados',
+          recipientEmail,
+          idempotencyKey,
+          templateData: {
+            empresa: empresaNombre || 'tu organización',
+            emoji: nivelInfo.emoji,
+            nivel: nivelInfo.nivel,
+            scoreGeneral: Math.round(result.overall),
+            nivelMensaje: nivelInfo.mensaje,
+            dimensiones,
+            debiles,
+            cursosUrl: 'https://radar.betek.la/cursos',
+            whatsappUrl: 'https://wa.me/573003038108?text=' + encodeURIComponent(`Hola BeTek, acabo de completar el diagnóstico organizacional (nivel "${nivelInfo.nivel}"). Me gustaría conversar sobre los siguientes pasos.`),
+            evaluacionUrl: 'https://radar.betek.la/planes',
+          },
+        },
+      });
+    } catch (err) {
+      console.warn('No se pudo enviar email de resultados org:', err);
+    }
+  }, []);
+
   const finishDiagnostico = useCallback(async (newRespuestas: Record<string, number>) => {
     const result = calcularScores(newRespuestas);
     setScores(result);
@@ -258,6 +305,11 @@ export default function DiagnosticoPage() {
         }));
       }
 
+      // Send results email to the authenticated user
+      if (authUserData?.correo) {
+        sendResultadosEmail(authUserData.correo, authUserData.empresa, result);
+      }
+
       setPhase('resultado');
     } else {
       // Not authenticated: backup to sessionStorage immediately, then show contact form
@@ -268,7 +320,7 @@ export default function DiagnosticoPage() {
       }));
       setPhase('contacto');
     }
-  }, [isAuthenticated, authUserData, toast]);
+  }, [isAuthenticated, authUserData, toast, sendResultadosEmail]);
 
   const handleAnswer = useCallback((value: number) => {
     if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
@@ -309,6 +361,12 @@ export default function DiagnosticoPage() {
       if (diagError) throw diagError;
 
       toast({ title: '¡Diagnóstico guardado!', description: 'Tus resultados han sido almacenados.' });
+
+      // Send results email to the contact email
+      if (contacto.correo) {
+        sendResultadosEmail(contacto.correo, contacto.empresa, scores);
+      }
+
       setPhase('resultado');
     } catch (err) {
       console.error(err);
