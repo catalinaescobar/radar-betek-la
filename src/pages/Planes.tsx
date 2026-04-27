@@ -79,7 +79,7 @@ const PLANS: Array<{
 ];
 
 const WA_URL = 'https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, me interesa conocer más sobre BeTek Radar IA para mi empresa.');
-const WA_PILOTO_URL = 'https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, me interesa el Proyecto Piloto de BeTek Radar IA (pago único).');
+const WA_PILOTO_URL = 'https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, me interesa la Evaluación Estratégica de BeTek Radar IA (pago único).');
 
 function FeatureRow({ item }: { item: FeatureItem }) {
   if (item.included === false) {
@@ -314,14 +314,14 @@ export default function PlanesPage() {
           })}
         </div>
 
-        {/* PROYECTO PILOTO */}
+        {/* EVALUACIÓN ESTRATÉGICA */}
         <div className="rounded-xl border-2 border-accent/40 bg-gradient-to-br from-accent/5 to-primary/5 p-6 md:p-8">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div className="flex-1 space-y-3">
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-accent/20 text-accent px-3 py-1 rounded-full">
                 Pago único · Sin suscripción
               </span>
-              <h3 className="font-heading text-2xl font-bold">Proyecto piloto</h3>
+              <h3 className="font-heading text-2xl font-bold">Evaluación Estratégica</h3>
               <p className="text-sm text-muted-foreground">
                 Una experiencia completa para evaluar el impacto del Radar IA en tu organización, sin compromiso recurrente.
               </p>
