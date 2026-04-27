@@ -305,6 +305,11 @@ export default function DiagnosticoPage() {
         }));
       }
 
+      // Send results email to the authenticated user
+      if (authUserData?.correo) {
+        sendResultadosEmail(authUserData.correo, authUserData.empresa, result);
+      }
+
       setPhase('resultado');
     } else {
       // Not authenticated: backup to sessionStorage immediately, then show contact form
@@ -315,7 +320,7 @@ export default function DiagnosticoPage() {
       }));
       setPhase('contacto');
     }
-  }, [isAuthenticated, authUserData, toast]);
+  }, [isAuthenticated, authUserData, toast, sendResultadosEmail]);
 
   const handleAnswer = useCallback((value: number) => {
     if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
@@ -356,6 +361,12 @@ export default function DiagnosticoPage() {
       if (diagError) throw diagError;
 
       toast({ title: '¡Diagnóstico guardado!', description: 'Tus resultados han sido almacenados.' });
+
+      // Send results email to the contact email
+      if (contacto.correo) {
+        sendResultadosEmail(contacto.correo, contacto.empresa, scores);
+      }
+
       setPhase('resultado');
     } catch (err) {
       console.error(err);
