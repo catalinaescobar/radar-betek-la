@@ -62,7 +62,7 @@ function UpsellBlock({ feature, planName }: { feature: string; planName: string 
       <span className="text-2xl mb-2 block">🔒</span>
       <p className="text-sm font-medium text-foreground mb-1">{feature} disponible en plan {planName}</p>
       <p className="text-xs text-muted-foreground mb-4">Actualiza para desbloquear esta funcionalidad.</p>
-      <Button size="sm" variant="outline" onClick={() => { trackEvento('upsell_cliqueado', { metadata: { feature } }); navigate('/planes'); }}>Ver planes ›</Button>
+      <Button size="sm" variant="outline" onClick={() => { trackEvento('upsell_cliqueado', { metadata: { feature } }); navigate('/planes'); }}>Trabaja con BeTek ›</Button>
     </div>
   );
 }
