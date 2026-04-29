@@ -787,13 +787,18 @@ export default function DiagnosticoIndividualPage() {
       }
 
       if (tokenEmpresaId) {
-        const { data: newInv } = await supabase.from('invitaciones').insert([{
-          empresa_id: tokenEmpresaId,
-          email: identityData.email.trim(),
-          nombre: identityData.nombre.trim(),
-          area: identityData.area.trim() || null,
-          usada: false,
-        } as any]).select('id').maybeSingle();
+        const { data: newInvArr, error: rpcErr } = await supabase.rpc('crear_invitacion_publica', {
+          p_empresa_id: tokenEmpresaId,
+          p_email: identityData.email.trim(),
+          p_nombre: identityData.nombre.trim() || null,
+          p_area: identityData.area.trim() || null,
+        });
+        if (rpcErr) {
+          setIdentityError(rpcErr.message || 'No pudimos validar tu correo para esta empresa.');
+          setIdentityChecking(false);
+          return;
+        }
+        const newInv = Array.isArray(newInvArr) && newInvArr.length > 0 ? newInvArr[0] : null;
         if (newInv?.id) setCreatedInvitacionId(newInv.id);
       }
 
