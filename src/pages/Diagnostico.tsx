@@ -144,6 +144,13 @@ export default function DiagnosticoPage() {
             description: 'Tus resultados están visibles. Intentaremos guardarlos de nuevo más tarde.',
           });
         } else {
+          if (userData.correo) {
+            await sendResultadosEmail(
+              userData.correo,
+              userData.empresa,
+              { dimensiones, overall, nivel } as ReturnType<typeof calcularScores>,
+            );
+          }
           localStorage.removeItem('betek_diagnostico_pendiente');
           sessionStorage.removeItem('diagnostico_org_pendiente');
           toast({ title: '¡Diagnóstico guardado!', description: 'Resultados almacenados en tu cuenta.' });
@@ -154,7 +161,7 @@ export default function DiagnosticoPage() {
     };
 
     checkAuth();
-  }, [toast]);
+  }, [toast, sendResultadosEmail]);
 
   const pregunta = PREGUNTAS[currentQ];
   const dimActual = pregunta ? DIMENSIONES[pregunta.dimension] : null;
