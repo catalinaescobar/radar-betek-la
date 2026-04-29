@@ -590,11 +590,7 @@ export default function DiagnosticoIndividualPage() {
         setIdentityData(identity);
 
         if (invitacionId) {
-          await supabase.from('invitaciones').update({
-            nombre: identity.nombre.trim(),
-            email: identity.email.trim(),
-            area: identity.area.trim() || null,
-          } as never).eq('id', invitacionId);
+          // Identity will be persisted server-side by marcar_invitacion_usada RPC on completion
           setCreatedInvitacionId(invitacionId);
         } else {
           // No prior invitation — create one so the admin has nombre/email/area on record
