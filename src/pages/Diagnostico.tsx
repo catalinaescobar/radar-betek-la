@@ -274,8 +274,13 @@ export default function DiagnosticoPage() {
     if (!recipientEmail) return false;
 
     try {
-      const { error } = await supabase.functions.invoke('send-transactional-email', {
-        body: buildResultadosEmailPayload(recipientEmail, empresaNombre, result, idempotencyKey),
+      const payload = buildResultadosEmailPayload(recipientEmail, empresaNombre, result, idempotencyKey);
+      const { error } = await supabase.functions.invoke('send-diagnostico-org-email', {
+        body: {
+          recipientEmail: payload.recipientEmail,
+          idempotencyKey: payload.idempotencyKey,
+          templateData: payload.templateData,
+        },
       });
 
       if (error) {
