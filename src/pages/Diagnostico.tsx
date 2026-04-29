@@ -71,11 +71,15 @@ export default function DiagnosticoPage() {
         setAuthUserData(userData);
 
         // Try restore pending diagnostic saved before signup redirect
-        await restorePendingDiagnostic(session.user.id, empresaId);
+        await restorePendingDiagnostic(session.user.id, empresaId, userData);
       }
     };
 
-    const restorePendingDiagnostic = async (userId: string, empresaId: string | null) => {
+    const restorePendingDiagnostic = async (
+      userId: string,
+      empresaId: string | null,
+      userContext: { nombre: string; correo: string; empresa: string; empresaId: string | null },
+    ) => {
       const TWENTY_FOUR_H = 24 * 60 * 60 * 1000;
       const raw = localStorage.getItem('betek_diagnostico_pendiente');
       if (!raw) return;
@@ -144,12 +148,44 @@ export default function DiagnosticoPage() {
             description: 'Tus resultados están visibles. Intentaremos guardarlos de nuevo más tarde.',
           });
         } else {
-          if (userData.correo) {
-            await sendResultadosEmail(
-              userData.correo,
-              userData.empresa,
-              { dimensiones, overall, nivel } as ReturnType<typeof calcularScores>,
-            );
+          if (userContext.correo) {
+            const nivelInfo = getNivelOrg(overall);
+            const dimensionesEmail = Object.entries(dimensiones).map(([id, score]) => ({
+              id,
+              nombre: DIMENSIONES[id]?.nombre ?? id,
+              icon: DIMENSIONES[id]?.icon ?? '•',
+              score: Math.round(score),
+            }));
+            const debiles = [...dimensionesEmail]
+              .sort((a, b) => a.score - b.score)
+              .slice(0, 3)
+              .map((d) => {
+                let mensaje: string;
+                if (d.score < 33) mensaje = 'Brecha crítica — requiere atención prioritaria';
+                else if (d.score <= 65) mensaje = 'En desarrollo — hay avances pero aún hay camino por recorrer';
+                else mensaje = 'Fortaleza en construcción — mantén el ritmo';
+                return { nombre: d.nombre, score: d.score, mensaje };
+              });
+
+            await supabase.functions.invoke('send-transactional-email', {
+              body: {
+                templateName: 'diagnostico-org-resultados',
+                recipientEmail: userContext.correo,
+                idempotencyKey: `diag-org-restored-${userId}-${Date.now()}`,
+                templateData: {
+                  empresa: userContext.empresa || 'tu organización',
+                  emoji: nivelInfo.emoji,
+                  nivel: nivelInfo.nivel,
+                  scoreGeneral: Math.round(overall),
+                  nivelMensaje: nivelInfo.mensaje,
+                  dimensiones: dimensionesEmail,
+                  debiles,
+                  cursosUrl: 'https://radar.betek.la/cursos',
+                  whatsappUrl: 'https://wa.me/573003038108?text=' + encodeURIComponent(`Hola BeTek, acabo de completar el diagnóstico organizacional (nivel "${nivelInfo.nivel}"). Me gustaría conversar sobre los siguientes pasos.`),
+                  evaluacionUrl: 'https://radar.betek.la/planes',
+                },
+              },
+            });
           }
           localStorage.removeItem('betek_diagnostico_pendiente');
           sessionStorage.removeItem('diagnostico_org_pendiente');
@@ -161,7 +197,7 @@ export default function DiagnosticoPage() {
     };
 
     checkAuth();
-  }, [toast, sendResultadosEmail]);
+  }, [toast]);
 
   const pregunta = PREGUNTAS[currentQ];
   const dimActual = pregunta ? DIMENSIONES[pregunta.dimension] : null;
