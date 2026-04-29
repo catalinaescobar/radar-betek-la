@@ -593,14 +593,19 @@ export default function DiagnosticoIndividualPage() {
           // Identity will be persisted server-side by marcar_invitacion_usada RPC on completion
           setCreatedInvitacionId(invitacionId);
         } else {
-          // No prior invitation — create one so the admin has nombre/email/area on record
-          const { data: newInv } = await supabase.from('invitaciones').insert([{
-            empresa_id: empresaId,
-            email: identity.email.trim(),
-            nombre: identity.nombre.trim(),
-            area: identity.area.trim() || null,
-            usada: false,
-          } as any]).select('id').maybeSingle();
+          // No prior invitation — create one via secure RPC (validates email domain matches empresa)
+          const { data: newInvArr, error: rpcErr } = await supabase.rpc('crear_invitacion_publica', {
+            p_empresa_id: empresaId,
+            p_email: identity.email.trim(),
+            p_nombre: identity.nombre.trim() || null,
+            p_area: identity.area.trim() || null,
+          });
+          if (rpcErr) {
+            setLinkError(rpcErr.message || 'No pudimos validar tu correo para esta empresa.');
+            setLinkSaving(false);
+            return;
+          }
+          const newInv = Array.isArray(newInvArr) && newInvArr.length > 0 ? newInvArr[0] : null;
           if (newInv?.id) setCreatedInvitacionId(newInv.id);
         }
 
