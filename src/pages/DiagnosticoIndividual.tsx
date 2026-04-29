@@ -521,10 +521,13 @@ export default function DiagnosticoIndividualPage() {
         return false;
       }
 
-      if (createdInvitacionId) {
-        await supabase.from('invitaciones').update({ usada: true, nombre: identityData.nombre.trim() || null } as never).eq('id', createdInvitacionId);
-      } else if (token) {
-        await supabase.from('invitaciones').update({ usada: true } as never).eq('token', token);
+      if (token) {
+        await supabase.rpc('marcar_invitacion_usada', {
+          p_token: token,
+          p_nombre: identityData.nombre.trim() || null,
+          p_area: identityData.area.trim() || null,
+          p_email: identityData.email.trim() || null,
+        });
       }
       // Fire-and-forget email send
       sendResultadosEmail(finalResp, identityData);
@@ -587,11 +590,7 @@ export default function DiagnosticoIndividualPage() {
         setIdentityData(identity);
 
         if (invitacionId) {
-          await supabase.from('invitaciones').update({
-            nombre: identity.nombre.trim(),
-            email: identity.email.trim(),
-            area: identity.area.trim() || null,
-          } as never).eq('id', invitacionId);
+          // Identity will be persisted server-side by marcar_invitacion_usada RPC on completion
           setCreatedInvitacionId(invitacionId);
         } else {
           // No prior invitation — create one so the admin has nombre/email/area on record
@@ -624,10 +623,14 @@ export default function DiagnosticoIndividualPage() {
           setLinkSaving(false);
           return;
         }
-        // Mark invitation as used
-        const invIdToMark = invitacionId || createdInvitacionId;
-        if (invIdToMark) {
-          await supabase.from('invitaciones').update({ usada: true } as never).eq('id', invIdToMark);
+        // Mark invitation as used via secure RPC (token-validated server-side)
+        if (invitacionId) {
+          await supabase.rpc('marcar_invitacion_usada', {
+            p_token: linkToken.trim(),
+            p_nombre: identity.nombre.trim() || null,
+            p_area: identity.area.trim() || null,
+            p_email: identity.email.trim() || null,
+          });
         }
         setSavedToCompany(true);
         sessionStorage.removeItem('diagnostico_individual');
@@ -770,7 +773,7 @@ export default function DiagnosticoIndividualPage() {
             return;
           } else {
             setCreatedInvitacionId(existingInv.id);
-            await supabase.from('invitaciones').update({ nombre: identityData.nombre.trim(), area: identityData.area.trim() || null } as never).eq('id', existingInv.id);
+            // Note: nombre/area are persisted server-side later via marcar_invitacion_usada RPC on completion
             setIdentityChecking(false);
             setPhase('perfil');
             return;
