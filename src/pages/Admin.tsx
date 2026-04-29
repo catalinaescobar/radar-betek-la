@@ -40,6 +40,8 @@ function formatDate(iso: string): string {
 export default function AdminPage() {
   const navigate = useNavigate();
   const [status, setStatus] = useState<'loading' | 'denied' | 'ok'>('loading');
+  const [user, setUser] = useState<User | null>(null);
+  const [userName, setUserName] = useState<string>('');
   const [rows, setRows] = useState<EmpresaRow[]>([]);
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('created_at');
@@ -54,6 +56,13 @@ export default function AdminPage() {
         navigate('/login', { replace: true });
         return;
       }
+      setUser(session.user);
+      const { data: perfil } = await supabase
+        .from('perfiles')
+        .select('nombre')
+        .eq('id', session.user.id)
+        .maybeSingle();
+      setUserName(perfil?.nombre || session.user.email || '');
       const { data: roles } = await supabase
         .from('user_roles')
         .select('role')
