@@ -568,6 +568,18 @@ export type Database = {
         }
         Returns: boolean
       }
+      marcar_invitacion_usada: {
+        Args: {
+          p_area?: string
+          p_email?: string
+          p_nombre?: string
+          p_token: string
+        }
+        Returns: {
+          empresa_id: string
+          id: string
+        }[]
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
