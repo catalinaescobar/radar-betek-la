@@ -182,52 +182,71 @@ export default function DiagnosticoPage() {
     }, 150);
   }, []);
 
+  const buildResultadosEmailPayload = useCallback((
+    recipientEmail: string,
+    empresaNombre: string,
+    result: ReturnType<typeof calcularScores>,
+    idempotencyKey?: string,
+  ) => {
+    const nivelInfo = getNivelOrg(result.overall);
+    const dimensiones = Object.entries(result.dimensiones).map(([id, score]) => ({
+      id,
+      nombre: DIMENSIONES[id]?.nombre ?? id,
+      icon: DIMENSIONES[id]?.icon ?? '•',
+      score: Math.round(score),
+    }));
+    const sorted = [...dimensiones].sort((a, b) => a.score - b.score).slice(0, 3);
+    const debiles = sorted.map(d => {
+      let mensaje: string;
+      if (d.score < 33) mensaje = 'Brecha crítica — requiere atención prioritaria';
+      else if (d.score <= 65) mensaje = 'En desarrollo — hay avances pero aún hay camino por recorrer';
+      else mensaje = 'Fortaleza en construcción — mantén el ritmo';
+      return { nombre: d.nombre, score: d.score, mensaje };
+    });
+
+    return {
+      templateName: 'diagnostico-org-resultados',
+      recipientEmail,
+      idempotencyKey: idempotencyKey ?? `diag-org-${recipientEmail.toLowerCase()}-${Math.floor(Date.now() / 1000)}`,
+      templateData: {
+        empresa: empresaNombre || 'tu organización',
+        emoji: nivelInfo.emoji,
+        nivel: nivelInfo.nivel,
+        scoreGeneral: Math.round(result.overall),
+        nivelMensaje: nivelInfo.mensaje,
+        dimensiones,
+        debiles,
+        cursosUrl: 'https://radar.betek.la/cursos',
+        whatsappUrl: 'https://wa.me/573003038108?text=' + encodeURIComponent(`Hola BeTek, acabo de completar el diagnóstico organizacional (nivel "${nivelInfo.nivel}"). Me gustaría conversar sobre los siguientes pasos.`),
+        evaluacionUrl: 'https://radar.betek.la/planes',
+      },
+    };
+  }, []);
+
   const sendResultadosEmail = useCallback(async (
     recipientEmail: string,
     empresaNombre: string,
     result: ReturnType<typeof calcularScores>,
+    idempotencyKey?: string,
   ) => {
-    if (!recipientEmail) return;
+    if (!recipientEmail) return false;
+
     try {
-      const nivelInfo = getNivelOrg(result.overall);
-      const dimensiones = Object.entries(result.dimensiones).map(([id, score]) => ({
-        id,
-        nombre: DIMENSIONES[id]?.nombre ?? id,
-        icon: DIMENSIONES[id]?.icon ?? '•',
-        score: Math.round(score),
-      }));
-      const sorted = [...dimensiones].sort((a, b) => a.score - b.score).slice(0, 3);
-      const debiles = sorted.map(d => {
-        let mensaje: string;
-        if (d.score < 33) mensaje = 'Brecha crítica — requiere atención prioritaria';
-        else if (d.score <= 65) mensaje = 'En desarrollo — hay avances pero aún hay camino por recorrer';
-        else mensaje = 'Fortaleza en construcción — mantén el ritmo';
-        return { nombre: d.nombre, score: d.score, mensaje };
+      const { error } = await supabase.functions.invoke('send-transactional-email', {
+        body: buildResultadosEmailPayload(recipientEmail, empresaNombre, result, idempotencyKey),
       });
-      const idempotencyKey = `diag-org-${recipientEmail.toLowerCase()}-${Math.floor(Date.now() / 1000)}`;
-      await supabase.functions.invoke('send-transactional-email', {
-        body: {
-          templateName: 'diagnostico-org-resultados',
-          recipientEmail,
-          idempotencyKey,
-          templateData: {
-            empresa: empresaNombre || 'tu organización',
-            emoji: nivelInfo.emoji,
-            nivel: nivelInfo.nivel,
-            scoreGeneral: Math.round(result.overall),
-            nivelMensaje: nivelInfo.mensaje,
-            dimensiones,
-            debiles,
-            cursosUrl: 'https://radar.betek.la/cursos',
-            whatsappUrl: 'https://wa.me/573003038108?text=' + encodeURIComponent(`Hola BeTek, acabo de completar el diagnóstico organizacional (nivel "${nivelInfo.nivel}"). Me gustaría conversar sobre los siguientes pasos.`),
-            evaluacionUrl: 'https://radar.betek.la/planes',
-          },
-        },
-      });
+
+      if (error) {
+        console.warn('No se pudo enviar email de resultados org:', error);
+        return false;
+      }
+
+      return true;
     } catch (err) {
       console.warn('No se pudo enviar email de resultados org:', err);
+      return false;
     }
-  }, []);
+  }, [buildResultadosEmailPayload]);
 
   const finishDiagnostico = useCallback(async (newRespuestas: Record<string, number>) => {
     const result = calcularScores(newRespuestas);
@@ -273,7 +292,7 @@ export default function DiagnosticoPage() {
               scores: scoresPayload,
               nivel: result.nivel,
             };
-            const { error } = await supabase.from('diagnosticos_org').insert(diagInsert as never).select();
+            const { data: insertedDiag, error } = await supabase.from('diagnosticos_org').insert(diagInsert as never).select('id').single();
             if (error) {
               logError('Diagnostico.diagnosticos_org.insert', error);
               const isRls = /row-level security|permis/i.test(error.message || '');
@@ -286,6 +305,14 @@ export default function DiagnosticoPage() {
               });
             } else {
               saved = true;
+              if (authUserData?.correo) {
+                await sendResultadosEmail(
+                  authUserData.correo,
+                  authUserData.empresa,
+                  result,
+                  `diag-org-${insertedDiag.id}`,
+                );
+              }
               toast({ title: '¡Diagnóstico guardado!', description: 'Resultados almacenados en tu cuenta.' });
             }
           }
@@ -304,12 +331,6 @@ export default function DiagnosticoPage() {
           nivel: result.nivel,
         }));
       }
-
-      // Send results email to the authenticated user
-      if (authUserData?.correo) {
-        sendResultadosEmail(authUserData.correo, authUserData.empresa, result);
-      }
-
       setPhase('resultado');
     } else {
       // Not authenticated: backup to sessionStorage immediately, then show contact form
@@ -342,30 +363,19 @@ export default function DiagnosticoPage() {
     setSaving(true);
 
     try {
-      const { data: empresa, error: empError } = await supabase
-        .from('empresas')
-        .insert({ nombre: contacto.empresa })
-        .select('id')
-        .single();
-      if (empError) throw empError;
-
-      const diagInsert: Record<string, unknown> = {
-        empresa_id: empresa.id,
-        respuestas: respuestas,
-        scores: { ...scores.dimensiones, overall: scores.overall },
-        nivel: scores.nivel,
-      };
-      const { error: diagError } = await supabase
-        .from('diagnosticos_org')
-        .insert(diagInsert as never);
-      if (diagError) throw diagError;
+      const emailPayload = buildResultadosEmailPayload(contacto.correo, contacto.empresa, scores);
+      const { error: submitError } = await supabase.functions.invoke('submit-diagnostico-org', {
+        body: {
+          contacto,
+          respuestas,
+          scores: { ...scores.dimensiones, overall: scores.overall },
+          nivel: scores.nivel,
+          emailPayload,
+        },
+      });
+      if (submitError) throw submitError;
 
       toast({ title: '¡Diagnóstico guardado!', description: 'Tus resultados han sido almacenados.' });
-
-      // Send results email to the contact email
-      if (contacto.correo) {
-        sendResultadosEmail(contacto.correo, contacto.empresa, scores);
-      }
 
       setPhase('resultado');
     } catch (err) {
