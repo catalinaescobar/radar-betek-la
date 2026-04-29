@@ -1,0 +1,229 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { Logo } from '@/components/Logo';
+import { UserMenu } from '@/components/UserMenu';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import type { User } from '@supabase/supabase-js';
+
+interface EmpresaRow {
+  id: string;
+  nombre: string;
+  sector: string | null;
+  tamano: string | null;
+  created_at: string;
+  registrado_por_nombre: string | null;
+  registrado_por_email: string | null;
+  colaboradores_count: number;
+  diagnosticos_ind_count: number;
+}
+
+type SortKey =
+  | 'nombre'
+  | 'registrado_por'
+  | 'sector'
+  | 'tamano'
+  | 'created_at'
+  | 'colaboradores_count'
+  | 'diagnosticos_ind_count';
+
+function formatDate(iso: string): string {
+  const d = new Date(iso);
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  return `${dd}/${mm}/${d.getFullYear()}`;
+}
+
+export default function AdminPage() {
+  const navigate = useNavigate();
+  const [status, setStatus] = useState<'loading' | 'denied' | 'ok'>('loading');
+  const [user, setUser] = useState<User | null>(null);
+  const [userName, setUserName] = useState<string>('');
+  const [rows, setRows] = useState<EmpresaRow[]>([]);
+  const [search, setSearch] = useState('');
+  const [sortKey, setSortKey] = useState<SortKey>('created_at');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        navigate('/login', { replace: true });
+        return;
+      }
+      setUser(session.user);
+      const { data: perfil } = await supabase
+        .from('perfiles')
+        .select('nombre')
+        .eq('id', session.user.id)
+        .maybeSingle();
+      setUserName(perfil?.nombre || session.user.email || '');
+      const { data: roles } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', session.user.id);
+      const isAdmin = roles?.some(r => r.role === 'admin_betek') ?? false;
+      if (!mounted) return;
+      if (!isAdmin) {
+        setStatus('denied');
+        return;
+      }
+      const { data, error } = await supabase.rpc('admin_list_empresas');
+      if (!mounted) return;
+      if (error) {
+        setError(error.message);
+        setStatus('ok');
+        return;
+      }
+      setRows((data ?? []) as EmpresaRow[]);
+      setStatus('ok');
+    })();
+    return () => { mounted = false; };
+  }, [navigate]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = q ? rows.filter(r => r.nombre.toLowerCase().includes(q)) : rows;
+    const sorted = [...list].sort((a, b) => {
+      const dir = sortDir === 'asc' ? 1 : -1;
+      const get = (r: EmpresaRow) => {
+        switch (sortKey) {
+          case 'nombre': return r.nombre.toLowerCase();
+          case 'registrado_por': return (r.registrado_por_nombre || r.registrado_por_email || '').toLowerCase();
+          case 'sector': return (r.sector || '').toLowerCase();
+          case 'tamano': return (r.tamano || '').toLowerCase();
+          case 'created_at': return new Date(r.created_at).getTime();
+          case 'colaboradores_count': return Number(r.colaboradores_count) || 0;
+          case 'diagnosticos_ind_count': return Number(r.diagnosticos_ind_count) || 0;
+        }
+      };
+      const av = get(a); const bv = get(b);
+      if (av < bv) return -1 * dir;
+      if (av > bv) return 1 * dir;
+      return 0;
+    });
+    return sorted;
+  }, [rows, search, sortKey, sortDir]);
+
+  const toggleSort = (k: SortKey) => {
+    if (sortKey === k) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
+    else { setSortKey(k); setSortDir(k === 'created_at' || k === 'colaboradores_count' || k === 'diagnosticos_ind_count' ? 'desc' : 'asc'); }
+  };
+
+  const SortIcon = ({ k }: { k: SortKey }) => {
+    if (sortKey !== k) return <ArrowUpDown className="inline h-3 w-3 opacity-40 ml-1" />;
+    return sortDir === 'asc'
+      ? <ArrowUp className="inline h-3 w-3 ml-1" />
+      : <ArrowDown className="inline h-3 w-3 ml-1" />;
+  };
+
+  if (status === 'loading') {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
+        <p className="text-sm text-muted-foreground">Cargando…</p>
+      </div>
+    );
+  }
+
+  if (status === 'denied') {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <header className="border-b border-border/50">
+          <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="/"><Logo size="sm" /></a>
+            <UserMenu userName={userName} userEmail={user?.email || ""} />
+          </div>
+        </header>
+        <main className="max-w-2xl mx-auto px-6 py-24 text-center">
+          <h1 className="text-3xl font-extrabold mb-3">Acceso denegado</h1>
+          <p className="text-muted-foreground mb-8">No tienes permisos para ver el panel de administración.</p>
+          <Button onClick={() => navigate('/dashboard')}>Volver al dashboard_</Button>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-border/50">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <a href="/"><Logo size="sm" /></a>
+          <UserMenu userName={userName} userEmail={user?.email || ""} />
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-6 py-10">
+        <div className="mb-8">
+          <h1 className="text-3xl font-extrabold mb-2">Panel de administración</h1>
+          <p className="text-sm text-muted-foreground">Empresas registradas en BeTek Radar IA</p>
+        </div>
+
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+          <p className="text-sm text-muted-foreground">
+            <span className="font-bold text-foreground">{filtered.length}</span> {filtered.length === 1 ? 'empresa registrada' : 'empresas registradas'}
+            {search && rows.length !== filtered.length && (
+              <span className="opacity-70"> · de {rows.length} totales</span>
+            )}
+          </p>
+          <Input
+            placeholder="Buscar por nombre de empresa…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="md:w-80"
+          />
+        </div>
+
+        {error && (
+          <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive mb-4">
+            {error}
+          </div>
+        )}
+
+        <div className="rounded-lg border border-border/60 overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/30">
+                <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('nombre')}>Empresa<SortIcon k="nombre" /></TableHead>
+                <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('registrado_por')}>Registrada por<SortIcon k="registrado_por" /></TableHead>
+                <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('sector')}>Sector<SortIcon k="sector" /></TableHead>
+                <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('tamano')}>Tamaño<SortIcon k="tamano" /></TableHead>
+                <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('created_at')}>Fecha de registro<SortIcon k="created_at" /></TableHead>
+                <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('colaboradores_count')}>Colaboradores<SortIcon k="colaboradores_count" /></TableHead>
+                <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('diagnosticos_ind_count')}>Diagnósticos<SortIcon k="diagnosticos_ind_count" /></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-12 text-muted-foreground text-sm">
+                    {rows.length === 0 ? 'Aún no hay empresas registradas.' : 'No hay empresas que coincidan con la búsqueda.'}
+                  </TableCell>
+                </TableRow>
+              ) : filtered.map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell className="font-medium">{r.nombre}</TableCell>
+                  <TableCell>
+                    <div className="flex flex-col">
+                      <span className="text-sm">{r.registrado_por_nombre || '—'}</span>
+                      <span className="text-xs text-muted-foreground">{r.registrado_por_email || '—'}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-sm">{r.sector || '—'}</TableCell>
+                  <TableCell className="text-sm">{r.tamano || '—'}</TableCell>
+                  <TableCell className="text-sm whitespace-nowrap">{formatDate(r.created_at)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{r.colaboradores_count}</TableCell>
+                  <TableCell className="text-right tabular-nums">{r.diagnosticos_ind_count}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </main>
+    </div>
+  );
+}
