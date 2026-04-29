@@ -310,7 +310,7 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
 
-
+  // ─── F — Formación Continua ───
   {
     id: 'F1', dimension: 'F', dimensionNombre: 'Aprendizaje Continuo en IA',
     subdimension: 'Estructura y frecuencia de la formación',
