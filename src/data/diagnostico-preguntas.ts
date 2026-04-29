@@ -328,7 +328,7 @@ export const PREGUNTAS: Pregunta[] = [
     id: 'F3', dimension: 'F', dimensionNombre: 'Aprendizaje Continuo en IA',
     subdimension: 'Personalización de rutas de aprendizaje',
     tipo: 'scale',
-    texto: '¿Qué tan personalizada es la formación en IA según el rol, nivel y brecha individual de cada colaborador?
+    texto: '¿Qué tan personalizada es la formación en IA según el rol, nivel y brecha individual de cada colaborador?',
     contexto: '**LinkedIn Learning Report (2025):** el 94% de los empleados permanecería más tiempo en una empresa que invierte en su desarrollo personalizado. Un programa para todos desperdicia presupuesto y pierde talento.',
     opciones: [
       { emoji: '📦', label: 'Un programa para todos', subtexto: 'Misma formación sin distinción de rol o nivel' },
