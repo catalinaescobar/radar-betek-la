@@ -167,9 +167,8 @@ export default function DiagnosticoPage() {
                 return { nombre: d.nombre, score: d.score, mensaje };
               });
 
-            await supabase.functions.invoke('send-transactional-email', {
+            await supabase.functions.invoke('send-diagnostico-org-email', {
               body: {
-                templateName: 'diagnostico-org-resultados',
                 recipientEmail: userContext.correo,
                 idempotencyKey: `diag-org-restored-${userId}-${Date.now()}`,
                 templateData: {
