@@ -123,15 +123,15 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     id: 'C4', dimension: 'C', dimensionNombre: 'Cultura de Adopción de IA',
-    subdimension: 'Atracción y retención de talento digital',
+    subdimension: 'Seguridad psicológica para la experimentación con IA',
     tipo: 'single',
-    texto: '¿Cómo percibe su organización frente a perfiles de talento en IA y datos (analistas, devs, especialistas en IA)?',
-    contexto: '**Korn Ferry (2023)** proyecta escasez de 85 millones de perfiles tech para 2030. La marca empleadora digital ya es ventaja competitiva — o barrera — para atraer el talento que se necesita.',
+    texto: '¿Qué tan seguro se siente su equipo de proponer o probar iniciativas de IA sin miedo a fallar o ser juzgado?',
+    contexto: '**Google Project Aristotle (2016)** identificó la seguridad psicológica como el factor #1 de los equipos de alto rendimiento. Sin ella, ninguna cultura de innovación con IA es posible — las personas ejecutan instrucciones pero no experimentan.',
     opciones: [
-      { emoji: '😰', label: 'Nos cuesta mucho atraerlos', subtexto: 'Pocos perfiles de IA quieren trabajar aquí' },
-      { emoji: '🔄', label: 'Los conseguimos pero los perdemos rápido', subtexto: 'Alta rotación en roles de IA y datos' },
-      { emoji: '🌱', label: 'Somos una opción interesante', subtexto: 'Logramos atraer talento en IA con esfuerzo' },
-      { emoji: '⭐', label: 'Somos referentes como empleador digital', subtexto: 'Talento en IA nos busca; somos referente como empleador' },
+      { emoji: '😶', label: 'Hay temor', subtexto: 'Nadie propone nada sin aprobación previa' },
+      { emoji: '💬', label: 'Apertura en el discurso', subtexto: 'Hay disposición declarada pero pocos se atreven en la práctica' },
+      { emoji: '🛡️', label: 'Experimentación con respaldo', subtexto: 'Se propone y se prueba con respaldo visible del liderazgo' },
+      { emoji: '🚀', label: 'Cultura de innovación activa', subtexto: 'Las ideas de IA se celebran, se iteran y se escalan' },
     ],
   },
 
@@ -218,15 +218,15 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     id: 'I3', dimension: 'I', dimensionNombre: 'IA en Operación',
-    subdimension: 'Preparación del equipo para trabajar con IA',
-    tipo: 'scale',
-    texto: '¿Qué tan preparados están sus colaboradores para trabajar junto a sistemas de inteligencia artificial?',
-    contexto: '**World Economic Forum (2025):** el 44% de las habilidades actuales quedarán obsoletas en 5 años. Preparar a los equipos para colaborar con IA es la habilidad más urgente del mercado laboral.',
+    subdimension: 'Medición del retorno de iniciativas de IA',
+    tipo: 'single',
+    texto: '¿Cómo mide su organización el retorno de sus iniciativas de inteligencia artificial?',
+    contexto: '**McKinsey (2024):** solo el 21% de las organizaciones que adoptaron IA mide su impacto en indicadores de negocio. Sin métricas claras, la inversión en IA se vuelve un gasto difícil de justificar y de escalar.',
     opciones: [
-      { emoji: '😰', label: 'No están preparados', subtexto: 'La mayoría teme a la IA o no sabe usarla' },
-      { emoji: '🌱', label: 'Solo los técnicos', subtexto: 'Solo perfiles de TI tienen capacidad real' },
-      { emoji: '📈', label: 'Habilidades crecientes', subtexto: 'Hay programas activos en marcha' },
-      { emoji: '🚀', label: 'IA como amplificador', subtexto: 'El equipo usa IA para potenciar productividad' },
+      { emoji: '🌫️', label: 'No medimos', subtexto: 'Adoptamos herramientas sin métricas de éxito definidas' },
+      { emoji: '📊', label: 'Medimos uso y satisfacción', subtexto: 'Sabemos cuántos usan la IA, no qué impacto genera' },
+      { emoji: '📈', label: 'Indicadores de eficiencia', subtexto: 'Tenemos indicadores vinculados a proyectos específicos de IA' },
+      { emoji: '🏆', label: 'Retorno integrado a la estrategia', subtexto: 'El retorno de la IA está en los indicadores estratégicos de la organización' },
     ],
   },
   {
@@ -296,6 +296,19 @@ export const PREGUNTAS: Pregunta[] = [
       { emoji: '🚀', label: 'Líder de la agenda de talento en IA', subtexto: 'RRHH diseña la estrategia de capacidades alineada al negocio' },
     ],
   },
+  {
+    id: 'T5', dimension: 'T', dimensionNombre: 'Talento Preparado para la IA',
+    subdimension: 'Preparación del equipo para trabajar con IA',
+    tipo: 'scale',
+    texto: '¿Qué tan preparados están sus colaboradores para trabajar junto a sistemas de inteligencia artificial?',
+    contexto: '**World Economic Forum (2025):** el 44% de las habilidades actuales quedarán obsoletas en 5 años. Preparar a los equipos para colaborar con IA es la habilidad más urgente del mercado laboral.',
+    opciones: [
+      { emoji: '😰', label: 'No están preparados', subtexto: 'La mayoría teme a la IA o no sabe usarla' },
+      { emoji: '🌱', label: 'Solo los técnicos', subtexto: 'Solo perfiles de TI tienen capacidad real' },
+      { emoji: '📈', label: 'Habilidades crecientes', subtexto: 'Hay programas activos en marcha' },
+      { emoji: '🚀', label: 'IA como amplificador', subtexto: 'El equipo usa IA para potenciar productividad' },
+    ],
+  },
 
   // ─── F — Formación Continua ───
   {
@@ -358,7 +371,9 @@ export function calcularScores(respuestas: Record<string, number>): { dimensione
   const dimensiones: Record<string, number> = {};
 
   for (const dim of dims) {
-    const keys = [1, 2, 3, 4].map(i => `${dim}${i}`);
+    const keys = dim === 'T'
+      ? ['T1', 'T3', 'T4', 'T5']
+      : [1, 2, 3, 4].map(i => `${dim}${i}`);
     const total = keys.reduce((sum, k) => sum + (respuestas[k] ?? 0), 0);
     dimensiones[dim] = Math.round((total / 12) * 100);
   }
