@@ -371,7 +371,9 @@ export function calcularScores(respuestas: Record<string, number>): { dimensione
   const dimensiones: Record<string, number> = {};
 
   for (const dim of dims) {
-    const keys = [1, 2, 3, 4].map(i => `${dim}${i}`);
+    const keys = dim === 'T'
+      ? ['T1', 'T3', 'T4', 'T5']
+      : [1, 2, 3, 4].map(i => `${dim}${i}`);
     const total = keys.reduce((sum, k) => sum + (respuestas[k] ?? 0), 0);
     dimensiones[dim] = Math.round((total / 12) * 100);
   }
