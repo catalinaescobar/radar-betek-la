@@ -30,14 +30,43 @@ function generateToken(): string {
     .join('')
 }
 
-// Auth note: this function uses verify_jwt = true in config.toml, so Supabase's
-// gateway validates the caller's JWT (anon or service_role) before the request
-// reaches this code. No in-function auth check is needed.
+// Auth: this function is locked behind a shared secret. The Authorization header
+// MUST be exactly `Bearer <EMAIL_FUNCTION_SECRET>`. It is intended to be called
+// ONLY from other Edge Functions (server-to-server). Never expose the secret
+// to client code.
 
 Deno.serve(async (req) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
+  }
+
+  // Shared-secret auth gate
+  const expectedSecret = Deno.env.get('EMAIL_FUNCTION_SECRET')
+  if (!expectedSecret) {
+    console.error('EMAIL_FUNCTION_SECRET is not configured')
+    return new Response(JSON.stringify({ error: 'Server configuration error' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+  const authHeader = req.headers.get('Authorization') || ''
+  const provided = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
+  // Constant-time comparison
+  const a = new TextEncoder().encode(provided)
+  const b = new TextEncoder().encode(expectedSecret)
+  let authorized = a.length === b.length
+  const len = Math.max(a.length, b.length)
+  let diff = a.length ^ b.length
+  for (let i = 0; i < len; i++) {
+    diff |= (a[i] ?? 0) ^ (b[i] ?? 0)
+  }
+  if (diff !== 0) authorized = false
+  if (!authorized) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
@@ -95,9 +124,7 @@ Deno.serve(async (req) => {
   if (!template) {
     console.error('Template not found in registry', { templateName })
     return new Response(
-      JSON.stringify({
-        error: `Template '${templateName}' not found. Available: ${Object.keys(TEMPLATES).join(', ')}`,
-      }),
+      JSON.stringify({ error: 'Template not found' }),
       {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

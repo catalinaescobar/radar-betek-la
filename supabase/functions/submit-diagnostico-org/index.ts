@@ -111,12 +111,27 @@ Deno.serve(async (req) => {
     idempotencyKey: `diag-org-${diagnostico.id}`,
   }
 
-  const { error: emailError } = await supabase.functions.invoke('send-transactional-email', {
-    body: payload,
+  const emailSecret = Deno.env.get('EMAIL_FUNCTION_SECRET')
+  if (!emailSecret) {
+    console.error('submit-diagnostico-org: EMAIL_FUNCTION_SECRET missing')
+    return new Response(JSON.stringify({ error: 'Server configuration error' }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  const emailResp = await fetch(`${supabaseUrl}/functions/v1/send-transactional-email`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${emailSecret}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
   })
 
-  if (emailError) {
-    console.error('submit-diagnostico-org email invoke failed', emailError)
+  if (!emailResp.ok) {
+    const errText = await emailResp.text().catch(() => '')
+    console.error('submit-diagnostico-org email send failed', emailResp.status, errText)
     return new Response(JSON.stringify({ error: 'Se guardó el diagnóstico pero falló el envío del correo' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

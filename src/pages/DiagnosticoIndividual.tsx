@@ -482,9 +482,8 @@ export default function DiagnosticoIndividualPage() {
         insight: insightMap[weak.id] ?? '',
       } : undefined;
       const idempotencyKey = `diag-ind-${email.toLowerCase()}-${Math.floor(Date.now() / 1000)}`;
-      await supabase.functions.invoke('send-transactional-email', {
+      await supabase.functions.invoke('send-diagnostico-ind-email', {
         body: {
-          templateName: 'diagnostico-individual-resultados',
           recipientEmail: email,
           idempotencyKey,
           templateData: {
