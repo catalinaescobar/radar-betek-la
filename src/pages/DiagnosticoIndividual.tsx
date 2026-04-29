@@ -627,10 +627,14 @@ export default function DiagnosticoIndividualPage() {
           setLinkSaving(false);
           return;
         }
-        // Mark invitation as used
-        const invIdToMark = invitacionId || createdInvitacionId;
-        if (invIdToMark) {
-          await supabase.from('invitaciones').update({ usada: true } as never).eq('id', invIdToMark);
+        // Mark invitation as used via secure RPC (token-validated server-side)
+        if (invitacionId) {
+          await supabase.rpc('marcar_invitacion_usada', {
+            p_token: linkToken.trim(),
+            p_nombre: identity.nombre.trim() || null,
+            p_area: identity.area.trim() || null,
+            p_email: identity.email.trim() || null,
+          });
         }
         setSavedToCompany(true);
         sessionStorage.removeItem('diagnostico_individual');
