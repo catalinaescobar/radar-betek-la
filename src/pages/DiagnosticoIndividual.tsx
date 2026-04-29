@@ -521,10 +521,13 @@ export default function DiagnosticoIndividualPage() {
         return false;
       }
 
-      if (createdInvitacionId) {
-        await supabase.from('invitaciones').update({ usada: true, nombre: identityData.nombre.trim() || null } as never).eq('id', createdInvitacionId);
-      } else if (token) {
-        await supabase.from('invitaciones').update({ usada: true } as never).eq('token', token);
+      if (token) {
+        await supabase.rpc('marcar_invitacion_usada', {
+          p_token: token,
+          p_nombre: identityData.nombre.trim() || null,
+          p_area: identityData.area.trim() || null,
+          p_email: identityData.email.trim() || null,
+        });
       }
       // Fire-and-forget email send
       sendResultadosEmail(finalResp, identityData);
