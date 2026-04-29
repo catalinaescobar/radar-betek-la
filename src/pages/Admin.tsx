@@ -136,7 +136,7 @@ export default function AdminPage() {
         <header className="border-b border-border/50">
           <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
             <a href="/"><Logo size="sm" /></a>
-            <UserMenu />
+            <UserMenu userName={userName} userEmail={user?.email || ""} />
           </div>
         </header>
         <main className="max-w-2xl mx-auto px-6 py-24 text-center">
@@ -153,7 +153,7 @@ export default function AdminPage() {
       <header className="border-b border-border/50">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <a href="/"><Logo size="sm" /></a>
-          <UserMenu />
+          <UserMenu userName={userName} userEmail={user?.email || ""} />
         </div>
       </header>
 
