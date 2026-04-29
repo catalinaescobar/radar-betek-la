@@ -777,7 +777,7 @@ export default function DiagnosticoIndividualPage() {
             return;
           } else {
             setCreatedInvitacionId(existingInv.id);
-            await supabase.from('invitaciones').update({ nombre: identityData.nombre.trim(), area: identityData.area.trim() || null } as never).eq('id', existingInv.id);
+            // Note: nombre/area are persisted server-side later via marcar_invitacion_usada RPC on completion
             setIdentityChecking(false);
             setPhase('perfil');
             return;
