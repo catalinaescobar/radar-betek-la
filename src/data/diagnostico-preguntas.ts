@@ -218,15 +218,15 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     id: 'I3', dimension: 'I', dimensionNombre: 'IA en Operación',
-    subdimension: 'Preparación del equipo para trabajar con IA',
-    tipo: 'scale',
-    texto: '¿Qué tan preparados están sus colaboradores para trabajar junto a sistemas de inteligencia artificial?',
-    contexto: '**World Economic Forum (2025):** el 44% de las habilidades actuales quedarán obsoletas en 5 años. Preparar a los equipos para colaborar con IA es la habilidad más urgente del mercado laboral.',
+    subdimension: 'Medición del retorno de iniciativas de IA',
+    tipo: 'single',
+    texto: '¿Cómo mide su organización el retorno de sus iniciativas de inteligencia artificial?',
+    contexto: '**McKinsey (2024):** solo el 21% de las organizaciones que adoptaron IA mide su impacto en indicadores de negocio. Sin métricas claras, la inversión en IA se vuelve un gasto difícil de justificar y de escalar.',
     opciones: [
-      { emoji: '😰', label: 'No están preparados', subtexto: 'La mayoría teme a la IA o no sabe usarla' },
-      { emoji: '🌱', label: 'Solo los técnicos', subtexto: 'Solo perfiles de TI tienen capacidad real' },
-      { emoji: '📈', label: 'Habilidades crecientes', subtexto: 'Hay programas activos en marcha' },
-      { emoji: '🚀', label: 'IA como amplificador', subtexto: 'El equipo usa IA para potenciar productividad' },
+      { emoji: '🌫️', label: 'No medimos', subtexto: 'Adoptamos herramientas sin métricas de éxito definidas' },
+      { emoji: '📊', label: 'Medimos uso y satisfacción', subtexto: 'Sabemos cuántos usan la IA, no qué impacto genera' },
+      { emoji: '📈', label: 'Indicadores de eficiencia', subtexto: 'Tenemos indicadores vinculados a proyectos específicos de IA' },
+      { emoji: '🏆', label: 'Retorno integrado a la estrategia', subtexto: 'El retorno de la IA está en los indicadores estratégicos de la organización' },
     ],
   },
   {
