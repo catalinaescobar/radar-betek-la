@@ -296,8 +296,21 @@ export const PREGUNTAS: Pregunta[] = [
       { emoji: '🚀', label: 'Líder de la agenda de talento en IA', subtexto: 'RRHH diseña la estrategia de capacidades alineada al negocio' },
     ],
   },
+  {
+    id: 'T5', dimension: 'T', dimensionNombre: 'Talento Preparado para la IA',
+    subdimension: 'Preparación del equipo para trabajar con IA',
+    tipo: 'scale',
+    texto: '¿Qué tan preparados están sus colaboradores para trabajar junto a sistemas de inteligencia artificial?',
+    contexto: '**World Economic Forum (2025):** el 44% de las habilidades actuales quedarán obsoletas en 5 años. Preparar a los equipos para colaborar con IA es la habilidad más urgente del mercado laboral.',
+    opciones: [
+      { emoji: '😰', label: 'No están preparados', subtexto: 'La mayoría teme a la IA o no sabe usarla' },
+      { emoji: '🌱', label: 'Solo los técnicos', subtexto: 'Solo perfiles de TI tienen capacidad real' },
+      { emoji: '📈', label: 'Habilidades crecientes', subtexto: 'Hay programas activos en marcha' },
+      { emoji: '🚀', label: 'IA como amplificador', subtexto: 'El equipo usa IA para potenciar productividad' },
+    ],
+  },
 
-  // ─── F — Formación Continua ───
+
   {
     id: 'F1', dimension: 'F', dimensionNombre: 'Aprendizaje Continuo en IA',
     subdimension: 'Estructura y frecuencia de la formación',
