@@ -544,6 +544,18 @@ export type Database = {
           plan: string
         }[]
       }
+      crear_invitacion_publica: {
+        Args: {
+          p_area?: string
+          p_email: string
+          p_empresa_id: string
+          p_nombre?: string
+        }
+        Returns: {
+          empresa_id: string
+          id: string
+        }[]
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
