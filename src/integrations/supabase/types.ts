@@ -521,6 +521,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_empresas: {
+        Args: never
+        Returns: {
+          colaboradores_count: number
+          created_at: string
+          diagnosticos_ind_count: number
+          id: string
+          nombre: string
+          registrado_por_email: string
+          registrado_por_nombre: string
+          sector: string
+          tamano: string
+        }[]
+      }
       assign_admin_empresa_role: { Args: never; Returns: undefined }
       check_empresa_dominio: {
         Args: { p_dominio: string }
