@@ -140,7 +140,40 @@ export default function PlanesPage() {
           </div>
         </section>
 
-        {/* Sección 3 — Organizaciones grandes */}
+        {/* Sección 3 — Diagnóstico Profundo de AI Fluency */}
+        <section className="rounded-xl border-2 border-primary/40 bg-gradient-to-br from-primary/5 to-accent/5 p-6 md:p-8">
+          <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
+            <div className="flex-1 space-y-4">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full" style={{ background: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--primary))' }}>
+                Pago único · Hasta 30 personas
+              </span>
+              <h2 className="font-heading text-2xl font-bold text-foreground">Diagnóstico Profundo de AI Fluency</h2>
+              <p className="text-muted-foreground leading-relaxed">
+                Mide la capacidad real de cada persona para trabajar con IA — no lo que creen que saben, sino lo que demuestran en situaciones reales.
+                Incluye 36 preguntas, escenarios prácticos con opciones calificadas, y 4 pruebas abiertas evaluadas. El resultado muestra el score por dimensión
+                (Delegación, Descripción, Discernimiento, Diligencia) y el gap entre autopercepción y desempeño real — el indicador más valioso para intervenciones de formación.
+              </p>
+              <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-foreground/85 pt-2">
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico individual para hasta 30 colaboradores</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Score global y por las 4 dimensiones de AI Fluency</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Análisis de brecha: quién sobreestima vs. subestima su competencia real</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Mapa de brechas del equipo para priorizar formación</li>
+                <li className="flex items-start gap-2 sm:col-span-2"><span className="text-green-400 mt-0.5">✓</span> Sesión de presentación de resultados con el equipo directivo</li>
+              </ul>
+            </div>
+            <div className="md:text-right space-y-3 md:min-w-[220px]">
+              <div>
+                <div className="text-3xl font-extrabold text-primary">$6.000.000</div>
+                <div className="text-xs text-muted-foreground">+ IVA · Pago único</div>
+              </div>
+              <Button onClick={() => window.open(WA_PROFUNDO_URL, '_blank')} className="w-full md:w-auto">
+                Solicitar diagnóstico_
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        {/* Sección 4 — Organizaciones grandes */}
         <section className="rounded-xl border border-border bg-card/50 p-6 md:p-8 text-center">
           <h2 className="font-heading text-xl font-bold text-foreground mb-3">
             ¿Más de 30 colaboradores?
