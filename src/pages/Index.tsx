@@ -152,9 +152,9 @@ export default function Index() {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            El diagnóstico organizacional es siempre gratuito.
+            El diagnóstico organizacional y el diagnóstico individual
             <br />
-            10 diagnósticos individuales incluidos sin costo.
+            son completamente gratuitos, sin límites.
           </p>
         </div>
       </section>
