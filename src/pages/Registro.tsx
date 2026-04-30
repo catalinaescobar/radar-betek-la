@@ -113,12 +113,44 @@ export default function RegistroPage() {
   const handleSoporte = async () => {
     try {
       const dominio = extraerDominio(form.email);
+      const mensajeFinal = soporteMensaje || 'Soy el administrador y no tengo acceso a la cuenta existente.';
+      const solicitudId = crypto.randomUUID();
+
       await supabase.from('soporte_acceso').insert({
         nombre: form.nombre,
         email: form.email,
         dominio: dominio,
-        mensaje: soporteMensaje || 'Soy el administrador y no tengo acceso a la cuenta existente.',
+        mensaje: mensajeFinal,
       } as never);
+
+      // Notificar a las admins de BeTek (envío 1:1 por destinatario)
+      const fechaFormateada = new Date().toLocaleString('es-CO', {
+        dateStyle: 'long',
+        timeStyle: 'short',
+        timeZone: 'America/Bogota',
+      });
+      const templateData = {
+        nombre: form.nombre || '—',
+        email: form.email,
+        dominio,
+        mensaje: mensajeFinal,
+        fecha: fechaFormateada,
+      };
+      const ADMINS = ['catalina.escobar@makaia.org', 'ingrid.espitia@betek.la'];
+      await Promise.all(
+        ADMINS.map(adminEmail =>
+          supabase.functions.invoke('send-transactional-email', {
+            body: {
+              templateName: 'soporte-acceso-admin',
+              recipientEmail: adminEmail,
+              idempotencyKey: `soporte-acceso-${solicitudId}-${adminEmail}`,
+              templateData,
+            },
+          }).catch(err => {
+            console.error('Error notificando admin', adminEmail, err);
+          })
+        )
+      );
 
       setSoporteEnviado(true);
       toast({ title: 'Solicitud enviada', description: 'El equipo BeTek te contactará pronto.' });
