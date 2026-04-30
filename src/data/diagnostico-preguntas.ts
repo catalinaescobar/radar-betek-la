@@ -15,6 +15,7 @@ export interface Pregunta {
   contexto: string;
   tipo: QuestionType;
   opciones: Opcion[];
+  activa?: boolean;
 }
 
 export const DIMENSIONES: Record<string, { nombre: string; icon: string; color: string; central?: boolean }> = {
