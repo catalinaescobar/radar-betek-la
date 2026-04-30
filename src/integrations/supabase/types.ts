@@ -72,27 +72,36 @@ export type Database = {
         Row: {
           creado_por: string | null
           created_at: string
+          email_respondiente: string | null
           empresa_id: string | null
           id: string
           nivel: string | null
+          nombre_empresa: string | null
+          nombre_respondiente: string | null
           respuestas: Json | null
           scores: Json | null
         }
         Insert: {
           creado_por?: string | null
           created_at?: string
+          email_respondiente?: string | null
           empresa_id?: string | null
           id?: string
           nivel?: string | null
+          nombre_empresa?: string | null
+          nombre_respondiente?: string | null
           respuestas?: Json | null
           scores?: Json | null
         }
         Update: {
           creado_por?: string | null
           created_at?: string
+          email_respondiente?: string | null
           empresa_id?: string | null
           id?: string
           nivel?: string | null
+          nombre_empresa?: string | null
+          nombre_respondiente?: string | null
           respuestas?: Json | null
           scores?: Json | null
         }

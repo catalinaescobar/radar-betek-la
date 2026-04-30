@@ -27,8 +27,14 @@ type SortKey =
   | 'sector'
   | 'tamano'
   | 'created_at'
+  | 'estado'
   | 'colaboradores_count'
   | 'diagnosticos_ind_count';
+
+type EstadoFilter = 'todas' | 'con_cuenta' | 'sin_cuenta';
+
+const tieneCuenta = (r: EmpresaRow): boolean =>
+  Boolean((r.registrado_por_email && r.registrado_por_email.trim()) || (r.registrado_por_nombre && r.registrado_por_nombre.trim()));
 
 function formatDate(iso: string): string {
   const d = new Date(iso);
@@ -44,6 +50,7 @@ export default function AdminPage() {
   const [userName, setUserName] = useState<string>('');
   const [rows, setRows] = useState<EmpresaRow[]>([]);
   const [search, setSearch] = useState('');
+  const [estadoFilter, setEstadoFilter] = useState<EstadoFilter>('todas');
   const [sortKey, setSortKey] = useState<SortKey>('created_at');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +95,9 @@ export default function AdminPage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = q ? rows.filter(r => r.nombre.toLowerCase().includes(q)) : rows;
+    let list = q ? rows.filter(r => r.nombre.toLowerCase().includes(q)) : rows;
+    if (estadoFilter === 'con_cuenta') list = list.filter(tieneCuenta);
+    else if (estadoFilter === 'sin_cuenta') list = list.filter(r => !tieneCuenta(r));
     const sorted = [...list].sort((a, b) => {
       const dir = sortDir === 'asc' ? 1 : -1;
       const get = (r: EmpresaRow) => {
@@ -98,6 +107,7 @@ export default function AdminPage() {
           case 'sector': return (r.sector || '').toLowerCase();
           case 'tamano': return (r.tamano || '').toLowerCase();
           case 'created_at': return new Date(r.created_at).getTime();
+          case 'estado': return tieneCuenta(r) ? 1 : 0;
           case 'colaboradores_count': return Number(r.colaboradores_count) || 0;
           case 'diagnosticos_ind_count': return Number(r.diagnosticos_ind_count) || 0;
         }
@@ -108,7 +118,7 @@ export default function AdminPage() {
       return 0;
     });
     return sorted;
-  }, [rows, search, sortKey, sortDir]);
+  }, [rows, search, estadoFilter, sortKey, sortDir]);
 
   const toggleSort = (k: SortKey) => {
     if (sortKey === k) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
@@ -163,10 +173,10 @@ export default function AdminPage() {
           <p className="text-sm text-muted-foreground">Empresas registradas en BeTek Radar IA</p>
         </div>
 
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
           <p className="text-sm text-muted-foreground">
             <span className="font-bold text-foreground">{filtered.length}</span> {filtered.length === 1 ? 'empresa registrada' : 'empresas registradas'}
-            {search && rows.length !== filtered.length && (
+            {(search || estadoFilter !== 'todas') && rows.length !== filtered.length && (
               <span className="opacity-70"> · de {rows.length} totales</span>
             )}
           </p>
@@ -176,6 +186,24 @@ export default function AdminPage() {
             onChange={(e) => setSearch(e.target.value)}
             className="md:w-80"
           />
+        </div>
+
+        <div className="flex flex-wrap gap-2 mb-6">
+          {([
+            { key: 'todas', label: 'Todas' },
+            { key: 'con_cuenta', label: 'Con cuenta' },
+            { key: 'sin_cuenta', label: 'Sin cuenta' },
+          ] as { key: EstadoFilter; label: string }[]).map(opt => (
+            <Button
+              key={opt.key}
+              type="button"
+              size="sm"
+              variant={estadoFilter === opt.key ? 'default' : 'outline'}
+              onClick={() => setEstadoFilter(opt.key)}
+            >
+              {opt.label}
+            </Button>
+          ))}
         </div>
 
         {error && (
@@ -193,6 +221,7 @@ export default function AdminPage() {
                 <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('sector')}>Sector<SortIcon k="sector" /></TableHead>
                 <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('tamano')}>Tamaño<SortIcon k="tamano" /></TableHead>
                 <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('created_at')}>Fecha de registro<SortIcon k="created_at" /></TableHead>
+                <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('estado')}>Estado<SortIcon k="estado" /></TableHead>
                 <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('colaboradores_count')}>Colaboradores<SortIcon k="colaboradores_count" /></TableHead>
                 <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('diagnosticos_ind_count')}>Diagnósticos<SortIcon k="diagnosticos_ind_count" /></TableHead>
               </TableRow>
@@ -200,11 +229,13 @@ export default function AdminPage() {
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-12 text-muted-foreground text-sm">
-                    {rows.length === 0 ? 'Aún no hay empresas registradas.' : 'No hay empresas que coincidan con la búsqueda.'}
+                  <TableCell colSpan={8} className="text-center py-12 text-muted-foreground text-sm">
+                    {rows.length === 0 ? 'Aún no hay empresas registradas.' : 'No hay empresas que coincidan con los filtros.'}
                   </TableCell>
                 </TableRow>
-              ) : filtered.map((r) => (
+              ) : filtered.map((r) => {
+                const conCuenta = tieneCuenta(r);
+                return (
                 <TableRow key={r.id}>
                   <TableCell className="font-medium">{r.nombre}</TableCell>
                   <TableCell>
@@ -216,10 +247,21 @@ export default function AdminPage() {
                   <TableCell className="text-sm">{r.sector || '—'}</TableCell>
                   <TableCell className="text-sm">{r.tamano || '—'}</TableCell>
                   <TableCell className="text-sm whitespace-nowrap">{formatDate(r.created_at)}</TableCell>
+                  <TableCell>
+                    {conCuenta ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-400 whitespace-nowrap">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Con cuenta
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-400 whitespace-nowrap">
+                        <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> Sin cuenta
+                      </span>
+                    )}
+                  </TableCell>
                   <TableCell className="text-right tabular-nums">{r.colaboradores_count}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.diagnosticos_ind_count}</TableCell>
                 </TableRow>
-              ))}
+              );})}
             </TableBody>
           </Table>
         </div>
