@@ -148,11 +148,11 @@ export default function LoginPage() {
         ) : forgotSent ? (
           <div className="rounded-lg bg-card p-6 border border-border text-center space-y-4">
             <span className="text-3xl block">📧</span>
-            <h2 className="text-lg font-bold text-foreground">Listo — revisa tu correo</h2>
+            <h2 className="text-lg font-bold text-foreground">Revisa tu correo</h2>
             <p className="text-sm text-muted-foreground">
-              Enviamos un link de recuperación a <span className="font-semibold text-foreground">{email}</span>.<br />
-              El link es válido por 1 hora.<br />
-              Si no lo ves, revisa la carpeta de spam.
+              Si tienes una cuenta registrada con <span className="font-semibold text-foreground">{email}</span>, recibirás un enlace en los próximos minutos.<br />
+              Si no llega, es posible que no tengas una cuenta con esa dirección — en ese caso ve a{' '}
+              <Link to="/registro" className="text-primary hover:underline font-medium">Crear cuenta</Link>.
             </p>
             <button onClick={() => { setMode('login'); setForgotSent(false); }} className="text-sm text-primary hover:underline">
               ← Volver al login
