@@ -36,7 +36,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 }
 
 // Configuration
-const SITE_NAME = "radar-betek-la"
+const SITE_NAME = "BeTek Radar - Inteligencia Artificial"
 const SENDER_DOMAIN = "notify.radar.betek.la"
 const ROOT_DOMAIN = "radar.betek.la"
 const FROM_DOMAIN = "notify.radar.betek.la" // Domain shown in From address (may be root or sender subdomain)
