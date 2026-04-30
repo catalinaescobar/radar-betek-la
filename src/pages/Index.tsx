@@ -131,15 +131,15 @@ export default function Index() {
           </div>
 
           <h1 className="font-heading text-4xl md:text-5xl lg:text-[3.4rem] font-extrabold text-foreground leading-[1.1] mb-5">
-            ¿Está su organización lista
+            ¿Está tu organización lista
             <br className="hidden md:block" />
             para trabajar con IA?
           </h1>
 
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-            BeTek Radar IA diagnostica la preparación real de su empresa
+            BeTek Radar IA diagnostica la preparación real de tu empresa
             y de cada colaborador para adoptar inteligencia artificial —
-            y le dice exactamente dónde invertir para no quedarse atrás.
+            y te dice exactamente dónde invertir para no quedarte atrás.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-4">
