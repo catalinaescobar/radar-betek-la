@@ -95,7 +95,9 @@ export default function AdminPage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = q ? rows.filter(r => r.nombre.toLowerCase().includes(q)) : rows;
+    let list = q ? rows.filter(r => r.nombre.toLowerCase().includes(q)) : rows;
+    if (estadoFilter === 'con_cuenta') list = list.filter(tieneCuenta);
+    else if (estadoFilter === 'sin_cuenta') list = list.filter(r => !tieneCuenta(r));
     const sorted = [...list].sort((a, b) => {
       const dir = sortDir === 'asc' ? 1 : -1;
       const get = (r: EmpresaRow) => {
@@ -105,6 +107,7 @@ export default function AdminPage() {
           case 'sector': return (r.sector || '').toLowerCase();
           case 'tamano': return (r.tamano || '').toLowerCase();
           case 'created_at': return new Date(r.created_at).getTime();
+          case 'estado': return tieneCuenta(r) ? 1 : 0;
           case 'colaboradores_count': return Number(r.colaboradores_count) || 0;
           case 'diagnosticos_ind_count': return Number(r.diagnosticos_ind_count) || 0;
         }
@@ -115,7 +118,7 @@ export default function AdminPage() {
       return 0;
     });
     return sorted;
-  }, [rows, search, sortKey, sortDir]);
+  }, [rows, search, estadoFilter, sortKey, sortDir]);
 
   const toggleSort = (k: SortKey) => {
     if (sortKey === k) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
