@@ -13,11 +13,11 @@ import type { User } from '@supabase/supabase-js';
 const FAQ_ITEMS = [
   {
     q: '¿El diagnóstico organizacional siempre es gratis?',
-    a: 'Sí, sin límite de veces. Puede rediagnosticar su empresa cada vez que quiera y comparar la evolución.',
+    a: 'Sí, sin límite de veces. Puedes rediagnosticar tu empresa cada vez que quieras y comparar la evolución.',
   },
   {
-    q: '¿Qué pasa cuando se agotan los 10 diagnósticos individuales del plan Free?',
-    a: 'Puede seguir usando el diagnóstico organizacional sin límite. Para invitar más colaboradores, solo necesita actualizar a un plan de pago. Los resultados de los 10 diagnósticos ya hechos se conservan.',
+    q: '¿Cuántos colaboradores puedo invitar al diagnóstico individual?',
+    a: 'Hasta 100 colaboradores vinculados a tu empresa, sin costo. Si necesitas más, podemos diseñar una propuesta a tu medida.',
   },
   {
     q: '¿Los colaboradores necesitan crear una cuenta?',
@@ -30,7 +30,7 @@ const PERSONAS = [
     icon: '👔',
     title: 'Para el liderazgo',
     items: [
-      'Visibilidad de la madurez digital de la organización en 6 dimensiones',
+      'Visibilidad de la madurez digital de tu organización en 6 dimensiones',
       'Benchmark vs el sector',
       'Reporte ejecutivo para presentar a junta directiva',
       'Decisiones de inversión en formación basadas en datos, no en intuición',
