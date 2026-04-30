@@ -284,8 +284,8 @@ export default function RegistroPage() {
               <Input required type="email" value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} placeholder="tu@empresa.com" />
             </div>
             <div>
-              <label className="text-sm text-muted-foreground mb-1 block">WhatsApp (opcional)</label>
-              <Input type="tel" value={form.whatsapp} onChange={e => setForm(p => ({ ...p, whatsapp: e.target.value }))} placeholder="+57 300 000 0000" />
+              <label className="text-sm text-muted-foreground mb-1 block">WhatsApp</label>
+              <Input required type="tel" value={form.whatsapp} onChange={e => setForm(p => ({ ...p, whatsapp: e.target.value }))} placeholder="+57 300 000 0000" />
               <p className="text-xs text-muted-foreground mt-1">Solo para contacto del equipo BeTek, nunca compartido con terceros.</p>
             </div>
             <div>
@@ -293,7 +293,14 @@ export default function RegistroPage() {
               <Input required type="password" minLength={8} value={form.password} onChange={e => setForm(p => ({ ...p, password: e.target.value }))} placeholder="Mínimo 8 caracteres" />
               <PasswordStrength password={form.password} />
             </div>
-            <Button type="submit" className="w-full" size="lg" disabled={loading || !isPasswordValid(form.password)}>
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">Confirmar contraseña</label>
+              <Input required type="password" minLength={8} value={form.confirmPassword} onChange={e => setForm(p => ({ ...p, confirmPassword: e.target.value }))} placeholder="Repite tu contraseña" />
+              {showPasswordMismatch && (
+                <p className="text-xs text-destructive mt-1">Las contraseñas no coinciden</p>
+              )}
+            </div>
+            <Button type="submit" className="w-full" size="lg" disabled={loading || !isPasswordValid(form.password) || !passwordsMatch}>
               {loading ? 'Creando...' : 'Crear cuenta'}
             </Button>
             <PolicyNotice />
