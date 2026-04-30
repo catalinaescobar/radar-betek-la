@@ -31,6 +31,10 @@ export default function RegistroPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (form.password !== form.confirmPassword) {
+      toast({ title: 'Las contraseñas no coinciden', description: 'Verifica que ambas contraseñas sean iguales.', variant: 'destructive' });
+      return;
+    }
     setLoading(true);
     setDominioBloqueado(null);
     setCorreoYaRegistrado(null);
