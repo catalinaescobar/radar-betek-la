@@ -719,7 +719,7 @@ export default function DiagnosticoIndividualPage() {
                 <div className="border-t border-border pt-4 space-y-3">
                   <p className="text-sm font-medium text-foreground">¿Tu empresa ya usa BeTek Radar IA?</p>
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    Si te enviaron un link de invitación, ábrelo directamente — tu resultado quedará guardado automáticamente.
+                    Si te enviaron un link de invitación, ábrelo directamente — tu resultado quedará guardado automáticamente y vinculado con tu empresa.
                   </p>
                   <p className="text-xs text-muted-foreground">Si ya tienes ese link, pégalo aquí:</p>
                   <div className="flex gap-2">
