@@ -15,6 +15,7 @@ export interface Pregunta {
   contexto: string;
   tipo: QuestionType;
   opciones: Opcion[];
+  activa?: boolean;
 }
 
 export const DIMENSIONES: Record<string, { nombre: string; icon: string; color: string; central?: boolean }> = {
@@ -26,7 +27,7 @@ export const DIMENSIONES: Record<string, { nombre: string; icon: string; color: 
   F: { nombre: 'Aprendizaje Continuo en IA', icon: '🎓', color: '#A78BFA' },
 };
 
-export const PREGUNTAS: Pregunta[] = [
+const PREGUNTAS_ALL: Pregunta[] = [
   // ─── L — Liderazgo Digital ───
   {
     id: 'L1', dimension: 'L', dimensionNombre: 'Liderazgo para la Era de la IA',
@@ -260,6 +261,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     id: 'T2', dimension: 'T', dimensionNombre: 'Talento Preparado para la IA',
     subdimension: 'Banco de talento y movilidad interna',
+    activa: false,
     tipo: 'scale',
     texto: 'Si mañana necesita cubrir un rol crítico en inteligencia artificial o datos, ¿qué tan preparada está internamente?',
     contexto: '**Korn Ferry (2023):** la movilidad interna será la ventaja más subestimada de la próxima década. Desarrollar internamente es hasta 6x más rápido y rentable que contratar afuera.',
@@ -364,6 +366,8 @@ export const PREGUNTAS: Pregunta[] = [
     ],
   },
 ];
+
+export const PREGUNTAS: Pregunta[] = PREGUNTAS_ALL.filter(p => p.activa !== false);
 
 // ─── Scoring ───
 export function calcularScores(respuestas: Record<string, number>): { dimensiones: Record<string, number>; overall: number; nivel: string } {
