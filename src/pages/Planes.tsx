@@ -17,6 +17,10 @@ const WA_ENTERPRISE_URL =
   'https://wa.me/573003038108?text=' +
   encodeURIComponent('Hola BeTek, mi organización tiene más de 30 colaboradores y quiero una propuesta a la medida.');
 
+const WA_PROFUNDO_URL =
+  'https://wa.me/573003038108?text=' +
+  encodeURIComponent('Hola BeTek, quiero más información sobre el Diagnóstico Profundo de AI Fluency.');
+
 export default function PlanesPage() {
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
