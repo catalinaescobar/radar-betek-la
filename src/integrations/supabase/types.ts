@@ -328,6 +328,33 @@ export type Database = {
           },
         ]
       }
+      leads_individuales: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          nivel: string | null
+          nombre: string
+          score: number | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          nivel?: string | null
+          nombre: string
+          score?: number | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          nivel?: string | null
+          nombre?: string
+          score?: number | null
+        }
+        Relationships: []
+      }
       perfiles: {
         Row: {
           area: string | null

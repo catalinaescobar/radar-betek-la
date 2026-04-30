@@ -6,8 +6,18 @@ import { UserMenu } from '@/components/UserMenu';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
+
+interface LeadRow {
+  id: string;
+  nombre: string;
+  email: string;
+  score: number | null;
+  nivel: string | null;
+  created_at: string;
+}
 
 interface EmpresaRow {
   id: string;
@@ -54,6 +64,8 @@ export default function AdminPage() {
   const [sortKey, setSortKey] = useState<SortKey>('created_at');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [error, setError] = useState<string | null>(null);
+  const [leads, setLeads] = useState<LeadRow[]>([]);
+  const [leadsSearch, setLeadsSearch] = useState('');
 
   useEffect(() => {
     let mounted = true;
@@ -88,6 +100,13 @@ export default function AdminPage() {
         return;
       }
       setRows((data ?? []) as EmpresaRow[]);
+
+      const { data: leadsData } = await supabase
+        .from('leads_individuales')
+        .select('id, nombre, email, score, nivel, created_at')
+        .order('created_at', { ascending: false });
+      if (mounted) setLeads((leadsData ?? []) as LeadRow[]);
+
       setStatus('ok');
     })();
     return () => { mounted = false; };
@@ -170,8 +189,16 @@ export default function AdminPage() {
       <main className="max-w-7xl mx-auto px-6 py-10">
         <div className="mb-8">
           <h1 className="text-3xl font-extrabold mb-2">Panel de administración</h1>
-          <p className="text-sm text-muted-foreground">Empresas registradas en BeTek Radar IA</p>
+          <p className="text-sm text-muted-foreground">BeTek Radar IA</p>
         </div>
+
+        <Tabs defaultValue="empresas" className="w-full">
+          <TabsList className="mb-6">
+            <TabsTrigger value="empresas">Empresas</TabsTrigger>
+            <TabsTrigger value="leads">Leads individuales</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="empresas">
 
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
           <p className="text-sm text-muted-foreground">
@@ -265,7 +292,80 @@ export default function AdminPage() {
             </TableBody>
           </Table>
         </div>
+        </TabsContent>
+
+        <TabsContent value="leads">
+          <LeadsPanel leads={leads} search={leadsSearch} onSearchChange={setLeadsSearch} />
+        </TabsContent>
+        </Tabs>
       </main>
+    </div>
+  );
+}
+
+function LeadsPanel({
+  leads,
+  search,
+  onSearchChange,
+}: {
+  leads: LeadRow[];
+  search: string;
+  onSearchChange: (v: string) => void;
+}) {
+  const q = search.trim().toLowerCase();
+  const filtered = q
+    ? leads.filter(l =>
+        l.nombre.toLowerCase().includes(q) || l.email.toLowerCase().includes(q)
+      )
+    : leads;
+
+  return (
+    <div>
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+        <p className="text-sm text-muted-foreground">
+          <span className="font-bold text-foreground">{filtered.length}</span> {filtered.length === 1 ? 'lead' : 'leads'}
+          {q && leads.length !== filtered.length && (
+            <span className="opacity-70"> · de {leads.length} totales</span>
+          )}
+        </p>
+        <Input
+          placeholder="Buscar por nombre o correo…"
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          className="md:w-80"
+        />
+      </div>
+
+      <div className="rounded-lg border border-border/60 overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted/30">
+              <TableHead>Nombre</TableHead>
+              <TableHead>Correo</TableHead>
+              <TableHead>Nivel</TableHead>
+              <TableHead className="text-right">Score</TableHead>
+              <TableHead>Fecha</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-12 text-muted-foreground text-sm">
+                  {leads.length === 0 ? 'Aún no hay leads registrados.' : 'No hay leads que coincidan con la búsqueda.'}
+                </TableCell>
+              </TableRow>
+            ) : filtered.map((l) => (
+              <TableRow key={l.id}>
+                <TableCell className="font-medium">{l.nombre}</TableCell>
+                <TableCell className="text-sm">{l.email}</TableCell>
+                <TableCell className="text-sm">{l.nivel || '—'}</TableCell>
+                <TableCell className="text-right tabular-nums">{l.score ?? '—'}</TableCell>
+                <TableCell className="text-sm whitespace-nowrap">{formatDate(l.created_at)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }
