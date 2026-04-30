@@ -5,6 +5,7 @@ import { Logo } from '@/components/Logo';
 
 import { UserMenu } from '@/components/UserMenu';
 import { MainNav } from '@/components/MainNav';
+import { RadarMatrixIllustration } from '@/components/RadarMatrixIllustration';
 import { getPlan } from '@/data/planes';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -170,6 +171,10 @@ export default function Index() {
             El individual mide las habilidades reales de cada persona.
             Juntos revelan la brecha más importante que ninguna encuesta detecta.
           </p>
+
+          <div className="mb-10 max-w-3xl mx-auto">
+            <RadarMatrixIllustration />
+          </div>
 
           <div className="grid md:grid-cols-2 gap-6">
             {/* Org card */}
