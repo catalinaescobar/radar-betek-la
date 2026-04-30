@@ -54,7 +54,7 @@ export function MainNav({ active, planesHref = '#planes' }: MainNavProps) {
         Cursos
       </a>
       <a href={planesHref} className={`${linkBase} ${active === 'planes' ? current : idle}`}>
-        Trabaja con BeTek
+        Servicios
       </a>
     </nav>
   );

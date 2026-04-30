@@ -84,7 +84,7 @@ export function UserMenu({ userName, userEmail, empresaNombre, planNombre, planS
           onClick={() => navigate('/planes')}
           className="text-violet-500 focus:text-violet-500"
         >
-          <span className="mr-2">💳</span> Trabaja con BeTek
+          <span className="mr-2">💳</span> Servicios
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />
