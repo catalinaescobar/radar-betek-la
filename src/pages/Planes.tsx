@@ -165,6 +165,8 @@ export default function PlanesPage() {
                 <li className="flex items-start gap-2 sm:col-span-2"><span className="text-green-400 mt-0.5">✓</span> Complementa el diagnóstico individual de 12 preguntas con uno de 36 preguntas con escenarios reales y pruebas prácticas sobre el uso cotidiano</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Detecta quién sobreestima o subestima sus competencias</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 30 personas</li>
+                <li className="flex items-start gap-2 sm:col-span-2"><span className="text-green-400 mt-0.5">✓</span> Score por dimensión: Delegación, Descripción, Discernimiento, Diligencia</li>
+                <li className="flex items-start gap-2 sm:col-span-2"><span className="text-green-400 mt-0.5">✓</span> Mapa de brechas del equipo para priorizar formación</li>
                 <li className="flex items-start gap-2 sm:col-span-2"><span className="text-green-400 mt-0.5">✓</span> Sesión de presentación de resultados</li>
               </ul>
             </div>
