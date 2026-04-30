@@ -889,6 +889,12 @@ export default function DiagnosticoPage() {
                     Hablar con BeTek_
                   </Button>
                 </div>
+                <p className="text-xs text-muted-foreground mt-4">
+                  ¿Quieres acompañamiento experto para transformar estos resultados en acción?{' '}
+                  <a href="/planes#evaluacion-estrategica" className="underline hover:text-foreground transition-colors">
+                    Conoce la Evaluación Estratégica
+                  </a>
+                </p>
               </div>
             );
           })()}
