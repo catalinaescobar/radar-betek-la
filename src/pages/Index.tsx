@@ -320,12 +320,12 @@ export default function Index() {
             {/* Card 1 — Gratuito */}
             <div className="rounded-xl p-6 border border-border bg-card flex flex-col">
               <h3 className="font-heading text-xl font-bold text-foreground mb-1">Gratuito</h3>
-              <p className="text-xs text-muted-foreground mb-5">Para cualquier persona u organización</p>
+              <p className="text-xs text-muted-foreground mb-5">Empieza aquí</p>
               <ul className="space-y-2 mb-6 flex-1 text-sm text-foreground/85">
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico organizacional completo (6 dimensiones), ilimitados</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 100 colaboradores vinculados con el diagnóstico individual</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnósticos empresariales (6 dimensiones) ilimitados</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico individual para hasta 100 colaboradores</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Panel de Alineación Org-Equipo</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Resultados por correo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Resultados por correo para la empresa y colaboradores</li>
               </ul>
               <div className="text-accent font-extrabold text-2xl mb-4">Gratis, siempre</div>
               <Button className="w-full" onClick={() => navigate('/diagnostico-individual')}>
@@ -336,20 +336,13 @@ export default function Index() {
             {/* Card 2 — Evaluación Estratégica */}
             <div className="rounded-xl p-6 border-2 border-accent/40 bg-gradient-to-br from-accent/5 to-primary/5 flex flex-col">
               <h3 className="font-heading text-xl font-bold text-foreground mb-1">Evaluación Estratégica</h3>
-              <p className="text-xs text-muted-foreground mb-3">Para organizaciones que quieren acompañamiento estratégico</p>
-              <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
-                Todo lo que incluye el diagnóstico gratuito, más el criterio humano para convertir los datos en acción.
-              </p>
+              <p className="text-xs text-muted-foreground mb-5">Todo lo gratuito + un experto que te ayuda a actuar</p>
               <ul className="space-y-2 mb-6 flex-1 text-sm text-foreground/85">
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnósticos organizacionales ilimitados</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 30 diagnósticos individuales con análisis por áreas de trabajo</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Panel de Alineación Org-Equipo</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Sesión de orientación sobre la plataforma antes de empezar</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Taller con el equipo para interpretar resultados y construir el plan</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Análisis experto de tus resultados por un consultor BeTek</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Plan de acción personalizado según tus brechas y contexto</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Reporte ejecutivo PDF — construido con criterio, no generado automáticamente</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> 1 sesión de trabajo con tu equipo directivo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Consultor BeTek analiza tus resultados contigo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Taller para construir el plan de acción</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Reporte ejecutivo PDF</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Sesión de formación en la plataforma</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Sesión con tu equipo directivo</li>
               </ul>
               <div className="mb-4">
                 <div className="text-accent font-extrabold text-2xl">$1.500.000</div>
@@ -363,17 +356,17 @@ export default function Index() {
               </Button>
             </div>
 
-            {/* Card 3 — Diagnóstico Profundo de AI Fluency */}
+            {/* Card 3 — Diagnóstico Profundo */}
             <div className="rounded-xl p-6 border-2 border-primary/40 bg-gradient-to-br from-primary/5 to-accent/5 flex flex-col">
-              <h3 className="font-heading text-xl font-bold text-foreground mb-1">Diagnóstico Profundo de AI Fluency</h3>
-              <p className="text-xs text-muted-foreground mb-3">Para empresas que quieren medir las competencias prácticas y detalladas de IA de su equipo</p>
+              <h3 className="font-heading text-xl font-bold text-foreground mb-1">Diagnóstico Profundo</h3>
+              <p className="text-xs text-muted-foreground mb-5">Todo lo anterior + medición real de lo que tu equipo sabe hacer con IA</p>
               <ul className="space-y-2 mb-6 flex-1 text-sm text-foreground/85">
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico individual para hasta 30 colaboradores</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> 36 preguntas + escenarios reales + pruebas prácticas evaluadas</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Complementa el diagnóstico individual de 12 preguntas con uno de 36 preguntas con escenarios reales y pruebas prácticas sobre el uso cotidiano</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Detecta quién sobreestima o subestima sus competencias</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 30 personas</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Score por dimensión: Delegación, Descripción, Discernimiento, Diligencia</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Análisis de brecha: quién sobreestima vs. subestima su competencia real</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Mapa de brechas del equipo para priorizar formación</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Sesión de presentación de resultados con el equipo directivo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Sesión de presentación de resultados</li>
               </ul>
               <div className="mb-4">
                 <div className="text-primary font-extrabold text-2xl">$6.000.000</div>
@@ -381,7 +374,7 @@ export default function Index() {
               </div>
               <Button
                 className="w-full"
-                onClick={() => window.open('https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, quiero más información sobre el Diagnóstico Profundo de AI Fluency para mi equipo.'), '_blank')}
+                onClick={() => window.open('https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, quiero más información sobre el Diagnóstico Profundo para mi equipo.'), '_blank')}
               >
                 Solicitar diagnóstico_
               </Button>
