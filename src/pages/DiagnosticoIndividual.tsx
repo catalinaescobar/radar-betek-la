@@ -104,6 +104,92 @@ function RadarChartInd({ data }: { data: { dimension: string; label: string; val
 
 type ReferidoState = 'idle' | 'form' | 'sending' | 'sent';
 
+function EnviarResultadoSection({
+  onSend,
+}: {
+  onSend: (identity: { nombre: string; email: string; area: string }) => Promise<void>;
+}) {
+  const [nombre, setNombre] = useState('');
+  const [email, setEmail] = useState('');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const { toast } = useToast();
+
+  const valid =
+    nombre.trim().length > 0 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
+  const handleSubmit = async () => {
+    if (!valid || state === 'sending') return;
+    setState('sending');
+    try {
+      await onSend({ nombre: nombre.trim(), email: email.trim(), area: '' });
+      setState('sent');
+      toast({
+        title: '✅ ¡Listo!',
+        description: 'Te enviamos tu resultado a tu correo.',
+      });
+    } catch (err) {
+      setState('idle');
+      toast({
+        title: 'Error al enviar',
+        description: 'Intenta de nuevo en un momento.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  if (state === 'sent') {
+    return (
+      <div className="rounded-xl border border-success/30 bg-success/5 p-6 text-center">
+        <span className="text-3xl mb-3 block">📩</span>
+        <h3 className="font-heading text-lg font-bold text-foreground mb-2">¡Resultado enviado!</h3>
+        <p className="text-sm text-muted-foreground">
+          Revisa tu bandeja de entrada en {email}.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-6">
+      <h3 className="font-heading text-lg font-bold text-foreground mb-2">
+        Recibe tu resultado por correo
+      </h3>
+      <p className="text-sm text-muted-foreground mb-4">
+        ¿Quieres guardar una copia? Te enviamos tu resultado directamente.
+      </p>
+      <div className="grid sm:grid-cols-2 gap-3 mb-4">
+        <div>
+          <label className="text-xs text-muted-foreground">Nombre completo</label>
+          <Input
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            placeholder="Tu nombre"
+            disabled={state === 'sending'}
+          />
+        </div>
+        <div>
+          <label className="text-xs text-muted-foreground">Correo electrónico</label>
+          <Input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="tu@correo.com"
+            disabled={state === 'sending'}
+          />
+        </div>
+      </div>
+      <Button
+        className="w-full sm:w-auto"
+        onClick={handleSubmit}
+        disabled={!valid || state === 'sending'}
+      >
+        {state === 'sending' ? 'Enviando...' : 'Enviar resultado'}
+      </Button>
+    </div>
+  );
+}
+
 function QueSigueSection({
   linkInput, setLinkInput, linkError, setLinkError, linkSaving, handleLinkSubmit,
   getWhatsAppUrl, getMailtoUrl, resultados, respuestas,
