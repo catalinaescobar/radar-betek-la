@@ -814,10 +814,10 @@ export default function DiagnosticoPage() {
           {!isAuthenticated && (
             <div className="rounded-xl p-6" style={{ backgroundColor: 'rgba(108,70,235,0.10)', borderLeft: '3px solid #6C46EB', borderRadius: '12px' }}>
               <h3 className="font-heading text-lg font-bold text-foreground mb-2 flex items-center gap-2">
-                💾 Tu resultado no está guardado
+                📋 Tu resultado no está guardado
               </h3>
               <p className="text-muted-foreground text-sm mb-4">
-                Estás viendo tu diagnóstico como invitado. Crea una cuenta gratuita para guardarlo, compararlo en el tiempo e invitar a tu equipo a diagnosticarse.
+                Enviamos tus resultados al correo que ingresaste — revisa tu bandeja de entrada. Si quieres guardarlos en la plataforma, compararlos en el tiempo e invitar a tu equipo a diagnosticarse, crea una cuenta gratuita.
               </p>
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
                 <Button
