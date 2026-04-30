@@ -19,6 +19,7 @@ import CursosPage from "./pages/Cursos";
 import NuevaContrasenaPage from "./pages/NuevaContrasena";
 import UnsubscribePage from "./pages/Unsubscribe";
 import AdminPage from "./pages/Admin";
+import { ChatBubble } from "./components/ChatBubble";
 
 const queryClient = new QueryClient();
 
@@ -47,6 +48,7 @@ const App = () => (
           <Route path="/admin" element={<AdminPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <ChatBubble />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
