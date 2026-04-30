@@ -155,7 +155,7 @@ export default function Index() {
           <p className="text-xs text-muted-foreground">
             El diagnóstico organizacional y el diagnóstico individual
             <br />
-            son completamente gratuitos, sin límites.
+            son completamente gratuitos.
           </p>
         </div>
       </section>
