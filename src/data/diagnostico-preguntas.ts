@@ -261,6 +261,7 @@ const PREGUNTAS_ALL: Pregunta[] = [
   {
     id: 'T2', dimension: 'T', dimensionNombre: 'Talento Preparado para la IA',
     subdimension: 'Banco de talento y movilidad interna',
+    activa: false,
     tipo: 'scale',
     texto: 'Si mañana necesita cubrir un rol crítico en inteligencia artificial o datos, ¿qué tan preparada está internamente?',
     contexto: '**Korn Ferry (2023):** la movilidad interna será la ventaja más subestimada de la próxima década. Desarrollar internamente es hasta 6x más rápido y rentable que contratar afuera.',
