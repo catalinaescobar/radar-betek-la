@@ -50,6 +50,7 @@ export default function AdminPage() {
   const [userName, setUserName] = useState<string>('');
   const [rows, setRows] = useState<EmpresaRow[]>([]);
   const [search, setSearch] = useState('');
+  const [estadoFilter, setEstadoFilter] = useState<EstadoFilter>('todas');
   const [sortKey, setSortKey] = useState<SortKey>('created_at');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [error, setError] = useState<string | null>(null);
