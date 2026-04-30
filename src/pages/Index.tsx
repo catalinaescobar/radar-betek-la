@@ -172,6 +172,10 @@ export default function Index() {
             Juntos revelan la brecha más importante que ninguna encuesta detecta.
           </p>
 
+          <div className="mb-10 max-w-3xl mx-auto">
+            <RadarMatrixIllustration />
+          </div>
+
           <div className="grid md:grid-cols-2 gap-6">
             {/* Org card */}
             <div className="rounded-lg bg-background border border-border p-6 card-accent-top">
