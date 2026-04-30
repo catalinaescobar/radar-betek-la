@@ -104,6 +104,92 @@ function RadarChartInd({ data }: { data: { dimension: string; label: string; val
 
 type ReferidoState = 'idle' | 'form' | 'sending' | 'sent';
 
+function EnviarResultadoSection({
+  onSend,
+}: {
+  onSend: (identity: { nombre: string; email: string; area: string }) => Promise<void>;
+}) {
+  const [nombre, setNombre] = useState('');
+  const [email, setEmail] = useState('');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const { toast } = useToast();
+
+  const valid =
+    nombre.trim().length > 0 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
+  const handleSubmit = async () => {
+    if (!valid || state === 'sending') return;
+    setState('sending');
+    try {
+      await onSend({ nombre: nombre.trim(), email: email.trim(), area: '' });
+      setState('sent');
+      toast({
+        title: '✅ ¡Listo!',
+        description: 'Te enviamos tu resultado a tu correo.',
+      });
+    } catch (err) {
+      setState('idle');
+      toast({
+        title: 'Error al enviar',
+        description: 'Intenta de nuevo en un momento.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  if (state === 'sent') {
+    return (
+      <div className="rounded-xl border border-success/30 bg-success/5 p-6 text-center">
+        <span className="text-3xl mb-3 block">📩</span>
+        <h3 className="font-heading text-lg font-bold text-foreground mb-2">¡Resultado enviado!</h3>
+        <p className="text-sm text-muted-foreground">
+          Revisa tu bandeja de entrada en {email}.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-6">
+      <h3 className="font-heading text-lg font-bold text-foreground mb-2">
+        Recibe tu resultado por correo
+      </h3>
+      <p className="text-sm text-muted-foreground mb-4">
+        ¿Quieres guardar una copia? Te enviamos tu resultado directamente.
+      </p>
+      <div className="grid sm:grid-cols-2 gap-3 mb-4">
+        <div>
+          <label className="text-xs text-muted-foreground">Nombre completo</label>
+          <Input
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            placeholder="Tu nombre"
+            disabled={state === 'sending'}
+          />
+        </div>
+        <div>
+          <label className="text-xs text-muted-foreground">Correo electrónico</label>
+          <Input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="tu@correo.com"
+            disabled={state === 'sending'}
+          />
+        </div>
+      </div>
+      <Button
+        className="w-full sm:w-auto"
+        onClick={handleSubmit}
+        disabled={!valid || state === 'sending'}
+      >
+        {state === 'sending' ? 'Enviando...' : 'Enviar resultado'}
+      </Button>
+    </div>
+  );
+}
+
 function QueSigueSection({
   linkInput, setLinkInput, linkError, setLinkError, linkSaving, handleLinkSubmit,
   getWhatsAppUrl, getMailtoUrl, resultados, respuestas,
@@ -1126,27 +1212,6 @@ export default function DiagnosticoIndividualPage() {
 
       <main className="max-w-3xl mx-auto px-6 py-10 space-y-10">
 
-        {/* ─── 0. GUARDAR (PRIMERO — para que no se les pase por alto) ─── */}
-        {!savedToCompany && (
-          <div id="referido-section">
-            <QueSigueSection
-              linkInput={linkInput} setLinkInput={setLinkInput}
-              linkError={linkError} setLinkError={setLinkError}
-              linkSaving={linkSaving} handleLinkSubmit={handleLinkSubmit}
-              getWhatsAppUrl={getWhatsAppUrl} getMailtoUrl={getMailtoUrl}
-              resultados={displayResults} respuestas={respuestas}
-            />
-          </div>
-        )}
-
-        {savedToCompany && (
-          <div className="rounded-xl border border-success/30 bg-success/5 p-6 text-center">
-            <span className="text-3xl mb-3 block">✅</span>
-            <h3 className="font-heading text-lg font-bold text-foreground mb-2">¡Tu diagnóstico está guardado!</h3>
-            <p className="text-sm text-muted-foreground">Tu resultado está vinculado a tu empresa y te lo enviamos a tu correo.</p>
-          </div>
-        )}
-
         {/* ─── 1. SCORE GENERAL + NIVEL ─── */}
         <div className="text-center">
           <p className="text-sm text-muted-foreground mb-4 uppercase tracking-wider font-medium">Tu resultado</p>
@@ -1178,7 +1243,69 @@ export default function DiagnosticoIndividualPage() {
           </div>
         </div>
 
-        {/* ─── 2.5 COMPARTIR RESULTADO (después del radar) ─── */}
+        {/* ─── 3. PUNTO CIEGO ─── */}
+        {mostrarPuntoCiego ? (
+          <div
+            className="rounded-xl p-6"
+            style={{
+              backgroundColor: `${weakestDim?.color}10`,
+              borderLeft: `4px solid ${weakestDim?.color || 'hsl(var(--primary))'}`,
+            }}
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-xl">🪞</span>
+              <h2 className="font-heading text-lg font-bold text-foreground">Tu punto ciego</h2>
+            </div>
+            <p className="text-sm text-foreground/90 leading-relaxed">{insightIncomodo}</p>
+            <p className="text-xs text-muted-foreground mt-3">
+              Dimensión más baja: {weakestDim?.icono} <strong>{weakestDim?.nombre}</strong> — {scores.dimensiones[weakestDimId]}%
+            </p>
+          </div>
+        ) : (
+          <div
+            className="rounded-xl p-6"
+            style={{
+              backgroundColor: 'hsl(var(--primary) / 0.08)',
+              borderLeft: '4px solid hsl(var(--primary))',
+            }}
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-xl">🪞</span>
+              <h2 className="font-heading text-lg font-bold text-foreground">Tu punto ciego</h2>
+            </div>
+            <p className="text-sm text-foreground/90 leading-relaxed">
+              Tus 4 dimensiones están en nivel avanzado o referente. El riesgo ahora no es lo que no sabes — es no compartirlo. Considera ser el referente de IA de tu equipo.
+            </p>
+          </div>
+        )}
+
+        {/* ─── 4. BLOQUE EMPRESA ─── */}
+        {!savedToCompany && (
+          <div id="referido-section">
+            <QueSigueSection
+              linkInput={linkInput} setLinkInput={setLinkInput}
+              linkError={linkError} setLinkError={setLinkError}
+              linkSaving={linkSaving} handleLinkSubmit={handleLinkSubmit}
+              getWhatsAppUrl={getWhatsAppUrl} getMailtoUrl={getMailtoUrl}
+              resultados={displayResults} respuestas={respuestas}
+            />
+          </div>
+        )}
+
+        {savedToCompany && (
+          <div className="rounded-xl border border-success/30 bg-success/5 p-6 text-center">
+            <span className="text-3xl mb-3 block">✅</span>
+            <h3 className="font-heading text-lg font-bold text-foreground mb-2">¡Tu diagnóstico está guardado!</h3>
+            <p className="text-sm text-muted-foreground">Tu resultado está vinculado a tu empresa y te lo enviamos a tu correo.</p>
+          </div>
+        )}
+
+        {/* ─── 5. RECIBE TU RESULTADO POR CORREO ─── */}
+        {!savedToCompany && (
+          <EnviarResultadoSection onSend={(identity) => sendResultadosEmail(respuestas, identity)} />
+        )}
+
+        {/* ─── 6. COMPARTIR RESULTADO ─── */}
         <div className="text-center space-y-3">
           <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
             Comparte tu resultado
@@ -1224,41 +1351,6 @@ export default function DiagnosticoIndividualPage() {
             </Button>
           </div>
         </div>
-
-        {mostrarPuntoCiego ? (
-          <div
-            className="rounded-xl p-6"
-            style={{
-              backgroundColor: `${weakestDim?.color}10`,
-              borderLeft: `4px solid ${weakestDim?.color || 'hsl(var(--primary))'}`,
-            }}
-          >
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-xl">🪞</span>
-              <h2 className="font-heading text-lg font-bold text-foreground">Tu punto ciego</h2>
-            </div>
-            <p className="text-sm text-foreground/90 leading-relaxed">{insightIncomodo}</p>
-            <p className="text-xs text-muted-foreground mt-3">
-              Dimensión más baja: {weakestDim?.icono} <strong>{weakestDim?.nombre}</strong> — {scores.dimensiones[weakestDimId]}%
-            </p>
-          </div>
-        ) : (
-          <div
-            className="rounded-xl p-6"
-            style={{
-              backgroundColor: 'hsl(var(--primary) / 0.08)',
-              borderLeft: '4px solid hsl(var(--primary))',
-            }}
-          >
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-xl">🪞</span>
-              <h2 className="font-heading text-lg font-bold text-foreground">Tu punto ciego</h2>
-            </div>
-            <p className="text-sm text-foreground/90 leading-relaxed">
-              Tus 4 dimensiones están en nivel avanzado o referente. El riesgo ahora no es lo que no sabes — es no compartirlo. Considera ser el referente de IA de tu equipo.
-            </p>
-          </div>
-        )}
 
         {/* ─── 4. LO QUE NO MEDIMOS ─── */}
         <div className="rounded-xl border-2 border-dashed border-border bg-muted/30 p-6">
