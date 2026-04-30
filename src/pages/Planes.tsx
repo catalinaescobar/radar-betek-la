@@ -99,12 +99,12 @@ export default function PlanesPage() {
                 Para personas y organizaciones
               </span>
               <h2 className="font-heading text-2xl font-bold text-foreground">Gratuito</h2>
+              <p className="text-muted-foreground leading-relaxed">Empieza aquí.</p>
               <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-foreground/85 pt-2">
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico organizacional completo (6 dimensiones), ilimitados</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 100 colaboradores vinculados con el diagnóstico individual</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnósticos empresariales (6 dimensiones) ilimitados</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico individual para hasta 100 colaboradores</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Panel de Alineación Org-Equipo</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Resultados por correo</li>
-                <li className="flex items-start gap-2 sm:col-span-2"><span className="text-green-400 mt-0.5">✓</span> Sin tarjeta, sin registro obligatorio</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Resultados por correo para la empresa y colaboradores</li>
               </ul>
             </div>
             <div className="md:text-right space-y-3 md:min-w-[220px]">
@@ -128,24 +128,20 @@ export default function PlanesPage() {
               </span>
               <h2 className="font-heading text-2xl font-bold text-foreground">Evaluación Estratégica</h2>
               <p className="text-muted-foreground leading-relaxed">
-                Todo lo que incluye el diagnóstico gratuito, más el criterio humano para convertir los datos en acción.
+                Todo lo gratuito + un experto que te ayuda a actuar.
               </p>
               <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-foreground/85 pt-2">
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnósticos organizacionales ilimitados</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 30 diagnósticos individuales con análisis por áreas de trabajo</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Panel de Alineación Org-Equipo</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Sesión de orientación sobre la plataforma antes de empezar</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Taller con el equipo para interpretar resultados y construir el plan</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Análisis experto de tus resultados por un consultor BeTek</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Plan de acción personalizado según tus brechas y contexto</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Reporte ejecutivo PDF — construido con criterio, no generado automáticamente</li>
-                <li className="flex items-start gap-2 sm:col-span-2"><span className="text-green-400 mt-0.5">✓</span> 1 sesión de trabajo con tu equipo directivo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Consultor BeTek analiza tus resultados contigo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Taller para construir el plan de acción</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Reporte ejecutivo PDF</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Sesión de formación en la plataforma</li>
+                <li className="flex items-start gap-2 sm:col-span-2"><span className="text-green-400 mt-0.5">✓</span> Sesión con tu equipo directivo</li>
               </ul>
             </div>
             <div className="md:text-right space-y-3 md:min-w-[220px]">
               <div>
                 <div className="text-3xl font-extrabold text-accent">$1.500.000</div>
-                <div className="text-xs text-muted-foreground">Pago único</div>
+                <div className="text-xs text-muted-foreground">+ IVA · Pago único</div>
               </div>
               <Button onClick={() => window.open(WA_EVAL_URL, '_blank')} className="w-full md:w-auto">
                 Solicitar Evaluación Estratégica_
@@ -154,21 +150,22 @@ export default function PlanesPage() {
           </div>
         </section>
 
-        {/* Sección 3 — Diagnóstico Profundo de AI Fluency */}
+        {/* Sección 3 — Diagnóstico Profundo */}
         <section className="rounded-xl border-2 border-primary/40 bg-gradient-to-br from-primary/5 to-accent/5 p-6 md:p-8">
           <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
             <div className="flex-1 space-y-4">
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full" style={{ background: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--primary))' }}>
                 Para empresas que quieren medir la competencia real en IA de su equipo
               </span>
-              <h2 className="font-heading text-2xl font-bold text-foreground">Diagnóstico Profundo de AI Fluency</h2>
+              <h2 className="font-heading text-2xl font-bold text-foreground">Diagnóstico Profundo</h2>
+              <p className="text-muted-foreground leading-relaxed">
+                Todo lo anterior + medición real de lo que tu equipo sabe hacer con IA.
+              </p>
               <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-foreground/85 pt-2">
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico individual para hasta 30 colaboradores</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> 36 preguntas + escenarios reales + pruebas prácticas evaluadas</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Score por dimensión: Delegación, Descripción, Discernimiento, Diligencia</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Análisis de brecha: quién sobreestima vs. subestima su competencia real</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Mapa de brechas del equipo para priorizar formación</li>
-                <li className="flex items-start gap-2 sm:col-span-2"><span className="text-green-400 mt-0.5">✓</span> Sesión de presentación de resultados con el equipo directivo</li>
+                <li className="flex items-start gap-2 sm:col-span-2"><span className="text-green-400 mt-0.5">✓</span> Complementa el diagnóstico individual de 12 preguntas con uno de 36 preguntas con escenarios reales y pruebas prácticas sobre el uso cotidiano</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Detecta quién sobreestima o subestima sus competencias</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 30 personas</li>
+                <li className="flex items-start gap-2 sm:col-span-2"><span className="text-green-400 mt-0.5">✓</span> Sesión de presentación de resultados</li>
               </ul>
             </div>
             <div className="md:text-right space-y-3 md:min-w-[220px]">
@@ -183,7 +180,6 @@ export default function PlanesPage() {
           </div>
         </section>
 
-        {/* Sección 4 — Organizaciones grandes */}
         <section className="rounded-xl border border-border bg-card/50 p-6 md:p-8 text-center">
           <h2 className="font-heading text-xl font-bold text-foreground mb-3">
             ¿Más de 30 colaboradores?
