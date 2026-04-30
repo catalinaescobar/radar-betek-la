@@ -336,6 +336,7 @@ export default function Index() {
             {/* Card 2 — Evaluación Estratégica */}
             <div className="rounded-xl p-6 border-2 border-accent/40 bg-gradient-to-br from-accent/5 to-primary/5 flex flex-col">
               <h3 className="font-heading text-xl font-bold text-foreground mb-1">Evaluación Estratégica</h3>
+              <p className="text-xs text-muted-foreground mb-3">Para organizaciones que quieren acompañamiento estratégico</p>
               <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
                 Todo lo que incluye el diagnóstico gratuito, más el criterio humano para convertir los datos en acción.
               </p>
@@ -352,7 +353,7 @@ export default function Index() {
               </ul>
               <div className="mb-4">
                 <div className="text-accent font-extrabold text-2xl">$1.500.000</div>
-                <div className="text-xs text-muted-foreground">Pago único</div>
+                <div className="text-xs text-muted-foreground">+ IVA · Pago único</div>
               </div>
               <Button
                 className="w-full"
