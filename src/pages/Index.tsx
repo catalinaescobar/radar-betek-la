@@ -13,11 +13,11 @@ import type { User } from '@supabase/supabase-js';
 const FAQ_ITEMS = [
   {
     q: '¿El diagnóstico organizacional siempre es gratis?',
-    a: 'Sí, sin límite de veces. Puede rediagnosticar su empresa cada vez que quiera y comparar la evolución.',
+    a: 'Sí, sin límite de veces. Puedes rediagnosticar tu empresa cada vez que quieras y comparar la evolución.',
   },
   {
-    q: '¿Qué pasa cuando se agotan los 10 diagnósticos individuales del plan Free?',
-    a: 'Puede seguir usando el diagnóstico organizacional sin límite. Para invitar más colaboradores, solo necesita actualizar a un plan de pago. Los resultados de los 10 diagnósticos ya hechos se conservan.',
+    q: '¿Cuántos colaboradores puedo invitar al diagnóstico individual?',
+    a: 'Hasta 100 colaboradores vinculados a tu empresa, sin costo. Si necesitas más, podemos diseñar una propuesta a tu medida.',
   },
   {
     q: '¿Los colaboradores necesitan crear una cuenta?',
@@ -30,7 +30,7 @@ const PERSONAS = [
     icon: '👔',
     title: 'Para el liderazgo',
     items: [
-      'Visibilidad de la madurez digital de la organización en 6 dimensiones',
+      'Visibilidad de la madurez digital de tu organización en 6 dimensiones',
       'Benchmark vs el sector',
       'Reporte ejecutivo para presentar a junta directiva',
       'Decisiones de inversión en formación basadas en datos, no en intuición',
@@ -131,15 +131,15 @@ export default function Index() {
           </div>
 
           <h1 className="font-heading text-4xl md:text-5xl lg:text-[3.4rem] font-extrabold text-foreground leading-[1.1] mb-5">
-            ¿Está su organización lista
+            ¿Está tu organización lista
             <br className="hidden md:block" />
             para trabajar con IA?
           </h1>
 
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-            BeTek Radar IA diagnostica la preparación real de su empresa
+            BeTek Radar IA diagnostica la preparación real de tu empresa
             y de cada colaborador para adoptar inteligencia artificial —
-            y le dice exactamente dónde invertir para no quedarse atrás.
+            y te dice exactamente dónde invertir para no quedarte atrás.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-4">
@@ -222,7 +222,7 @@ export default function Index() {
                 <li>→ Programas de formación personalizados</li>
               </ul>
               <p className="text-xs text-green-400 font-medium mb-1">✅ Gratis · Sin registro</p>
-              <p className="text-xs text-muted-foreground mb-3">⚠️ Para guardar el resultado, tu empresa necesita invitarte con un link</p>
+              <p className="text-xs text-muted-foreground mb-3">💾 Si tu empresa te invita con un link, también puedes guardar tu resultado</p>
               <Button variant="secondary" className="w-full" onClick={() => navigate('/diagnostico-individual')}>Descubrir mi nivel de IA ›</Button>
             </div>
           </div>
@@ -311,16 +311,17 @@ export default function Index() {
             Diagnostica tu nivel de fluencia IA — sin costo, sin tarjeta, sin límites. Si quieres ir más lejos, BeTek te acompaña.
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto">
             {/* Card 1 — Gratuito */}
             <div className="rounded-xl p-6 border border-border bg-card flex flex-col">
               <h3 className="font-heading text-xl font-bold text-foreground mb-1">Gratuito</h3>
               <p className="text-xs text-muted-foreground mb-5">Para personas y organizaciones</p>
               <ul className="space-y-2 mb-6 flex-1 text-sm text-foreground/85">
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico individual ilimitado</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico organizacional completo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico organizacional completo (6 dimensiones), ilimitados</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 100 colaboradores vinculados con el diagnóstico individual</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Panel de Alineación Org-Equipo</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Resultados por correo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Sin tarjeta, sin registro obligatorio</li>
               </ul>
               <div className="text-accent font-extrabold text-2xl mb-4">Gratis, siempre</div>
               <Button variant="outline" className="w-full" onClick={() => navigate('/diagnostico-individual')}>
@@ -354,6 +355,32 @@ export default function Index() {
                 onClick={() => window.open('https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, me interesa la Evaluación Estratégica de BeTek Radar IA (pago único).'), '_blank')}
               >
                 Solicitar Evaluación Estratégica_
+              </Button>
+            </div>
+
+            {/* Card 3 — Diagnóstico Profundo de AI Fluency */}
+            <div className="rounded-xl p-6 border-2 border-primary/40 bg-gradient-to-br from-primary/5 to-accent/5 flex flex-col">
+              <h3 className="font-heading text-xl font-bold text-foreground mb-1">Diagnóstico Profundo de AI Fluency</h3>
+              <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
+                Para empresas que quieren medir la competencia real en IA de su equipo.
+              </p>
+              <ul className="space-y-2 mb-6 flex-1 text-sm text-foreground/85">
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico individual para hasta 30 colaboradores</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> 36 preguntas + escenarios reales + pruebas prácticas evaluadas</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Score por dimensión: Delegación, Descripción, Discernimiento, Diligencia</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Análisis de brecha: quién sobreestima vs. subestima su competencia real</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Mapa de brechas del equipo para priorizar formación</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Sesión de presentación de resultados con el equipo directivo</li>
+              </ul>
+              <div className="mb-4">
+                <div className="text-primary font-extrabold text-2xl">$6.000.000</div>
+                <div className="text-xs text-muted-foreground">+ IVA · Pago único · Hasta 30 personas</div>
+              </div>
+              <Button
+                className="w-full"
+                onClick={() => window.open('https://wa.me/573003038108?text=' + encodeURIComponent('Hola BeTek, quiero más información sobre el Diagnóstico Profundo de AI Fluency para mi equipo.'), '_blank')}
+              >
+                Solicitar diagnóstico_
               </Button>
             </div>
           </div>
@@ -404,12 +431,12 @@ export default function Index() {
       <section className="px-6 py-16 md:py-20 bg-[hsl(260,97%,17%)] relative overflow-hidden bg-stars">
         <div className="max-w-2xl mx-auto text-center relative z-10">
           <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-white mb-4">
-            ¿Listo para saber si su organización está preparada para la IA?
+            ¿Listo para saber si tu organización está preparada para la IA?
           </h2>
           <p className="text-white/70 mb-8">
             El diagnóstico toma 10 minutos.
             <br />
-            El resultado puede cambiar cómo invierte en formación.
+            El resultado puede cambiar cómo inviertes en formación.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Button size="lg" onClick={() => navigate('/diagnostico')} className="px-8">
