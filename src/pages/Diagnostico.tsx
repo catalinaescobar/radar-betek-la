@@ -424,7 +424,12 @@ export default function DiagnosticoPage() {
 
       toast({
         title: 'Enviamos el detalle de tu diagnóstico al correo que ingresaste',
-        description: 'Revisa tu bandeja de entrada — si no lo ves, revisa también la carpeta de spam.\n\nTen en cuenta que este diagnóstico no quedó guardado en la plataforma. Para guardar tu historial, comparar resultados en el tiempo y acceder al Panel de Alineación con tu equipo, crea una cuenta gratuita o inicia sesión.',
+        description: (
+          <div className="space-y-2">
+            <p>Revisa tu bandeja de entrada — si no lo ves, revisa también la carpeta de spam.</p>
+            <p>Ten en cuenta que este diagnóstico no quedó guardado en la plataforma. Para guardar tu historial, comparar resultados en el tiempo y acceder al Panel de Alineación con tu equipo, crea una cuenta gratuita o inicia sesión.</p>
+          </div>
+        ),
         duration: 8000,
       });
 
