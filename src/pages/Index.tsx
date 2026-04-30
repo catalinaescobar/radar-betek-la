@@ -5,6 +5,7 @@ import { Logo } from '@/components/Logo';
 
 import { UserMenu } from '@/components/UserMenu';
 import { MainNav } from '@/components/MainNav';
+import { RadarMatrixIllustration } from '@/components/RadarMatrixIllustration';
 import { getPlan } from '@/data/planes';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
