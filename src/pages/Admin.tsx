@@ -27,8 +27,14 @@ type SortKey =
   | 'sector'
   | 'tamano'
   | 'created_at'
+  | 'estado'
   | 'colaboradores_count'
   | 'diagnosticos_ind_count';
+
+type EstadoFilter = 'todas' | 'con_cuenta' | 'sin_cuenta';
+
+const tieneCuenta = (r: EmpresaRow): boolean =>
+  Boolean((r.registrado_por_email && r.registrado_por_email.trim()) || (r.registrado_por_nombre && r.registrado_por_nombre.trim()));
 
 function formatDate(iso: string): string {
   const d = new Date(iso);
