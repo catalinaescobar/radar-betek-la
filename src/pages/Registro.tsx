@@ -15,7 +15,9 @@ import { savePendingSignup } from '@/lib/post-signup-setup';
 export default function RegistroPage() {
   const location = useLocation();
   const prefill = (location.state as { nombre?: string; correo?: string } | null) || {};
-  const [form, setForm] = useState({ email: prefill.correo || '', password: '', nombre: prefill.nombre || '', empresa: '', cargo: '', whatsapp: '+57 ' });
+  const [form, setForm] = useState({ email: prefill.correo || '', password: '', confirmPassword: '', nombre: prefill.nombre || '', empresa: '', cargo: '', whatsapp: '+57 ' });
+  const passwordsMatch = form.password.length > 0 && form.password === form.confirmPassword;
+  const showPasswordMismatch = form.confirmPassword.length > 0 && form.password !== form.confirmPassword;
   const [loading, setLoading] = useState(false);
   const [dominioBloqueado, setDominioBloqueado] = useState<VerificacionDominio | null>(null);
   const [correoYaRegistrado, setCorreoYaRegistrado] = useState<string | null>(null);
