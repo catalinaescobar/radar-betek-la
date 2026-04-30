@@ -27,7 +27,7 @@ export const DIMENSIONES: Record<string, { nombre: string; icon: string; color: 
   F: { nombre: 'Aprendizaje Continuo en IA', icon: '🎓', color: '#A78BFA' },
 };
 
-export const PREGUNTAS: Pregunta[] = [
+const PREGUNTAS_ALL: Pregunta[] = [
   // ─── L — Liderazgo Digital ───
   {
     id: 'L1', dimension: 'L', dimensionNombre: 'Liderazgo para la Era de la IA',
