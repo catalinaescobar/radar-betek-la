@@ -1271,8 +1271,8 @@ export default function DiagnosticoIndividualPage() {
         {/* ─── 5. CTA ─── */}
         <div className="rounded-xl border border-primary/30 bg-primary/5 p-8 text-center space-y-4">
           <h2 className="font-heading text-xl font-bold text-foreground">¿Quieres saber realmente dónde estás?</h2>
-          <p className="text-sm text-muted-foreground leading-relaxed max-w-lg mx-auto">
-            El diagnóstico profundo incluye escenarios reales, pruebas prácticas y un análisis accionable de tus brechas. Es un diagnóstico diseñado para equipos. Habla con quien lidera Recursos Humanos o Transformación Digital en tu organización — ellos pueden contratar el diagnóstico completo para todo el equipo.
+          <p className="text-sm text-muted-foreground leading-relaxed max-w-xl mx-auto">
+            El diagnóstico que acabas de hacer es el <strong>Nivel 1</strong> — mide tus competencias con 12 preguntas de autoevaluación. El <strong>Diagnóstico Profundo (Nivel 2)</strong> agrega 36 preguntas, escenarios reales y pruebas prácticas. El resultado más valioso: saber si tu percepción de ti mismo coincide con tu desempeño real.
           </p>
 
           {/* (Compartir movido a debajo del radar) */}
@@ -1282,7 +1282,7 @@ export default function DiagnosticoIndividualPage() {
               size="lg"
               variant="outline"
               onClick={() => {
-                const msg = encodeURIComponent(`Hola BeTek,\n\nHice el diagnóstico de AI Fluency y obtuve ${scores.overall}/100 — nivel ${nivel.nivel}.\n\nQuiero saber cómo contratar el diagnóstico profundo para mi empresa.\n\nGracias.`);
+                const msg = encodeURIComponent('Hola BeTek, quiero más información sobre el Diagnóstico Profundo de AI Fluency para mi equipo.');
                 window.open(`https://wa.me/573003038108?text=${msg}`, '_blank');
               }}
             >
