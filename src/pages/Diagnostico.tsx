@@ -737,7 +737,7 @@ export default function DiagnosticoPage() {
             </h2>
             <div className="mb-6 rounded-lg p-4 text-center" style={{ backgroundColor: 'rgba(108,70,235,0.07)', borderLeft: '2px solid #6C46EB' }}>
               <p className="text-[13px] text-muted-foreground">
-                💡 Su informe incluye puntaje por dimensión, gráfica de madurez, programas BeTek recomendados y cotizador de inversión orientativo.
+                💡 Su informe incluye puntaje por dimensión, gráfica de madurez, pasos a seguir, programas BeTek recomendados y cotizador de inversión orientativo.
               </p>
             </div>
 
@@ -763,9 +763,19 @@ export default function DiagnosticoPage() {
               </p>
 
               <Button type="submit" className="w-full" size="lg" disabled={saving}>
-                {saving ? 'Guardando...' : 'Revelar mi radar ›'}
+                {saving ? 'Generando...' : 'Revelar mi radar ›'}
               </Button>
-              <PolicyNotice />
+              <p className="text-xs text-muted-foreground text-center mt-3">
+                Al continuar autorizas a BeTek almacenar tus resultados de forma confidencial para fines estadísticos, conforme a nuestra{' '}
+                <a
+                  href="https://hola.betek.la/politica-de-tratamiento-de-datos-betek"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  Política de tratamiento de datos
+                </a>
+              </p>
             </form>
           </div>
         </main>
