@@ -89,13 +89,6 @@ const DiagnosticoResultadosEmail = ({
             </Section>
           ) : null}
 
-          {/* CTA */}
-          <Section style={{ textAlign: 'center', margin: '32px 0' }}>
-            <Button style={button} href={resultadosUrl}>
-              Ver mis resultados completos
-            </Button>
-          </Section>
-
           <Hr style={hr} />
 
           {/* Compartir */}
@@ -111,7 +104,7 @@ const DiagnosticoResultadosEmail = ({
           </Section>
 
           <Text style={footer}>
-            Tu resultado quedó vinculado a tu empresa. Si tienes preguntas, responde a este correo.
+            Si tienes preguntas sobre tu resultado, responde a este correo.
           </Text>
         </Container>
       </Body>
