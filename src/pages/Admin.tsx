@@ -100,6 +100,13 @@ export default function AdminPage() {
         return;
       }
       setRows((data ?? []) as EmpresaRow[]);
+
+      const { data: leadsData } = await supabase
+        .from('leads_individuales')
+        .select('id, nombre, email, score, nivel, created_at')
+        .order('created_at', { ascending: false });
+      if (mounted) setLeads((leadsData ?? []) as LeadRow[]);
+
       setStatus('ok');
     })();
     return () => { mounted = false; };
