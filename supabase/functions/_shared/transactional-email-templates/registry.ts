@@ -11,8 +11,10 @@ export interface TemplateEntry {
 
 import { template as diagnosticoIndividualResultados } from './diagnostico-individual-resultados.tsx'
 import { template as diagnosticoOrgResultados } from './diagnostico-org-resultados.tsx'
+import { template as soporteAccesoAdmin } from './soporte-acceso-admin.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'diagnostico-individual-resultados': diagnosticoIndividualResultados,
   'diagnostico-org-resultados': diagnosticoOrgResultados,
+  'soporte-acceso-admin': soporteAccesoAdmin,
 }
