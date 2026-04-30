@@ -367,6 +367,8 @@ const PREGUNTAS_ALL: Pregunta[] = [
   },
 ];
 
+export const PREGUNTAS: Pregunta[] = PREGUNTAS_ALL.filter(p => p.activa !== false);
+
 // ─── Scoring ───
 export function calcularScores(respuestas: Record<string, number>): { dimensiones: Record<string, number>; overall: number; nivel: string } {
   const dims = ['L', 'C', 'D', 'I', 'T', 'F'];
