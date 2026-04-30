@@ -349,15 +349,10 @@ export function InvitePanel({
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Plan actual:</span>
-                <span className="text-foreground">{planInfo.nombre} ({isUnlimited ? '∞' : diagLimit} diagnósticos{isUnlimited ? '' : '/plan'})</span>
+                <span className="text-muted-foreground">Colaboradores vinculados:</span>
+                <span className="text-foreground">{usedDiagCount} de 100</span>
               </div>
-              {!isUnlimited && (
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Cupos disponibles:</span>
-                  <span className="text-foreground">{diagLimit - usedDiagCount} de {diagLimit}</span>
-                </div>
-              )}
+
             </div>
 
             <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
