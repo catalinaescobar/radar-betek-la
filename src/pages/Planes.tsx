@@ -19,7 +19,7 @@ const WA_ENTERPRISE_URL =
 
 const WA_PROFUNDO_URL =
   'https://wa.me/573003038108?text=' +
-  encodeURIComponent('Hola BeTek, quiero más información sobre el Diagnóstico Profundo de AI Fluency.');
+  encodeURIComponent('Hola BeTek, quiero más información sobre el Diagnóstico Profundo de AI Fluency para mi equipo.');
 
 export default function PlanesPage() {
   const navigate = useNavigate();
