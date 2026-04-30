@@ -2,6 +2,9 @@
 // Callable from the browser (anon or authenticated). Forwards to the locked
 // send-transactional-email function using EMAIL_FUNCTION_SECRET.
 // Template name is enforced server-side.
+// Also records a lead in `leads_individuales` for admin follow-up.
+
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -22,6 +25,7 @@ Deno.serve(async (req) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const emailSecret = Deno.env.get('EMAIL_FUNCTION_SECRET')
+  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   if (!supabaseUrl || !emailSecret) {
     return new Response(JSON.stringify({ error: 'Server configuration error' }), {
       status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -53,6 +57,29 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ error: 'Faltan campos requeridos' }), {
       status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
+  }
+
+  // Record lead (best-effort, non-blocking failure)
+  if (serviceRoleKey) {
+    try {
+      const admin = createClient(supabaseUrl, serviceRoleKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      })
+      const nombre = typeof templateData.nombre === 'string' ? templateData.nombre.trim() : ''
+      const scoreRaw = templateData.scoreGeneral
+      const score = typeof scoreRaw === 'number' && Number.isFinite(scoreRaw)
+        ? Math.round(scoreRaw)
+        : null
+      const nivel = typeof templateData.nivel === 'string' ? templateData.nivel : null
+      await admin.from('leads_individuales').insert({
+        nombre: nombre || 'Sin nombre',
+        email: recipientEmail.toLowerCase(),
+        score,
+        nivel,
+      })
+    } catch (err) {
+      console.warn('No se pudo registrar lead_individual:', err)
+    }
   }
 
   const resp = await fetch(`${supabaseUrl}/functions/v1/send-transactional-email`, {
