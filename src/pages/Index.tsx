@@ -222,7 +222,7 @@ export default function Index() {
                 <li>→ Programas de formación personalizados</li>
               </ul>
               <p className="text-xs text-green-400 font-medium mb-1">✅ Gratis · Sin registro</p>
-              <p className="text-xs text-muted-foreground mb-3">⚠️ Para guardar el resultado, tu empresa necesita invitarte con un link</p>
+              <p className="text-xs text-muted-foreground mb-3">💾 Si tu empresa te invita con un link, también puedes guardar tu resultado</p>
               <Button variant="secondary" className="w-full" onClick={() => navigate('/diagnostico-individual')}>Descubrir mi nivel de IA ›</Button>
             </div>
           </div>
