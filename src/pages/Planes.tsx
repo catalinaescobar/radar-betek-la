@@ -174,7 +174,7 @@ export default function PlanesPage() {
             <div className="md:text-right space-y-3 md:min-w-[220px]">
               <div>
                 <div className="text-3xl font-extrabold text-primary">$6.000.000</div>
-                <div className="text-xs text-muted-foreground">+ IVA · Pago único</div>
+                <div className="text-xs text-muted-foreground">+ IVA · Pago único · Hasta 30 personas</div>
               </div>
               <Button onClick={() => window.open(WA_PROFUNDO_URL, '_blank')} className="w-full md:w-auto">
                 Solicitar diagnóstico_
