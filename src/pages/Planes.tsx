@@ -91,18 +91,32 @@ export default function PlanesPage() {
           </p>
         </div>
 
-        {/* Sección 1 — Diagnóstico gratuito */}
+        {/* Sección 1 — Gratuito */}
         <section className="rounded-xl border border-border bg-card p-6 md:p-8">
-          <h2 className="font-heading text-2xl font-bold text-foreground mb-3">
-            El diagnóstico es gratuito
-          </h2>
-          <p className="text-muted-foreground mb-6 leading-relaxed">
-            El Radar IA está disponible sin costo para cualquier persona o empresa. Mide tu nivel,
-            identifica brechas y recibe tus resultados por correo — sin registros obligatorios ni límites de uso.
-          </p>
-          <Button onClick={() => navigate('/diagnostico-individual')}>
-            Hacer el diagnóstico_
-          </Button>
+          <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
+            <div className="flex-1 space-y-4">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-muted text-muted-foreground px-3 py-1 rounded-full">
+                Para personas y organizaciones
+              </span>
+              <h2 className="font-heading text-2xl font-bold text-foreground">Gratuito</h2>
+              <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-foreground/85 pt-2">
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico organizacional completo (6 dimensiones), ilimitados</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 100 colaboradores vinculados con el diagnóstico individual</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Panel de Alineación Org-Equipo</li>
+                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Resultados por correo</li>
+                <li className="flex items-start gap-2 sm:col-span-2"><span className="text-green-400 mt-0.5">✓</span> Sin tarjeta, sin registro obligatorio</li>
+              </ul>
+            </div>
+            <div className="md:text-right space-y-3 md:min-w-[220px]">
+              <div>
+                <div className="text-3xl font-extrabold text-foreground">Gratis</div>
+                <div className="text-xs text-muted-foreground">Siempre</div>
+              </div>
+              <Button onClick={() => navigate('/diagnostico-individual')} className="w-full md:w-auto bg-primary text-primary-foreground hover:bg-primary/90">
+                Hacer mi diagnóstico_
+              </Button>
+            </div>
+          </div>
         </section>
 
         {/* Sección 2 — Evaluación Estratégica */}
