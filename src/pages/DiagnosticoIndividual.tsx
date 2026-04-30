@@ -102,264 +102,202 @@ function RadarChartInd({ data }: { data: { dimension: string; label: string; val
   );
 }
 
-type ReferidoState = 'idle' | 'form' | 'sending' | 'sent';
-
-function EnviarResultadoSection({
-  onSend,
-}: {
-  onSend: (identity: { nombre: string; email: string; area: string }) => Promise<void>;
-}) {
-  const [nombre, setNombre] = useState('');
-  const [email, setEmail] = useState('');
-  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
-  const { toast } = useToast();
-
-  const valid =
-    nombre.trim().length > 0 &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-
-  const handleSubmit = async () => {
-    if (!valid || state === 'sending') return;
-    setState('sending');
-    try {
-      await onSend({ nombre: nombre.trim(), email: email.trim(), area: '' });
-      setState('sent');
-      toast({
-        title: '✅ ¡Listo!',
-        description: 'Te enviamos tu resultado a tu correo.',
-      });
-    } catch (err) {
-      setState('idle');
-      toast({
-        title: 'Error al enviar',
-        description: 'Intenta de nuevo en un momento.',
-        variant: 'destructive',
-      });
-    }
-  };
-
-  if (state === 'sent') {
-    return (
-      <div className="rounded-xl border border-success/30 bg-success/5 p-6 text-center">
-        <span className="text-3xl mb-3 block">📩</span>
-        <h3 className="font-heading text-lg font-bold text-foreground mb-2">¡Resultado enviado!</h3>
-        <p className="text-sm text-muted-foreground">
-          Revisa tu bandeja de entrada en {email}.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="rounded-xl border border-border bg-card p-6">
-      <h3 className="font-heading text-lg font-bold text-foreground mb-2">
-        Recibe tu resultado por correo
-      </h3>
-      <p className="text-sm text-muted-foreground mb-4">
-        ¿Quieres guardar una copia? Te enviamos tu resultado directamente.
-      </p>
-      <div className="grid sm:grid-cols-2 gap-3 mb-4">
-        <div>
-          <label className="text-xs text-muted-foreground">Nombre completo</label>
-          <Input
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            placeholder="Tu nombre"
-            disabled={state === 'sending'}
-          />
-        </div>
-        <div>
-          <label className="text-xs text-muted-foreground">Correo electrónico</label>
-          <Input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="tu@correo.com"
-            disabled={state === 'sending'}
-          />
-        </div>
-      </div>
-      <Button
-        className="w-full sm:w-auto"
-        onClick={handleSubmit}
-        disabled={!valid || state === 'sending'}
-      >
-        {state === 'sending' ? 'Enviando...' : 'Enviar resultado'}
-      </Button>
-    </div>
-  );
-}
-
-function QueSigueSection({
+function AccionesResultadoSection({
+  onSendEmail,
   linkInput, setLinkInput, linkError, setLinkError, linkSaving, handleLinkSubmit,
-  getWhatsAppUrl, getMailtoUrl, resultados, respuestas,
 }: {
+  onSendEmail: (identity: { nombre: string; email: string; area: string }) => Promise<void>;
   linkInput: string;
   setLinkInput: (v: string) => void;
   linkError: string;
   setLinkError: (v: string) => void;
   linkSaving: boolean;
   handleLinkSubmit: (identity: { nombre: string; email: string; area: string }) => void;
-  getWhatsAppUrl: () => string;
-  getMailtoUrl: () => string;
-  resultados: { scores: ReturnType<typeof calcularScoresInd>; nivel: ReturnType<typeof getNivelInd>; alertas: any[] } | null;
-  respuestas: Record<string, number>;
 }) {
-  const [referidoState, setReferidoState] = useState<ReferidoState>('idle');
-  const [referidoEmail, setReferidoEmail] = useState('');
-  const [formData, setFormData] = useState({
-    nombre: '', empresa: '', contacto_nombre: '', email: '', whatsapp: '',
-  });
-  const [linkStep, setLinkStep] = useState<'token' | 'identity'>('token');
-  const [linkIdentity, setLinkIdentity] = useState({ nombre: '', email: '', area: '' });
   const { toast } = useToast();
 
-  const handleReferidoSubmit = async () => {
-    if (!formData.nombre.trim() || !formData.empresa.trim() || !formData.email.trim()) {
-      toast({ title: 'Completa los campos obligatorios', variant: 'destructive' });
-      return;
-    }
-    setReferidoState('sending');
+  // Option 1: email
+  const [nombre, setNombre] = useState('');
+  const [email, setEmail] = useState('');
+  const [emailState, setEmailState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const emailValid =
+    nombre.trim().length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
+  const handleEmailSubmit = async () => {
+    if (!emailValid || emailState === 'sending') return;
+    setEmailState('sending');
     try {
-      await supabase.from('referidos' as any).insert([{
-        nombre_colaborador: formData.nombre.trim(),
-        nombre_empresa: formData.empresa.trim(),
-        contacto_nombre: formData.contacto_nombre.trim() || null,
-        contacto_email: formData.email.trim(),
-        contacto_whatsapp: formData.whatsapp.trim() || null,
-        score_colaborador: resultados?.scores.overall ?? null,
-        nivel_colaborador: resultados?.nivel.nivel ?? null,
-        scores_dimensiones: resultados?.scores.dimensiones ?? null,
-      }]);
-      setReferidoEmail(formData.email.trim());
-      setReferidoState('sent');
-      trackEvento('referido_enviado', { metadata: { empresa: formData.empresa } });
+      await onSendEmail({ nombre: nombre.trim(), email: email.trim(), area: '' });
+      setEmailState('sent');
+      toast({ title: '✅ ¡Listo!', description: 'Te enviamos tu resultado a tu correo.' });
     } catch {
-      toast({ title: 'Error al enviar', description: 'Intenta de nuevo.', variant: 'destructive' });
-      setReferidoState('form');
+      setEmailState('idle');
+      toast({ title: 'Error al enviar', description: 'Intenta de nuevo en un momento.', variant: 'destructive' });
     }
   };
 
+  // Option 2: link to company (two-step: token → identity)
+  const [linkStep, setLinkStep] = useState<'token' | 'identity'>('token');
+  const [linkIdentity, setLinkIdentity] = useState({ nombre: '', email: '', area: '' });
+
+  // Option 3: WhatsApp to HR
+  const whatsappMsg = encodeURIComponent(
+    'Hola BeTek, quiero que mi empresa haga el diagnóstico de IA con todo el equipo.'
+  );
+  const whatsappUrl = `https://wa.me/573001112233?text=${whatsappMsg}`;
+
   return (
-    <div className="rounded-lg border border-border bg-card p-8">
-      <h3 className="font-heading text-xl font-bold text-foreground mb-2">
-        Tu diagnóstico está listo — pero no está guardado
-      </h3>
-      <p className="text-muted-foreground mb-6 leading-relaxed">
-        Si cierras esta pestaña, tu resultado desaparece. Para guardarlo, compararte con tu equipo y recibir un plan de formación personalizado en IA, tu empresa necesita tener una cuenta en BeTek Radar IA.
-      </p>
+    <div className="rounded-2xl border-2 border-primary/40 bg-gradient-to-b from-primary/5 to-card p-6 md:p-10 shadow-[0_0_60px_-15px_hsl(var(--primary)/0.4)]">
+      <div className="text-center mb-8">
+        <h3 className="font-heading text-2xl md:text-3xl font-extrabold text-foreground mb-2">
+          ¿Qué quieres hacer con tu resultado?
+        </h3>
+        <p className="text-sm text-muted-foreground">
+          Tu diagnóstico no se guarda automáticamente. Elige cómo continuar.
+        </p>
+      </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        <div className="rounded-lg border border-border bg-background p-5">
-          <h4 className="font-heading font-bold text-foreground mb-2">¿Ya tienes el link de tu empresa?</h4>
+      <div className="grid md:grid-cols-3 gap-4">
+        {/* OPCIÓN 1 — Email */}
+        <div className="rounded-xl border border-border bg-background/60 p-5 flex flex-col">
+          <div className="mb-4">
+            <span className="text-2xl block mb-2">📩</span>
+            <h4 className="font-heading font-bold text-foreground mb-1">Recíbelo por correo</h4>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Te enviamos una copia de tu resultado.
+            </p>
+          </div>
 
-          {linkStep === 'token' && (
-            <>
-              <p className="text-sm text-muted-foreground mb-3">Pégalo aquí para guardar tu resultado en tu empresa.</p>
-              <div className="space-y-3">
-                <Input placeholder="Pega tu link o token aquí" value={linkInput} onChange={e => { setLinkInput(e.target.value); setLinkError(''); }} />
-                {linkError && <p className="text-xs text-destructive">{linkError}</p>}
-                <Button
-                  className="w-full"
-                  onClick={() => { if (linkInput.trim()) { setLinkError(''); setLinkStep('identity'); } }}
-                  disabled={!linkInput.trim()}
-                >
-                  Continuar ›
-                </Button>
+          {emailState === 'sent' ? (
+            <div className="flex-1 flex flex-col justify-center text-center py-4">
+              <span className="text-2xl block mb-2">✅</span>
+              <p className="text-sm text-foreground font-medium">¡Enviado!</p>
+              <p className="text-xs text-muted-foreground mt-1">Revisa {email}.</p>
+            </div>
+          ) : (
+            <div className="space-y-3 flex-1 flex flex-col">
+              <div>
+                <label className="text-xs text-muted-foreground">Nombre completo</label>
+                <Input
+                  value={nombre}
+                  onChange={(e) => setNombre(e.target.value)}
+                  placeholder="Tu nombre"
+                  disabled={emailState === 'sending'}
+                />
               </div>
-            </>
-          )}
-
-          {linkStep === 'identity' && (
-            <>
-              <p className="text-sm text-muted-foreground mb-3">
-                Antes de guardar, dinos quién eres para que tu empresa pueda identificar tu resultado.
-              </p>
-              <div className="space-y-3">
-                <div>
-                  <label className="text-xs text-muted-foreground">Nombre completo *</label>
-                  <Input value={linkIdentity.nombre} onChange={e => setLinkIdentity(d => ({ ...d, nombre: e.target.value }))} placeholder="Tu nombre completo" />
-                </div>
-                <div>
-                  <label className="text-xs text-muted-foreground">Correo corporativo *</label>
-                  <Input type="email" value={linkIdentity.email} onChange={e => setLinkIdentity(d => ({ ...d, email: e.target.value }))} placeholder="tu@empresa.com" />
-                </div>
-                <div>
-                  <label className="text-xs text-muted-foreground">Área / Departamento *</label>
-                  <Input value={linkIdentity.area} onChange={e => setLinkIdentity(d => ({ ...d, area: e.target.value }))} placeholder="Ej: Marketing, Ventas, TI" />
-                </div>
-                {linkError && <p className="text-xs text-destructive">{linkError}</p>}
-                <Button
-                  className="w-full"
-                  onClick={() => {
-                    const { nombre, email, area } = linkIdentity;
-                    if (!nombre.trim() || !email.trim() || !area.trim()) {
-                      setLinkError('Nombre, correo y área son obligatorios.');
-                      return;
-                    }
-                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-                      setLinkError('Ingresa un correo válido.');
-                      return;
-                    }
-                    handleLinkSubmit({ nombre: nombre.trim(), email: email.trim(), area: area.trim() });
-                  }}
-                  disabled={linkSaving}
-                >
-                  {linkSaving ? 'Guardando...' : 'Guardar mi diagnóstico ›'}
-                </Button>
-                <button className="text-xs text-muted-foreground hover:text-foreground text-center w-full" onClick={() => { setLinkStep('token'); setLinkError(''); }}>← Volver</button>
+              <div>
+                <label className="text-xs text-muted-foreground">Correo electrónico</label>
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="tu@correo.com"
+                  disabled={emailState === 'sending'}
+                />
               </div>
-            </>
+              <div className="flex-1" />
+              <Button
+                className="w-full"
+                onClick={handleEmailSubmit}
+                disabled={!emailValid || emailState === 'sending'}
+              >
+                {emailState === 'sending' ? 'Enviando...' : 'Enviar resultado'}
+              </Button>
+            </div>
           )}
         </div>
 
-        <div className="rounded-lg border border-border bg-background p-5">
-          <h4 className="font-heading font-bold text-foreground mb-4">¿Tu empresa aún no tiene cuenta en BeTek Radar IA?</h4>
+        {/* OPCIÓN 2 — Vincular con empresa */}
+        <div className="rounded-xl border border-border bg-background/60 p-5 flex flex-col">
+          <div className="mb-4">
+            <span className="text-2xl block mb-2">🔗</span>
+            <h4 className="font-heading font-bold text-foreground mb-1">Vincúlalo con tu empresa</h4>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Si tu empresa ya usa BeTek Radar IA, pega aquí tu link de invitación.
+            </p>
+          </div>
 
-          {referidoState === 'idle' && (
-            <div className="grid grid-cols-2 gap-3">
-              <div className="text-center">
-                <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
-                  Te abrimos un mensaje listo para enviar a tu área de RRHH.
-                </p>
-                <div className="space-y-2">
-                  <Button variant="outline" size="sm" className="w-full text-xs" onClick={() => window.open(getWhatsAppUrl(), '_blank')}>📱 WhatsApp ›</Button>
-                  <Button variant="outline" size="sm" className="w-full text-xs" onClick={() => window.open(getMailtoUrl(), '_blank')}>✉️ Correo ›</Button>
-                </div>
-              </div>
-              <div className="text-center border-l border-border pl-3">
-                <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
-                  Déjanos el contacto de tu empresa y un especialista BeTek los llamará.
-                </p>
-                <Button size="sm" className="w-full text-xs" onClick={() => setReferidoState('form')}>Que BeTek los contacte ›</Button>
-              </div>
+          {linkStep === 'token' && (
+            <div className="space-y-3 flex-1 flex flex-col">
+              <Input
+                placeholder="Pega tu link o token aquí"
+                value={linkInput}
+                onChange={(e) => { setLinkInput(e.target.value); setLinkError(''); }}
+              />
+              {linkError && <p className="text-xs text-destructive">{linkError}</p>}
+              <div className="flex-1" />
+              <Button
+                className="w-full"
+                onClick={() => { if (linkInput.trim()) { setLinkError(''); setLinkStep('identity'); } }}
+                disabled={!linkInput.trim()}
+              >
+                Vincular ›
+              </Button>
             </div>
           )}
 
-          {referidoState === 'form' && (
-            <div className="space-y-3">
-              <p className="text-sm text-muted-foreground mb-2">Cuéntanos sobre tu empresa</p>
-              <div><label className="text-xs text-muted-foreground">Tu nombre *</label><Input value={formData.nombre} onChange={e => setFormData(p => ({ ...p, nombre: e.target.value }))} placeholder="Tu nombre" /></div>
-              <div><label className="text-xs text-muted-foreground">Nombre de la empresa *</label><Input value={formData.empresa} onChange={e => setFormData(p => ({ ...p, empresa: e.target.value }))} placeholder="Nombre de la empresa" /></div>
-              <div><label className="text-xs text-muted-foreground">¿Quién toma decisiones de formación?</label><Input value={formData.contacto_nombre} onChange={e => setFormData(p => ({ ...p, contacto_nombre: e.target.value }))} placeholder="Nombre del contacto (opcional)" /></div>
-              <div><label className="text-xs text-muted-foreground">Correo de contacto *</label><Input type="email" value={formData.email} onChange={e => setFormData(p => ({ ...p, email: e.target.value }))} placeholder="correo@empresa.com" /></div>
-              <div><label className="text-xs text-muted-foreground">WhatsApp (opcional)</label><Input value={formData.whatsapp} onChange={e => setFormData(p => ({ ...p, whatsapp: e.target.value }))} placeholder="+57 300 ..." /></div>
-              <Button className="w-full" onClick={handleReferidoSubmit} disabled={!formData.nombre.trim() || !formData.empresa.trim() || !formData.email.trim()}>Enviar — que los contacten ›</Button>
-              <button className="text-xs text-muted-foreground hover:text-foreground text-center w-full" onClick={() => setReferidoState('idle')}>← Volver</button>
-            </div>
-          )}
-
-          {referidoState === 'sending' && <div className="text-center py-6"><p className="text-sm text-muted-foreground">Enviando...</p></div>}
-
-          {referidoState === 'sent' && (
-            <div className="text-center py-4 space-y-3">
-              <span className="text-3xl block">✅</span>
-              <h4 className="font-heading font-bold text-foreground">¡Listo! Le avisamos a tu empresa.</h4>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Un especialista BeTek contactará a <span className="text-foreground font-medium">{referidoEmail}</span> en las próximas 24 horas.
+          {linkStep === 'identity' && (
+            <div className="space-y-3 flex-1 flex flex-col">
+              <p className="text-xs text-muted-foreground">
+                Antes de guardar, dinos quién eres para que tu empresa identifique tu resultado.
               </p>
+              <div>
+                <label className="text-xs text-muted-foreground">Nombre completo *</label>
+                <Input value={linkIdentity.nombre} onChange={(e) => setLinkIdentity((d) => ({ ...d, nombre: e.target.value }))} placeholder="Tu nombre completo" />
+              </div>
+              <div>
+                <label className="text-xs text-muted-foreground">Correo corporativo *</label>
+                <Input type="email" value={linkIdentity.email} onChange={(e) => setLinkIdentity((d) => ({ ...d, email: e.target.value }))} placeholder="tu@empresa.com" />
+              </div>
+              <div>
+                <label className="text-xs text-muted-foreground">Área / Departamento *</label>
+                <Input value={linkIdentity.area} onChange={(e) => setLinkIdentity((d) => ({ ...d, area: e.target.value }))} placeholder="Ej: Marketing, Ventas, TI" />
+              </div>
+              {linkError && <p className="text-xs text-destructive">{linkError}</p>}
+              <Button
+                className="w-full"
+                onClick={() => {
+                  const { nombre: n, email: em, area } = linkIdentity;
+                  if (!n.trim() || !em.trim() || !area.trim()) {
+                    setLinkError('Nombre, correo y área son obligatorios.');
+                    return;
+                  }
+                  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.trim())) {
+                    setLinkError('Ingresa un correo válido.');
+                    return;
+                  }
+                  handleLinkSubmit({ nombre: n.trim(), email: em.trim(), area: area.trim() });
+                }}
+                disabled={linkSaving}
+              >
+                {linkSaving ? 'Guardando...' : 'Guardar mi diagnóstico ›'}
+              </Button>
+              <button
+                className="text-xs text-muted-foreground hover:text-foreground text-center w-full"
+                onClick={() => { setLinkStep('token'); setLinkError(''); }}
+              >
+                ← Volver
+              </button>
             </div>
           )}
+        </div>
+
+        {/* OPCIÓN 3 — Mi empresa no está */}
+        <div className="rounded-xl border border-border bg-background/60 p-5 flex flex-col">
+          <div className="mb-4">
+            <span className="text-2xl block mb-2">📱</span>
+            <h4 className="font-heading font-bold text-foreground mb-1">Mi empresa no está en BeTek Radar IA</h4>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Cuéntale a quien lidera RRHH o Transformación Digital en tu empresa.
+            </p>
+          </div>
+          <div className="flex-1" />
+          <Button
+            className="w-full"
+            onClick={() => window.open(whatsappUrl, '_blank')}
+          >
+            Escribir por WhatsApp ›
+          </Button>
         </div>
       </div>
     </div>
@@ -1279,15 +1217,14 @@ export default function DiagnosticoIndividualPage() {
           </div>
         )}
 
-        {/* ─── 4. BLOQUE EMPRESA ─── */}
+        {/* ─── 4. ACCIONES CON TU RESULTADO ─── */}
         {!savedToCompany && (
           <div id="referido-section">
-            <QueSigueSection
+            <AccionesResultadoSection
+              onSendEmail={(identity) => sendResultadosEmail(respuestas, identity)}
               linkInput={linkInput} setLinkInput={setLinkInput}
               linkError={linkError} setLinkError={setLinkError}
               linkSaving={linkSaving} handleLinkSubmit={handleLinkSubmit}
-              getWhatsAppUrl={getWhatsAppUrl} getMailtoUrl={getMailtoUrl}
-              resultados={displayResults} respuestas={respuestas}
             />
           </div>
         )}
@@ -1298,11 +1235,6 @@ export default function DiagnosticoIndividualPage() {
             <h3 className="font-heading text-lg font-bold text-foreground mb-2">¡Tu diagnóstico está guardado!</h3>
             <p className="text-sm text-muted-foreground">Tu resultado está vinculado a tu empresa y te lo enviamos a tu correo.</p>
           </div>
-        )}
-
-        {/* ─── 5. RECIBE TU RESULTADO POR CORREO ─── */}
-        {!savedToCompany && (
-          <EnviarResultadoSection onSend={(identity) => sendResultadosEmail(respuestas, identity)} />
         )}
 
         {/* ─── 6. COMPARTIR RESULTADO ─── */}
