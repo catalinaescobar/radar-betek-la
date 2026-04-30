@@ -320,16 +320,15 @@ export default function Index() {
             {/* Card 1 — Gratuito */}
             <div className="rounded-xl p-6 border border-border bg-card flex flex-col">
               <h3 className="font-heading text-xl font-bold text-foreground mb-1">Gratuito</h3>
-              <p className="text-xs text-muted-foreground mb-5">Para personas y organizaciones</p>
+              <p className="text-xs text-muted-foreground mb-5">Para cualquier persona u organización</p>
               <ul className="space-y-2 mb-6 flex-1 text-sm text-foreground/85">
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico organizacional completo (6 dimensiones), ilimitados</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 100 colaboradores vinculados con el diagnóstico individual</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Panel de Alineación Org-Equipo</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Resultados por correo</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Sin tarjeta, sin registro obligatorio</li>
               </ul>
               <div className="text-accent font-extrabold text-2xl mb-4">Gratis, siempre</div>
-              <Button variant="outline" className="w-full" onClick={() => navigate('/diagnostico-individual')}>
+              <Button className="w-full" onClick={() => navigate('/diagnostico-individual')}>
                 Hacer mi diagnóstico_
               </Button>
             </div>
@@ -337,6 +336,7 @@ export default function Index() {
             {/* Card 2 — Evaluación Estratégica */}
             <div className="rounded-xl p-6 border-2 border-accent/40 bg-gradient-to-br from-accent/5 to-primary/5 flex flex-col">
               <h3 className="font-heading text-xl font-bold text-foreground mb-1">Evaluación Estratégica</h3>
+              <p className="text-xs text-muted-foreground mb-3">Para organizaciones que quieren acompañamiento estratégico</p>
               <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
                 Todo lo que incluye el diagnóstico gratuito, más el criterio humano para convertir los datos en acción.
               </p>
@@ -353,7 +353,7 @@ export default function Index() {
               </ul>
               <div className="mb-4">
                 <div className="text-accent font-extrabold text-2xl">$1.500.000</div>
-                <div className="text-xs text-muted-foreground">Pago único</div>
+                <div className="text-xs text-muted-foreground">+ IVA · Pago único</div>
               </div>
               <Button
                 className="w-full"
@@ -366,9 +366,7 @@ export default function Index() {
             {/* Card 3 — Diagnóstico Profundo de AI Fluency */}
             <div className="rounded-xl p-6 border-2 border-primary/40 bg-gradient-to-br from-primary/5 to-accent/5 flex flex-col">
               <h3 className="font-heading text-xl font-bold text-foreground mb-1">Diagnóstico Profundo de AI Fluency</h3>
-              <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
-                Para empresas que quieren medir la competencia real en IA de su equipo.
-              </p>
+              <p className="text-xs text-muted-foreground mb-3">Para empresas que quieren medir las competencias prácticas y detalladas de IA de su equipo</p>
               <ul className="space-y-2 mb-6 flex-1 text-sm text-foreground/85">
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico individual para hasta 30 colaboradores</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> 36 preguntas + escenarios reales + pruebas prácticas evaluadas</li>
