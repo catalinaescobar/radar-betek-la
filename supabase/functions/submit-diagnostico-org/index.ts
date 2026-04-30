@@ -8,6 +8,22 @@ const corsHeaders = {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
+const PERSONAL_DOMAINS = new Set([
+  'gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com', 'live.com',
+  'icloud.com', 'me.com', 'aol.com', 'protonmail.com', 'tutanota.com',
+  'yahoo.es', 'hotmail.es', 'outlook.es', 'googlemail.com',
+])
+
+function normalizeNombre(s: string): string {
+  return s.trim().toLowerCase().replace(/\s+/g, ' ')
+}
+
+function extractDominio(email: string): string | null {
+  const parts = email.toLowerCase().trim().split('@')
+  if (parts.length !== 2) return null
+  return parts[1]
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
@@ -73,27 +89,65 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
-  const { data: empresa, error: empresaError } = await supabase
-    .from('empresas')
-    .insert({ nombre: empresaNombre, plan: 'free' })
-    .select('id')
-    .single()
+  // ─── Empresa deduplication ───
+  // Try to find existing empresa by:
+  //  1. Corporate email domain (if email is from a company domain)
+  //  2. Normalized name (case + whitespace insensitive)
+  let empresaId: string | null = null
+  const dominio = extractDominio(correo)
+  const isCorporateDomain = dominio && !PERSONAL_DOMAINS.has(dominio)
 
-  if (empresaError || !empresa) {
-    console.error('submit-diagnostico-org empresa insert failed', empresaError)
-    return new Response(JSON.stringify({ error: 'No se pudo guardar la empresa' }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
+  if (isCorporateDomain) {
+    const { data: byDomain } = await supabase
+      .from('empresas')
+      .select('id')
+      .eq('dominio_email', dominio)
+      .limit(1)
+      .maybeSingle()
+    if (byDomain?.id) empresaId = byDomain.id
+  }
+
+  if (!empresaId) {
+    const normalized = normalizeNombre(empresaNombre)
+    // Fetch candidates with case-insensitive match, then compare normalized
+    const { data: byNameCandidates } = await supabase
+      .from('empresas')
+      .select('id, nombre')
+      .ilike('nombre', empresaNombre)
+    const match = (byNameCandidates ?? []).find(e => normalizeNombre(e.nombre) === normalized)
+    if (match) empresaId = match.id
+  }
+
+  if (!empresaId) {
+    const insertPayload: Record<string, unknown> = { nombre: empresaNombre, plan: 'free' }
+    if (isCorporateDomain) insertPayload.dominio_email = dominio
+    const { data: empresa, error: empresaError } = await supabase
+      .from('empresas')
+      .insert(insertPayload)
+      .select('id')
+      .single()
+
+    if (empresaError || !empresa) {
+      console.error('submit-diagnostico-org empresa insert failed', empresaError)
+      return new Response(JSON.stringify({ error: 'No se pudo guardar la empresa' }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    empresaId = empresa.id
   }
 
   const { data: diagnostico, error: diagnosticoError } = await supabase
     .from('diagnosticos_org')
     .insert({
-      empresa_id: empresa.id,
+      empresa_id: empresaId,
       respuestas,
       scores,
       nivel,
+      creado_por: null,
+      email_respondiente: correo,
+      nombre_respondiente: nombre,
+      nombre_empresa: empresaNombre,
     })
     .select('id')
     .single()
