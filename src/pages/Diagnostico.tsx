@@ -883,18 +883,18 @@ export default function DiagnosticoPage() {
                     Ver cursos_
                   </Button>
                   <Button
+                    onClick={() => window.open('/planes#evaluacion-estrategica', '_blank')}
+                    style={{ backgroundColor: '#6C46EB' }}
+                  >
+                    Conoce nuestra Evaluación Estratégica_
+                  </Button>
+                  <Button
                     variant="outline"
                     onClick={() => window.open(waUrl, '_blank')}
                   >
                     Hablar con BeTek_
                   </Button>
                 </div>
-                <p className="text-xs text-muted-foreground mt-4">
-                  ¿Quieres acompañamiento experto para transformar estos resultados en acción?{' '}
-                  <a href="/planes#evaluacion-estrategica" className="underline hover:text-foreground transition-colors">
-                    Conoce la Evaluación Estratégica
-                  </a>
-                </p>
               </div>
             );
           })()}
