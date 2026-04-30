@@ -1217,15 +1217,14 @@ export default function DiagnosticoIndividualPage() {
           </div>
         )}
 
-        {/* ─── 4. BLOQUE EMPRESA ─── */}
+        {/* ─── 4. ACCIONES CON TU RESULTADO ─── */}
         {!savedToCompany && (
           <div id="referido-section">
-            <QueSigueSection
+            <AccionesResultadoSection
+              onSendEmail={(identity) => sendResultadosEmail(respuestas, identity)}
               linkInput={linkInput} setLinkInput={setLinkInput}
               linkError={linkError} setLinkError={setLinkError}
               linkSaving={linkSaving} handleLinkSubmit={handleLinkSubmit}
-              getWhatsAppUrl={getWhatsAppUrl} getMailtoUrl={getMailtoUrl}
-              resultados={displayResults} respuestas={respuestas}
             />
           </div>
         )}
@@ -1236,11 +1235,6 @@ export default function DiagnosticoIndividualPage() {
             <h3 className="font-heading text-lg font-bold text-foreground mb-2">¡Tu diagnóstico está guardado!</h3>
             <p className="text-sm text-muted-foreground">Tu resultado está vinculado a tu empresa y te lo enviamos a tu correo.</p>
           </div>
-        )}
-
-        {/* ─── 5. RECIBE TU RESULTADO POR CORREO ─── */}
-        {!savedToCompany && (
-          <EnviarResultadoSection onSend={(identity) => sendResultadosEmail(respuestas, identity)} />
         )}
 
         {/* ─── 6. COMPARTIR RESULTADO ─── */}
