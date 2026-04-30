@@ -193,88 +193,92 @@ export function RadarMatrixIllustration() {
       {/* 2x2 matrix */}
       <div className="flex flex-col items-center">
         <svg viewBox="0 0 360 280" className="w-full max-w-[440px] h-auto">
-          {/* Axis labels */}
-          <text x="180" y="14" fontSize="10" fontFamily="DM Sans, sans-serif" fontWeight="600" fill={labelFill} textAnchor="middle">
-            + Madurez organizacional
-          </text>
-          <text x="180" y="272" fontSize="10" fontFamily="DM Sans, sans-serif" fontWeight="600" fill={labelFill} textAnchor="middle">
-            − Madurez organizacional
-          </text>
-          <text
-            x="14"
-            y="140"
-            fontSize="10"
-            fontFamily="DM Sans, sans-serif"
-            fontWeight="600"
-            fill={labelFill}
-            textAnchor="middle"
-            transform="rotate(-90 14 140)"
-          >
-            − Habilidades del equipo
-          </text>
-          <text
-            x="346"
-            y="140"
-            fontSize="10"
-            fontFamily="DM Sans, sans-serif"
-            fontWeight="600"
-            fill={labelFill}
-            textAnchor="middle"
-            transform="rotate(90 346 140)"
-          >
-            + Habilidades del equipo
-          </text>
-
           {/* Matrix box */}
           <rect
-            x="40"
+            x="60"
             y="30"
-            width="280"
-            height="220"
+            width="260"
+            height="210"
             fill="rgba(11,18,32,0.6)"
             stroke={gridStroke}
             strokeWidth="1"
             rx="6"
           />
           {/* Quadrant dividers */}
-          <line x1="180" y1="30" x2="180" y2="250" stroke={gridStroke} strokeWidth="1" />
-          <line x1="40" y1="140" x2="320" y2="140" stroke={gridStroke} strokeWidth="1" />
+          <line x1="190" y1="30" x2="190" y2="240" stroke={gridStroke} strokeWidth="1" />
+          <line x1="60" y1="135" x2="320" y2="135" stroke={gridStroke} strokeWidth="1" />
 
-          {/* Quadrant labels */}
-          <text x="110" y="90" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
-            Organización
+          {/* X axis: Madurez organizacional (− left, + right) below the box */}
+          <text x="68" y="258" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={labelFill} textAnchor="start">
+            −
           </text>
-          <text x="110" y="104" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
-            IA-lista
+          <text x="190" y="258" fontSize="10" fontFamily="DM Sans, sans-serif" fontWeight="600" fill={labelFill} textAnchor="middle">
+            Madurez organizacional
           </text>
-
-          <text x="250" y="90" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
-            Inversión sin
-          </text>
-          <text x="250" y="104" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
-            retorno aún
+          <text x="312" y="258" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={labelFill} textAnchor="end">
+            +
           </text>
 
-          <text x="110" y="200" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
+          {/* Y axis: Habilidades del equipo (− bottom, + top) to the left of the box */}
+          <text x="50" y="38" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={labelFill} textAnchor="middle">
+            +
+          </text>
+          <text x="50" y="236" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={labelFill} textAnchor="middle">
+            −
+          </text>
+          <text
+            x="22"
+            y="135"
+            fontSize="10"
+            fontFamily="DM Sans, sans-serif"
+            fontWeight="600"
+            fill={labelFill}
+            textAnchor="middle"
+            transform="rotate(-90 22 135)"
+          >
+            Habilidades del equipo
+          </text>
+
+          {/* Quadrant labels — aligned with new axis orientation */}
+          {/* Top-left: − madurez, + habilidades → Talento atrapado */}
+          <text x="125" y="78" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
             Talento
           </text>
-          <text x="110" y="214" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
+          <text x="125" y="92" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
             atrapado
           </text>
 
-          <text x="250" y="200" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
+          {/* Top-right: + madurez, + habilidades → Organización IA-lista */}
+          <text x="255" y="78" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
+            Organización
+          </text>
+          <text x="255" y="92" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
+            IA-lista
+          </text>
+
+          {/* Bottom-left: − madurez, − habilidades → Punto de partida */}
+          <text x="125" y="183" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
             Punto de
           </text>
-          <text x="250" y="214" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
+          <text x="125" y="197" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
             partida
           </text>
 
-          {/* Company position dot — illustrative, in "Talento atrapado" */}
-          <circle cx="145" cy="185" r="8" fill={accent} fillOpacity="0.25" />
-          <circle cx="145" cy="185" r="4.5" fill={accent} stroke="#04080F" strokeWidth="1.5" />
-          <text x="145" y="170" fontSize="9" fontFamily="DM Sans, sans-serif" fontWeight="600" fill={accent} textAnchor="middle">
+          {/* Bottom-right: + madurez, − habilidades → Inversión sin retorno aún */}
+          <text x="255" y="183" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
+            Inversión sin
+          </text>
+          <text x="255" y="197" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="700" fill={titleFill} textAnchor="middle">
+            retorno aún
+          </text>
+
+          {/* Company position dot — illustrative, in "Talento atrapado" (top-left) */}
+          <circle cx="150" cy="115" r="8" fill={accent} fillOpacity="0.25" />
+          <circle cx="150" cy="115" r="4.5" fill={accent} stroke="#04080F" strokeWidth="1.5" />
+          <text x="150" y="55" fontSize="9" fontFamily="DM Sans, sans-serif" fontWeight="600" fill={accent} textAnchor="middle">
             tu empresa
           </text>
+          <line x1="150" y1="58" x2="150" y2="108" stroke={accent} strokeWidth="0.8" strokeDasharray="2 2" opacity="0.6" />
         </svg>
       </div>
     </div>
