@@ -422,7 +422,11 @@ export default function DiagnosticoPage() {
       });
       if (submitError) throw submitError;
 
-      toast({ title: '¡Diagnóstico guardado!', description: 'Tus resultados han sido almacenados.' });
+      toast({
+        title: 'Enviamos el detalle de tu diagnóstico al correo que ingresaste',
+        description: 'Revisa tu bandeja de entrada — si no lo ves, revisa también la carpeta de spam.\n\nTen en cuenta que este diagnóstico no quedó guardado en la plataforma. Para guardar tu historial, comparar resultados en el tiempo y acceder al Panel de Alineación con tu equipo, crea una cuenta gratuita o inicia sesión.',
+        duration: 8000,
+      });
 
       setPhase('resultado');
     } catch (err) {
