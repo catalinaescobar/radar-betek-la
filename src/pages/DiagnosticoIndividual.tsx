@@ -1160,8 +1160,8 @@ export default function DiagnosticoIndividualPage() {
 
         {/* ─── 2. RADAR DE LAS 4 DIMENSIONES ─── */}
         <div className="bg-card rounded-xl border border-border p-6">
-          <h2 className="font-heading text-lg font-bold text-foreground mb-1">Tu radar de AI Fluency</h2>
-          <p className="text-sm text-muted-foreground mb-4">Scores individuales por competencia</p>
+          <h2 className="font-heading text-lg font-bold text-foreground mb-1">Tu radar de Competencias en IA</h2>
+          <p className="text-sm text-muted-foreground mb-4">Puntuación por competencia</p>
           <RadarChartInd data={radarData} />
           {/* Dimension scores list */}
           <div className="grid grid-cols-2 gap-3 mt-4">
