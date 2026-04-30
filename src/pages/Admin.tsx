@@ -64,6 +64,8 @@ export default function AdminPage() {
   const [sortKey, setSortKey] = useState<SortKey>('created_at');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [error, setError] = useState<string | null>(null);
+  const [leads, setLeads] = useState<LeadRow[]>([]);
+  const [leadsSearch, setLeadsSearch] = useState('');
 
   useEffect(() => {
     let mounted = true;
