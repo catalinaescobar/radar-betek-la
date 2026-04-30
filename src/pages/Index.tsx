@@ -320,16 +320,15 @@ export default function Index() {
             {/* Card 1 — Gratuito */}
             <div className="rounded-xl p-6 border border-border bg-card flex flex-col">
               <h3 className="font-heading text-xl font-bold text-foreground mb-1">Gratuito</h3>
-              <p className="text-xs text-muted-foreground mb-5">Para personas y organizaciones</p>
+              <p className="text-xs text-muted-foreground mb-5">Para cualquier persona u organización</p>
               <ul className="space-y-2 mb-6 flex-1 text-sm text-foreground/85">
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Diagnóstico organizacional completo (6 dimensiones), ilimitados</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Hasta 100 colaboradores vinculados con el diagnóstico individual</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Panel de Alineación Org-Equipo</li>
                 <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Resultados por correo</li>
-                <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5">✓</span> Sin tarjeta, sin registro obligatorio</li>
               </ul>
               <div className="text-accent font-extrabold text-2xl mb-4">Gratis, siempre</div>
-              <Button variant="outline" className="w-full" onClick={() => navigate('/diagnostico-individual')}>
+              <Button className="w-full" onClick={() => navigate('/diagnostico-individual')}>
                 Hacer mi diagnóstico_
               </Button>
             </div>
