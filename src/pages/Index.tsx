@@ -431,12 +431,12 @@ export default function Index() {
       <section className="px-6 py-16 md:py-20 bg-[hsl(260,97%,17%)] relative overflow-hidden bg-stars">
         <div className="max-w-2xl mx-auto text-center relative z-10">
           <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-white mb-4">
-            ¿Listo para saber si su organización está preparada para la IA?
+            ¿Listo para saber si tu organización está preparada para la IA?
           </h2>
           <p className="text-white/70 mb-8">
             El diagnóstico toma 10 minutos.
             <br />
-            El resultado puede cambiar cómo invierte en formación.
+            El resultado puede cambiar cómo inviertes en formación.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Button size="lg" onClick={() => navigate('/diagnostico')} className="px-8">
