@@ -6,8 +6,18 @@ import { UserMenu } from '@/components/UserMenu';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
+
+interface LeadRow {
+  id: string;
+  nombre: string;
+  email: string;
+  score: number | null;
+  nivel: string | null;
+  created_at: string;
+}
 
 interface EmpresaRow {
   id: string;
