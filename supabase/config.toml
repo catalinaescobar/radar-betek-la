@@ -15,3 +15,5 @@ project_id = "psdqvxhrkcltbrjmifap"
     verify_jwt = false
   [functions.chat-betek]
     verify_jwt = false
+  [functions.chatbot-betek]
+    verify_jwt = false

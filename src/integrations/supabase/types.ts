@@ -328,6 +328,30 @@ export type Database = {
           },
         ]
       }
+      leads_chatbot: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          nombre: string
+          resumen: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          nombre: string
+          resumen?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          nombre?: string
+          resumen?: string | null
+        }
+        Relationships: []
+      }
       leads_individuales: {
         Row: {
           created_at: string
