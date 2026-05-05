@@ -27,6 +27,7 @@ interface EmpresaRow {
   created_at: string;
   registrado_por_nombre: string | null;
   registrado_por_email: string | null;
+  tiene_cuenta: boolean;
   colaboradores_count: number;
   diagnosticos_ind_count: number;
 }
@@ -43,8 +44,7 @@ type SortKey =
 
 type EstadoFilter = 'todas' | 'con_cuenta' | 'sin_cuenta';
 
-const tieneCuenta = (r: EmpresaRow): boolean =>
-  Boolean((r.registrado_por_email && r.registrado_por_email.trim()) || (r.registrado_por_nombre && r.registrado_por_nombre.trim()));
+const tieneCuenta = (r: EmpresaRow): boolean => Boolean(r.tiene_cuenta);
 
 function formatDate(iso: string): string {
   const d = new Date(iso);
