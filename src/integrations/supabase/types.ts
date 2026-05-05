@@ -593,6 +593,7 @@ export type Database = {
           registrado_por_nombre: string
           sector: string
           tamano: string
+          tiene_cuenta: boolean
         }[]
       }
       assign_admin_empresa_role: { Args: never; Returns: undefined }
