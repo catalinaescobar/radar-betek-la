@@ -45,7 +45,16 @@ interface Invitacion {
 
 function findCompletedDiag(inv: Invitacion, diagInds: DiagnosticoInd[]): DiagnosticoInd | undefined {
   const invEmail = (inv.email || '').toLowerCase().trim();
-  if (invEmail && !invEmail.endsWith('@diagnostico-publico.local')) {
+  if (invEmail.endsWith('@diagnostico-publico.local')) {
+    // Anonymous public-link invitations encode the diagnostic id in the email: anonimo+<UUID>@...
+    const m = invEmail.match(/^anonimo\+([0-9a-f-]+)@/);
+    if (m) {
+      const byId = diagInds.find(d => d.completado_en && d.id === m[1]);
+      if (byId) return byId;
+    }
+    return undefined;
+  }
+  if (invEmail) {
     const byEmail = diagInds.find(d => d.completado_en && (d.email || '').toLowerCase().trim() === invEmail);
     if (byEmail) return byEmail;
   }
