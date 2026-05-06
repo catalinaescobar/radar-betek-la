@@ -28,7 +28,15 @@ interface DiagInd {
 
 function findCompletedDiag(inv: Invitacion, diagInds: DiagInd[]): DiagInd | undefined {
   const invEmail = (inv.email || '').toLowerCase().trim();
-  if (invEmail && !invEmail.endsWith('@diagnostico-publico.local')) {
+  if (invEmail.endsWith('@diagnostico-publico.local')) {
+    const m = invEmail.match(/^anonimo\+([0-9a-f-]+)@/);
+    if (m) {
+      const byId = diagInds.find(d => d.completado_en && d.id === m[1]);
+      if (byId) return byId;
+    }
+    return undefined;
+  }
+  if (invEmail) {
     return diagInds.find(d => d.completado_en && (d.email || '').toLowerCase().trim() === invEmail);
   }
   return undefined;
@@ -93,8 +101,6 @@ export default function GestionarEquipoPage() {
   useEffect(() => { fetchData(); }, [fetchData]);
 
   const plan = getPlan(planSlug);
-  // Only count COMPLETED diagnostics (with completado_en set)
-  const completedCount = diagInds.filter(d => d.completado_en).length;
   const shareableLink = `${window.location.origin}/diagnostico-individual?token=${empresaId}`;
   const areas = useMemo(() => Array.from(new Set(invitaciones.map(i => i.area).filter(Boolean) as string[])).sort(), [invitaciones]);
 
@@ -136,6 +142,8 @@ export default function GestionarEquipoPage() {
 
     return [...fromInv, ...orphans];
   }, [invitaciones, diagInds]);
+
+  const completedCount = enriched.filter(e => e.estado.label === 'Completado').length;
 
   const filtered = useMemo(() => enriched.filter(e => {
     // Hide old expired (90+ days) unless showExpired is on

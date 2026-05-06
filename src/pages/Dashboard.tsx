@@ -45,7 +45,16 @@ interface Invitacion {
 
 function findCompletedDiag(inv: Invitacion, diagInds: DiagnosticoInd[]): DiagnosticoInd | undefined {
   const invEmail = (inv.email || '').toLowerCase().trim();
-  if (invEmail && !invEmail.endsWith('@diagnostico-publico.local')) {
+  if (invEmail.endsWith('@diagnostico-publico.local')) {
+    // Anonymous public-link invitations encode the diagnostic id in the email: anonimo+<UUID>@...
+    const m = invEmail.match(/^anonimo\+([0-9a-f-]+)@/);
+    if (m) {
+      const byId = diagInds.find(d => d.completado_en && d.id === m[1]);
+      if (byId) return byId;
+    }
+    return undefined;
+  }
+  if (invEmail) {
     const byEmail = diagInds.find(d => d.completado_en && (d.email || '').toLowerCase().trim() === invEmail);
     if (byEmail) return byEmail;
   }
@@ -177,7 +186,6 @@ export default function DashboardPage() {
   const lastDiag = diagnosticos[0];
   const lastScores = lastDiag?.scores as Record<string, number> | undefined;
   const completedDiagInds = diagInds.filter(d => d.completado_en);
-  const indCount = completedDiagInds.length;
   const shareableLink = perfil?.empresa_id ? `${window.location.origin}/diagnostico-individual?token=${perfil.empresa_id}` : '';
 
   const evolutionData = diagnosticos.length > 1
@@ -222,6 +230,7 @@ export default function DashboardPage() {
       isOrphan: !d.nombre && (!d.email || String(d.email).endsWith('@diagnostico-publico.local')),
     }));
   const enrichedInvs = [...fromInvs, ...orphans];
+  const indCount = enrichedInvs.filter(e => e.estado.label === 'Completado').length;
   const filteredInvs = enrichedInvs.filter(e => {
     if (search) {
       const q = search.toLowerCase();
