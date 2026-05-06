@@ -133,6 +133,7 @@ export default function AdminPage() {
           case 'estado': return tieneCuenta(r) ? 1 : 0;
           case 'colaboradores_count': return Number(r.colaboradores_count) || 0;
           case 'diagnosticos_ind_count': return Number(r.diagnosticos_ind_count) || 0;
+          case 'diagnosticos_org_count': return Number(r.diagnosticos_org_count) || 0;
         }
       };
       const av = get(a); const bv = get(b);
@@ -145,7 +146,7 @@ export default function AdminPage() {
 
   const toggleSort = (k: SortKey) => {
     if (sortKey === k) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
-    else { setSortKey(k); setSortDir(k === 'created_at' || k === 'colaboradores_count' || k === 'diagnosticos_ind_count' ? 'desc' : 'asc'); }
+    else { setSortKey(k); setSortDir(k === 'created_at' || k === 'colaboradores_count' || k === 'diagnosticos_ind_count' || k === 'diagnosticos_org_count' ? 'desc' : 'asc'); }
   };
 
   const SortIcon = ({ k }: { k: SortKey }) => {
