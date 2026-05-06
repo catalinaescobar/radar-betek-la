@@ -186,7 +186,6 @@ export default function DashboardPage() {
   const lastDiag = diagnosticos[0];
   const lastScores = lastDiag?.scores as Record<string, number> | undefined;
   const completedDiagInds = diagInds.filter(d => d.completado_en);
-  const indCount = completedDiagInds.length;
   const shareableLink = perfil?.empresa_id ? `${window.location.origin}/diagnostico-individual?token=${perfil.empresa_id}` : '';
 
   const evolutionData = diagnosticos.length > 1
