@@ -35,6 +35,7 @@ interface DiagnosticoOrg {
 interface DiagnosticoInd {
   id: string; scores: Record<string, number> | null; perfil_id: string | null;
   area: string | null; created_at: string; completado_en: string | null;
+  nombre?: string | null; email?: string | null;
 }
 
 interface Invitacion {
@@ -42,8 +43,18 @@ interface Invitacion {
   cargo: string | null; token: string; usada: boolean | null; created_at: string; expira_en: string | null;
 }
 
-function getEstadoColaborador(inv: Invitacion) {
-  if (inv.usada) return { label: 'Completado', icon: '✅', color: 'text-success' };
+function findCompletedDiag(inv: Invitacion, diagInds: DiagnosticoInd[]): DiagnosticoInd | undefined {
+  const invEmail = (inv.email || '').toLowerCase().trim();
+  if (invEmail && !invEmail.endsWith('@diagnostico-publico.local')) {
+    const byEmail = diagInds.find(d => d.completado_en && (d.email || '').toLowerCase().trim() === invEmail);
+    if (byEmail) return byEmail;
+  }
+  return undefined;
+}
+
+function getEstadoColaborador(inv: Invitacion, diagInds: DiagnosticoInd[]) {
+  const completed = findCompletedDiag(inv, diagInds);
+  if (completed || inv.usada) return { label: 'Completado', icon: '✅', color: 'text-success' };
   const age = Date.now() - new Date(inv.created_at).getTime();
   if (age > 3600000) return { label: 'Pendiente', icon: '⏳', color: 'text-warning' };
   return { label: 'Pendiente', icon: '⏳', color: 'text-muted-foreground' };
