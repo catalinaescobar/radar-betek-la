@@ -32,6 +32,7 @@ interface EmpresaRow {
   tiene_cuenta: boolean;
   colaboradores_count: number;
   diagnosticos_ind_count: number;
+  diagnosticos_org_count: number;
 }
 
 type SortKey =
