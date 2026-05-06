@@ -143,6 +143,8 @@ export default function GestionarEquipoPage() {
     return [...fromInv, ...orphans];
   }, [invitaciones, diagInds]);
 
+  const completedCount = enriched.filter(e => e.estado.label === 'Completado').length;
+
   const filtered = useMemo(() => enriched.filter(e => {
     // Hide old expired (90+ days) unless showExpired is on
     if (e.estado.label === 'Expirada' && !showExpired) {
