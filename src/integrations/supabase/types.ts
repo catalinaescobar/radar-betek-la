@@ -591,6 +591,7 @@ export type Database = {
           nombre: string
           registrado_por_email: string
           registrado_por_nombre: string
+          registrado_por_whatsapp: string
           sector: string
           tamano: string
           tiene_cuenta: boolean
