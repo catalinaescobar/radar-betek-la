@@ -587,6 +587,7 @@ export type Database = {
           colaboradores_count: number
           created_at: string
           diagnosticos_ind_count: number
+          diagnosticos_org_count: number
           id: string
           nombre: string
           registrado_por_email: string
