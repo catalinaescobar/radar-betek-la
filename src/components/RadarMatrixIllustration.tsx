@@ -66,7 +66,7 @@ export function RadarMatrixIllustration() {
           <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">
             Radar Organizacional
           </p>
-          <svg viewBox="0 0 220 220" className="w-full max-w-[260px] h-auto">
+          <svg viewBox="-30 0 280 220" className="w-full max-w-[280px] h-auto overflow-visible">
             {/* Grid rings */}
             {[0.33, 0.66, 1].map((s, i) => (
               <polygon
@@ -133,7 +133,7 @@ export function RadarMatrixIllustration() {
           <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">
             Radar del Equipo (promedio)
           </p>
-          <svg viewBox="0 0 220 220" className="w-full max-w-[260px] h-auto">
+          <svg viewBox="-30 0 280 220" className="w-full max-w-[280px] h-auto overflow-visible">
             {[0.33, 0.66, 1].map((s, i) => (
               <polygon
                 key={i}
