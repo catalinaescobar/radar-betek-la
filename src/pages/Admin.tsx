@@ -43,7 +43,8 @@ type SortKey =
   | 'created_at'
   | 'estado'
   | 'colaboradores_count'
-  | 'diagnosticos_ind_count';
+  | 'diagnosticos_ind_count'
+  | 'diagnosticos_org_count';
 
 type EstadoFilter = 'todas' | 'con_cuenta' | 'sin_cuenta';
 
