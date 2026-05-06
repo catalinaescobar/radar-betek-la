@@ -144,7 +144,7 @@ export function ChatBubble() {
         <button
           onClick={() => setOpen(true)}
           aria-label="Abrir chat de ayuda"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 pl-4 pr-5 py-3 rounded-full shadow-2xl text-white text-sm font-medium transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="fixed bottom-24 right-5 z-50 flex items-center gap-2 pl-4 pr-5 py-3 rounded-full shadow-2xl text-white text-sm font-medium transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary"
           style={{ backgroundColor: '#6C46EB', fontFamily: 'DM Sans, sans-serif' }}
         >
           <MessageCircle className="h-5 w-5" />
