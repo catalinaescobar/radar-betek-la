@@ -27,6 +27,7 @@ interface EmpresaRow {
   created_at: string;
   registrado_por_nombre: string | null;
   registrado_por_email: string | null;
+  registrado_por_whatsapp: string | null;
   tiene_cuenta: boolean;
   colaboradores_count: number;
   diagnosticos_ind_count: number;
@@ -269,6 +270,9 @@ export default function AdminPage() {
                     <div className="flex flex-col">
                       <span className="text-sm">{r.registrado_por_nombre || '—'}</span>
                       <span className="text-xs text-muted-foreground">{r.registrado_por_email || '—'}</span>
+                      {r.registrado_por_whatsapp && (
+                        <span className="text-xs text-muted-foreground">{r.registrado_por_whatsapp}</span>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell className="text-sm">{r.sector || '—'}</TableCell>
