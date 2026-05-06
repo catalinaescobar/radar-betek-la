@@ -230,6 +230,7 @@ export default function DashboardPage() {
       isOrphan: !d.nombre && (!d.email || String(d.email).endsWith('@diagnostico-publico.local')),
     }));
   const enrichedInvs = [...fromInvs, ...orphans];
+  const indCount = enrichedInvs.filter(e => e.estado.label === 'Completado').length;
   const filteredInvs = enrichedInvs.filter(e => {
     if (search) {
       const q = search.toLowerCase();
