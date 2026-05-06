@@ -275,9 +275,21 @@ export default function AdminPage() {
                 <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('tamano')}>Tamaño<SortIcon k="tamano" /></TableHead>
                 <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('created_at')}>Fecha de registro<SortIcon k="created_at" /></TableHead>
                 <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('estado')}>Estado<SortIcon k="estado" /></TableHead>
-                <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('colaboradores_count')}>Colaboradores<SortIcon k="colaboradores_count" /></TableHead>
-                <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('diagnosticos_ind_count')}>Diagnósticos<SortIcon k="diagnosticos_ind_count" /></TableHead>
+                <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('colaboradores_count')}>
+                  Colaboradores vinculados<InfoTip text="Número de personas que usaron el link de invitación para vincularse a esta empresa" /><SortIcon k="colaboradores_count" />
+                </TableHead>
+                <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('diagnosticos_ind_count')}>
+                  Diagnósticos individuales completados<InfoTip text="Número de diagnósticos individuales (12 preguntas) completados por colaboradores de esta empresa" /><SortIcon k="diagnosticos_ind_count" />
+                </TableHead>
+                <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('diagnosticos_org_count')}>
+                  Diagnósticos organizacionales<InfoTip text="Número de veces que se ha completado el diagnóstico organizacional (6 dimensiones) para esta empresa" /><SortIcon k="diagnosticos_org_count" />
+                </TableHead>
               </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={9} className="text-center py-12 text-muted-foreground text-sm">
             </TableHeader>
             <TableBody>
               {filtered.length === 0 ? (
