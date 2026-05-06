@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
+import { AppFooter } from '@/components/AppFooter';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { safeErrorMessage, logError } from '@/lib/safe-error';
@@ -446,6 +447,8 @@ export default function GestionarEquipoPage() {
           })()}
         </DialogContent>
       </Dialog>
+      <AppFooter />
+
     </div>
   );
 }

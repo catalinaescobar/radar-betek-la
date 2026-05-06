@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AppFooter } from '@/components/AppFooter';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { safeErrorMessage, logError } from '@/lib/safe-error';
@@ -125,6 +126,8 @@ export default function ConfiguracionEmpresaPage() {
           </Button>
         </div>
       </main>
+      <AppFooter />
+
     </div>
   );
 }

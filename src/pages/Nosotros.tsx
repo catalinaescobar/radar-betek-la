@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { AppFooter } from '@/components/AppFooter';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
 import { UserMenu } from '@/components/UserMenu';
@@ -245,6 +246,8 @@ export default function NosotrosPage() {
           </div>
         </div>
       </section>
+      <AppFooter />
+
     </div>
   );
 }

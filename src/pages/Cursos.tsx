@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { AppFooter } from '@/components/AppFooter';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/Logo';
@@ -328,6 +329,8 @@ export default function CursosPage() {
           </div>
         </SheetContent>
       </Sheet>
+      <AppFooter />
+
     </div>
   );
 }
