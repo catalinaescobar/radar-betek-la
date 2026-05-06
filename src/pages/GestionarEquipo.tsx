@@ -23,14 +23,21 @@ interface Invitacion {
 interface DiagInd {
   id: string; scores: Record<string, any> | null; perfil_id: string | null; area: string | null;
   created_at: string; empresa_id: string | null; completado_en: string | null;
+  nombre?: string | null; email?: string | null;
+}
+
+function findCompletedDiag(inv: Invitacion, diagInds: DiagInd[]): DiagInd | undefined {
+  const invEmail = (inv.email || '').toLowerCase().trim();
+  if (invEmail && !invEmail.endsWith('@diagnostico-publico.local')) {
+    return diagInds.find(d => d.completado_en && (d.email || '').toLowerCase().trim() === invEmail);
+  }
+  return undefined;
 }
 
 function getEstado(inv: Invitacion, diagInds: DiagInd[]) {
-  if (inv.usada) {
-    const matchedDiag = diagInds.find(d => d.completado_en);
-    if (matchedDiag) return { label: 'Completado', icon: '✅', color: 'text-success', date: matchedDiag.completado_en };
-    return { label: 'En progreso', icon: '🔄', color: 'text-primary', date: null };
-  }
+  const matchedDiag = findCompletedDiag(inv, diagInds);
+  if (matchedDiag) return { label: 'Completado', icon: '✅', color: 'text-success', date: matchedDiag.completado_en };
+  if (inv.usada) return { label: 'Completado', icon: '✅', color: 'text-success', date: inv.created_at };
   if (inv.expira_en && new Date(inv.expira_en) < new Date()) {
     return { label: 'Expirada', icon: '⏰', color: '', date: inv.expira_en };
   }
@@ -92,9 +99,11 @@ export default function GestionarEquipoPage() {
   const areas = useMemo(() => Array.from(new Set(invitaciones.map(i => i.area).filter(Boolean) as string[])).sort(), [invitaciones]);
 
   const enriched = useMemo(() => {
+    const matchedDiagIds = new Set<string>();
     const fromInv = invitaciones.map(inv => {
       const estado = getEstado(inv, diagInds);
-      const match = diagInds.find(d => d.completado_en && d.area === inv.area);
+      const match = findCompletedDiag(inv, diagInds);
+      if (match) matchedDiagIds.add(match.id);
       return {
         ...inv,
         estado,
@@ -106,11 +115,8 @@ export default function GestionarEquipoPage() {
     });
 
     // Diagnósticos completados sin invitación asociada (link público sin identidad)
-    const matchedAreas = new Set(
-      invitaciones.filter(i => i.usada).map(i => i.area).filter(Boolean) as string[]
-    );
     const orphans = diagInds
-      .filter(d => d.completado_en && !matchedAreas.has(d.area || ''))
+      .filter(d => d.completado_en && !matchedDiagIds.has(d.id))
       .map((d: any) => ({
         id: `orphan-${d.id}`,
         email: d.email || '—',
@@ -125,7 +131,7 @@ export default function GestionarEquipoPage() {
         score: (d.scores as any)?.overall as number | undefined,
         scoresFull: (d.scores as Record<string, any> | null) ?? null,
         completadoEn: d.completado_en,
-        isOrphan: !d.nombre && !d.email,
+        isOrphan: !d.nombre && (!d.email || String(d.email).endsWith('@diagnostico-publico.local')),
       }));
 
     return [...fromInv, ...orphans];

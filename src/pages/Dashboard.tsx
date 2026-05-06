@@ -35,6 +35,7 @@ interface DiagnosticoOrg {
 interface DiagnosticoInd {
   id: string; scores: Record<string, number> | null; perfil_id: string | null;
   area: string | null; created_at: string; completado_en: string | null;
+  nombre?: string | null; email?: string | null;
 }
 
 interface Invitacion {
@@ -42,8 +43,18 @@ interface Invitacion {
   cargo: string | null; token: string; usada: boolean | null; created_at: string; expira_en: string | null;
 }
 
-function getEstadoColaborador(inv: Invitacion) {
-  if (inv.usada) return { label: 'Completado', icon: '✅', color: 'text-success' };
+function findCompletedDiag(inv: Invitacion, diagInds: DiagnosticoInd[]): DiagnosticoInd | undefined {
+  const invEmail = (inv.email || '').toLowerCase().trim();
+  if (invEmail && !invEmail.endsWith('@diagnostico-publico.local')) {
+    const byEmail = diagInds.find(d => d.completado_en && (d.email || '').toLowerCase().trim() === invEmail);
+    if (byEmail) return byEmail;
+  }
+  return undefined;
+}
+
+function getEstadoColaborador(inv: Invitacion, diagInds: DiagnosticoInd[]) {
+  const completed = findCompletedDiag(inv, diagInds);
+  if (completed || inv.usada) return { label: 'Completado', icon: '✅', color: 'text-success' };
   const age = Date.now() - new Date(inv.created_at).getTime();
   if (age > 3600000) return { label: 'Pendiente', icon: '⏳', color: 'text-warning' };
   return { label: 'Pendiente', icon: '⏳', color: 'text-muted-foreground' };
@@ -165,7 +176,8 @@ export default function DashboardPage() {
   const plan = getPlan(empresa?.plan || 'free');
   const lastDiag = diagnosticos[0];
   const lastScores = lastDiag?.scores as Record<string, number> | undefined;
-  const indCount = diagInds.length;
+  const completedDiagInds = diagInds.filter(d => d.completado_en);
+  const indCount = completedDiagInds.length;
   const shareableLink = perfil?.empresa_id ? `${window.location.origin}/diagnostico-individual?token=${perfil.empresa_id}` : '';
 
   const evolutionData = diagnosticos.length > 1
@@ -177,9 +189,11 @@ export default function DashboardPage() {
 
   // Team tab data
   const areas = Array.from(new Set(invitaciones.map(i => i.area).filter(Boolean) as string[])).sort();
+  const matchedDiagIds = new Set<string>();
   const fromInvs = invitaciones.map(inv => {
-    const estado = getEstadoColaborador(inv);
-    const match = diagInds.find(d => d.completado_en && d.area === inv.area && inv.usada);
+    const estado = getEstadoColaborador(inv, diagInds);
+    const match = findCompletedDiag(inv, diagInds);
+    if (match) matchedDiagIds.add(match.id);
     const fecha = match?.completado_en ?? inv.created_at;
     return {
       ...inv,
@@ -190,11 +204,8 @@ export default function DashboardPage() {
     };
   });
   // Diagnósticos completados sin invitación asociada (link público sin identidad)
-  const matchedAreas = new Set(
-    invitaciones.filter(i => i.usada).map(i => i.area).filter(Boolean) as string[]
-  );
   const orphans = diagInds
-    .filter(d => d.completado_en && !matchedAreas.has(d.area || ''))
+    .filter(d => d.completado_en && !matchedDiagIds.has(d.id))
     .map((d: any) => ({
       id: `orphan-${d.id}`,
       email: d.email || '—',
@@ -208,7 +219,7 @@ export default function DashboardPage() {
       estado: { label: 'Completado', icon: '✅', color: 'text-success' },
       score: (d.scores as any)?.overall as number | undefined,
       fecha: d.completado_en as string,
-      isOrphan: !d.nombre && !d.email,
+      isOrphan: !d.nombre && (!d.email || String(d.email).endsWith('@diagnostico-publico.local')),
     }));
   const enrichedInvs = [...fromInvs, ...orphans];
   const filteredInvs = enrichedInvs.filter(e => {
