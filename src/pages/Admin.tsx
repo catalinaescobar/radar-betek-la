@@ -27,6 +27,7 @@ interface EmpresaRow {
   created_at: string;
   registrado_por_nombre: string | null;
   registrado_por_email: string | null;
+  registrado_por_whatsapp: string | null;
   tiene_cuenta: boolean;
   colaboradores_count: number;
   diagnosticos_ind_count: number;
