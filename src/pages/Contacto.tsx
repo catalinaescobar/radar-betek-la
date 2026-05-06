@@ -82,58 +82,46 @@ export default function ContactoPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-6 md:p-8 space-y-6">
-          <div className="flex items-start gap-4">
-            <div className="rounded-full bg-primary/10 p-2.5 mt-0.5">
-              <User className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-1">Gerente</div>
-              <div className="text-foreground font-medium">Ingrid Espitia</div>
-            </div>
-          </div>
+        <div className="grid md:grid-cols-2 gap-6">
+          {[
+            { nombre: 'Ingrid Espitia', titulo: 'Gerente', email: 'ingrid.espitia@betek.la' },
+            { nombre: 'Catalina Escobar Bravo', titulo: 'CoFundadora de Makaia y de BeTek', email: 'catalina.escobar@betek.la' },
+          ].map((p) => (
+            <div key={p.email} className="rounded-xl border border-border bg-card p-6 md:p-8 flex flex-col">
+              <div className="rounded-full bg-primary/10 p-2.5 w-fit mb-4">
+                <User className="h-5 w-5 text-primary" />
+              </div>
+              <div className="text-foreground font-semibold text-lg">{p.nombre}</div>
+              <div className="text-muted-foreground text-sm mb-5">{p.titulo}</div>
 
-          <div className="flex items-start gap-4">
-            <div className="rounded-full bg-primary/10 p-2.5 mt-0.5">
-              <Mail className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-1">Correo</div>
-              <a href="mailto:ingrid.espitia@betek.la" className="text-primary hover:underline">
-                ingrid.espitia@betek.la
-              </a>
-            </div>
-          </div>
+              <div className="flex items-center gap-2 mb-5">
+                <Mail className="h-4 w-4 text-primary shrink-0" />
+                <a href={`mailto:${p.email}`} className="text-primary hover:underline text-sm break-all">
+                  {p.email}
+                </a>
+              </div>
 
-          <div className="flex items-start gap-4">
-            <div className="rounded-full bg-primary/10 p-2.5 mt-0.5">
-              <MessageCircle className="h-5 w-5 text-primary" />
-            </div>
-            <div className="flex-1">
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-2">WhatsApp</div>
-              <Button onClick={() => window.open(WA_URL, '_blank')}>
+              <Button className="mt-auto w-full" onClick={() => window.open(WA_URL, '_blank')}>
+                <MessageCircle className="h-4 w-4 mr-2" />
                 Escribir por WhatsApp_
               </Button>
             </div>
-          </div>
+          ))}
+        </div>
 
-          <div className="flex items-start gap-4">
-            <div className="rounded-full bg-primary/10 p-2.5 mt-0.5">
-              <MapPin className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-1">Dirección</div>
-              <p className="text-foreground/90 leading-relaxed">{ADDRESS}</p>
-              <a
-                href={MAPS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline text-sm inline-block mt-1"
-              >
-                Ver en Google Maps →
-              </a>
-            </div>
+        <div className="mt-10 text-center">
+          <div className="inline-flex items-center justify-center rounded-full bg-primary/10 p-2.5 mb-3">
+            <MapPin className="h-5 w-5 text-primary" />
           </div>
+          <p className="text-foreground/90 leading-relaxed max-w-xl mx-auto">{ADDRESS}</p>
+          <a
+            href={MAPS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline text-sm inline-block mt-2"
+          >
+            Ver en Google Maps →
+          </a>
         </div>
       </main>
 
