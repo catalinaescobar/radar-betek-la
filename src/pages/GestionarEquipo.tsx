@@ -23,14 +23,21 @@ interface Invitacion {
 interface DiagInd {
   id: string; scores: Record<string, any> | null; perfil_id: string | null; area: string | null;
   created_at: string; empresa_id: string | null; completado_en: string | null;
+  nombre?: string | null; email?: string | null;
+}
+
+function findCompletedDiag(inv: Invitacion, diagInds: DiagInd[]): DiagInd | undefined {
+  const invEmail = (inv.email || '').toLowerCase().trim();
+  if (invEmail && !invEmail.endsWith('@diagnostico-publico.local')) {
+    return diagInds.find(d => d.completado_en && (d.email || '').toLowerCase().trim() === invEmail);
+  }
+  return undefined;
 }
 
 function getEstado(inv: Invitacion, diagInds: DiagInd[]) {
-  if (inv.usada) {
-    const matchedDiag = diagInds.find(d => d.completado_en);
-    if (matchedDiag) return { label: 'Completado', icon: '✅', color: 'text-success', date: matchedDiag.completado_en };
-    return { label: 'En progreso', icon: '🔄', color: 'text-primary', date: null };
-  }
+  const matchedDiag = findCompletedDiag(inv, diagInds);
+  if (matchedDiag) return { label: 'Completado', icon: '✅', color: 'text-success', date: matchedDiag.completado_en };
+  if (inv.usada) return { label: 'Completado', icon: '✅', color: 'text-success', date: inv.created_at };
   if (inv.expira_en && new Date(inv.expira_en) < new Date()) {
     return { label: 'Expirada', icon: '⏰', color: '', date: inv.expira_en };
   }
