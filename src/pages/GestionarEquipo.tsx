@@ -99,9 +99,11 @@ export default function GestionarEquipoPage() {
   const areas = useMemo(() => Array.from(new Set(invitaciones.map(i => i.area).filter(Boolean) as string[])).sort(), [invitaciones]);
 
   const enriched = useMemo(() => {
+    const matchedDiagIds = new Set<string>();
     const fromInv = invitaciones.map(inv => {
       const estado = getEstado(inv, diagInds);
-      const match = diagInds.find(d => d.completado_en && d.area === inv.area);
+      const match = findCompletedDiag(inv, diagInds);
+      if (match) matchedDiagIds.add(match.id);
       return {
         ...inv,
         estado,
@@ -113,11 +115,8 @@ export default function GestionarEquipoPage() {
     });
 
     // Diagnósticos completados sin invitación asociada (link público sin identidad)
-    const matchedAreas = new Set(
-      invitaciones.filter(i => i.usada).map(i => i.area).filter(Boolean) as string[]
-    );
     const orphans = diagInds
-      .filter(d => d.completado_en && !matchedAreas.has(d.area || ''))
+      .filter(d => d.completado_en && !matchedDiagIds.has(d.id))
       .map((d: any) => ({
         id: `orphan-${d.id}`,
         email: d.email || '—',
@@ -132,7 +131,7 @@ export default function GestionarEquipoPage() {
         score: (d.scores as any)?.overall as number | undefined,
         scoresFull: (d.scores as Record<string, any> | null) ?? null,
         completadoEn: d.completado_en,
-        isOrphan: !d.nombre && !d.email,
+        isOrphan: !d.nombre && (!d.email || String(d.email).endsWith('@diagnostico-publico.local')),
       }));
 
     return [...fromInv, ...orphans];
