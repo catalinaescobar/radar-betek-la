@@ -24,7 +24,7 @@ export const PLANES: Record<string, Plan> = {
     precio_cop_anual: 0,
     precio_cop_mes_anual: 0,
     diagnosticos_org: Infinity,
-    diagnosticos_ind: 10,
+    diagnosticos_ind: 100,
     dashboard: 'basico',
     benchmarking: false,
     reportes_exportables: false,
