@@ -101,8 +101,6 @@ export default function GestionarEquipoPage() {
   useEffect(() => { fetchData(); }, [fetchData]);
 
   const plan = getPlan(planSlug);
-  // Only count COMPLETED diagnostics (with completado_en set)
-  const completedCount = diagInds.filter(d => d.completado_en).length;
   const shareableLink = `${window.location.origin}/diagnostico-individual?token=${empresaId}`;
   const areas = useMemo(() => Array.from(new Set(invitaciones.map(i => i.area).filter(Boolean) as string[])).sort(), [invitaciones]);
 
