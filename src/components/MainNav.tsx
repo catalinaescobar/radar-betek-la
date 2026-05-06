@@ -7,7 +7,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 interface MainNavProps {
-  active?: 'nosotros' | 'cursos' | 'planes' | 'diagnosticos';
+  active?: 'nosotros' | 'cursos' | 'planes' | 'diagnosticos' | 'contacto';
   /** Si true, los enlaces internos al home usan /#planes (cuando no estamos en home) */
   planesHref?: string;
 }
@@ -55,6 +55,9 @@ export function MainNav({ active, planesHref = '#planes' }: MainNavProps) {
       </a>
       <a href={planesHref} className={`${linkBase} ${active === 'planes' ? current : idle}`}>
         Servicios
+      </a>
+      <a href="/contacto" className={`${linkBase} ${active === 'contacto' ? current : idle}`}>
+        Contacto
       </a>
     </nav>
   );

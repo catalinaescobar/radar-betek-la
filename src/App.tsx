@@ -16,6 +16,7 @@ import GestionarEquipoPage from "./pages/GestionarEquipo";
 import PlanesPage from "./pages/Planes";
 import NosotrosPage from "./pages/Nosotros";
 import CursosPage from "./pages/Cursos";
+import ContactoPage from "./pages/Contacto";
 import NuevaContrasenaPage from "./pages/NuevaContrasena";
 import UnsubscribePage from "./pages/Unsubscribe";
 import AdminPage from "./pages/Admin";
@@ -33,6 +34,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/nosotros" element={<NosotrosPage />} />
           <Route path="/cursos" element={<CursosPage />} />
+          <Route path="/contacto" element={<ContactoPage />} />
           <Route path="/diagnostico" element={<DiagnosticoPage />} />
           <Route path="/diagnostico-individual" element={<DiagnosticoIndividualPage />} />
           <Route path="/i/:companyToken" element={<DiagnosticoIndividualPage />} />
