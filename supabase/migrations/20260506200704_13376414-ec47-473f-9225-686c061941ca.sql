@@ -1,0 +1,1 @@
+DELETE FROM public.invitaciones WHERE empresa_id = 'b24e67e1-ce13-415b-8bbe-a62ead7b7194' AND email LIKE 'anonimo+%@diagnostico-publico.local';
