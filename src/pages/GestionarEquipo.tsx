@@ -28,7 +28,15 @@ interface DiagInd {
 
 function findCompletedDiag(inv: Invitacion, diagInds: DiagInd[]): DiagInd | undefined {
   const invEmail = (inv.email || '').toLowerCase().trim();
-  if (invEmail && !invEmail.endsWith('@diagnostico-publico.local')) {
+  if (invEmail.endsWith('@diagnostico-publico.local')) {
+    const m = invEmail.match(/^anonimo\+([0-9a-f-]+)@/);
+    if (m) {
+      const byId = diagInds.find(d => d.completado_en && d.id === m[1]);
+      if (byId) return byId;
+    }
+    return undefined;
+  }
+  if (invEmail) {
     return diagInds.find(d => d.completado_en && (d.email || '').toLowerCase().trim() === invEmail);
   }
   return undefined;
