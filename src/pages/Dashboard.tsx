@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AppFooter } from '@/components/AppFooter';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { RadarChart } from '@/components/RadarChart';
@@ -712,6 +713,8 @@ export default function DashboardPage() {
           onInviteSent={refreshTeamData}
         />
       )}
+      <AppFooter />
+
     </div>
   );
 }

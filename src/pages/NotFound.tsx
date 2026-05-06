@@ -1,4 +1,5 @@
 import { useLocation } from "react-router-dom";
+import { AppFooter } from '@/components/AppFooter';
 import { useEffect } from "react";
 
 const NotFound = () => {
@@ -17,6 +18,8 @@ const NotFound = () => {
           Return to Home
         </a>
       </div>
+      <AppFooter />
+
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AppFooter } from '@/components/AppFooter';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Logo } from '@/components/Logo';
@@ -370,6 +371,8 @@ function LeadsPanel({
           </TableBody>
         </Table>
       </div>
+      <AppFooter />
+
     </div>
   );
 }
