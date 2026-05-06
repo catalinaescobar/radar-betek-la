@@ -8,7 +8,28 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { ArrowUpDown, ArrowUp, ArrowDown, Info } from 'lucide-react';
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
+
+function InfoTip({ text }: { text: string }) {
+  return (
+    <TooltipProvider delayDuration={150}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex items-center justify-center ml-1 align-middle text-muted-foreground hover:text-foreground cursor-help"
+          >
+            <Info className="h-3.5 w-3.5" />
+          </span>
+        </TooltipTrigger>
+        <TooltipContent className="max-w-[240px] text-xs leading-snug">
+          {text}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
 import type { User } from '@supabase/supabase-js';
 
 interface LeadRow {
@@ -32,6 +53,7 @@ interface EmpresaRow {
   tiene_cuenta: boolean;
   colaboradores_count: number;
   diagnosticos_ind_count: number;
+  diagnosticos_org_count: number;
 }
 
 type SortKey =
@@ -42,7 +64,8 @@ type SortKey =
   | 'created_at'
   | 'estado'
   | 'colaboradores_count'
-  | 'diagnosticos_ind_count';
+  | 'diagnosticos_ind_count'
+  | 'diagnosticos_org_count';
 
 type EstadoFilter = 'todas' | 'con_cuenta' | 'sin_cuenta';
 
@@ -131,6 +154,7 @@ export default function AdminPage() {
           case 'estado': return tieneCuenta(r) ? 1 : 0;
           case 'colaboradores_count': return Number(r.colaboradores_count) || 0;
           case 'diagnosticos_ind_count': return Number(r.diagnosticos_ind_count) || 0;
+          case 'diagnosticos_org_count': return Number(r.diagnosticos_org_count) || 0;
         }
       };
       const av = get(a); const bv = get(b);
@@ -143,7 +167,7 @@ export default function AdminPage() {
 
   const toggleSort = (k: SortKey) => {
     if (sortKey === k) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
-    else { setSortKey(k); setSortDir(k === 'created_at' || k === 'colaboradores_count' || k === 'diagnosticos_ind_count' ? 'desc' : 'asc'); }
+    else { setSortKey(k); setSortDir(k === 'created_at' || k === 'colaboradores_count' || k === 'diagnosticos_ind_count' || k === 'diagnosticos_org_count' ? 'desc' : 'asc'); }
   };
 
   const SortIcon = ({ k }: { k: SortKey }) => {
@@ -251,14 +275,21 @@ export default function AdminPage() {
                 <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('tamano')}>Tamaño<SortIcon k="tamano" /></TableHead>
                 <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('created_at')}>Fecha de registro<SortIcon k="created_at" /></TableHead>
                 <TableHead className="cursor-pointer select-none" onClick={() => toggleSort('estado')}>Estado<SortIcon k="estado" /></TableHead>
-                <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('colaboradores_count')}>Colaboradores<SortIcon k="colaboradores_count" /></TableHead>
-                <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('diagnosticos_ind_count')}>Diagnósticos<SortIcon k="diagnosticos_ind_count" /></TableHead>
+                <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('colaboradores_count')}>
+                  Colaboradores vinculados<InfoTip text="Número de personas que usaron el link de invitación para vincularse a esta empresa" /><SortIcon k="colaboradores_count" />
+                </TableHead>
+                <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('diagnosticos_ind_count')}>
+                  Diagnósticos individuales completados<InfoTip text="Número de diagnósticos individuales (12 preguntas) completados por colaboradores de esta empresa" /><SortIcon k="diagnosticos_ind_count" />
+                </TableHead>
+                <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('diagnosticos_org_count')}>
+                  Diagnósticos organizacionales<InfoTip text="Número de veces que se ha completado el diagnóstico organizacional (6 dimensiones) para esta empresa" /><SortIcon k="diagnosticos_org_count" />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-12 text-muted-foreground text-sm">
+                  <TableCell colSpan={9} className="text-center py-12 text-muted-foreground text-sm">
                     {rows.length === 0 ? 'Aún no hay empresas registradas.' : 'No hay empresas que coincidan con los filtros.'}
                   </TableCell>
                 </TableRow>
@@ -292,6 +323,7 @@ export default function AdminPage() {
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{r.colaboradores_count}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.diagnosticos_ind_count}</TableCell>
+                  <TableCell className="text-right tabular-nums">{r.diagnosticos_org_count}</TableCell>
                 </TableRow>
               );})}
             </TableBody>
