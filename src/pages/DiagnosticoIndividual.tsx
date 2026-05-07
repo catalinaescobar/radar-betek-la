@@ -675,7 +675,7 @@ export default function DiagnosticoIndividualPage() {
       } else {
         // Fallback (shouldn't happen now): old behavior
         const saved = await saveToSupabase(respuestas, empresaId);
-        if (saved) {
+        if (saved.ok) {
           setSavedToCompany(true);
           toast({ title: '✅ ¡Diagnóstico guardado!', description: 'Tu resultado ahora está vinculado a tu empresa.' });
         } else {
