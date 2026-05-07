@@ -1,0 +1,143 @@
+import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { useEmailDomainMatch } from '@/hooks/useEmailDomainMatch';
+
+interface EmailDomainMatchBannerProps {
+  email: string;
+  diagId: string | null;
+  onLinked?: (empresaId: string, empresaNombre: string) => void;
+}
+
+function pluralPersonas(n: number): string {
+  return n === 1 ? '1 persona' : `${n} personas`;
+}
+
+export function EmailDomainMatchBanner({ email, diagId, onLinked }: EmailDomainMatchBannerProps) {
+  const { status, empresa, dominio, check, linkDiagnostico } = useEmailDomainMatch();
+  const [linking, setLinking] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    if (email.includes('@') && email.includes('.')) {
+      check(email);
+      setDismissed(false);
+    }
+  }, [email, check]);
+
+  if (dismissed || status === 'idle' || status === 'checking' || status === 'personal' || status === 'error') {
+    return null;
+  }
+
+  if (status === 'linked' && empresa) {
+    const n = empresa.diagnosticosCompletados;
+    return (
+      <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 flex gap-3 items-start">
+        <div className="text-2xl shrink-0" aria-hidden="true">✅</div>
+        <p className="text-sm text-foreground">
+          Listo — tu resultado está junto con el de{' '}
+          <strong>{n > 0 ? pluralPersonas(n) : 'tu equipo'}</strong> en <strong>{empresa.nombre}</strong>.
+          Todo anonimizado.
+        </p>
+      </div>
+    );
+  }
+
+  if (status === 'found' && empresa) {
+    const n = empresa.diagnosticosCompletados;
+
+    const handleLink = async () => {
+      if (!diagId) return;
+      setLinking(true);
+      const ok = await linkDiagnostico(diagId, empresa.id);
+      setLinking(false);
+      if (ok) onLinked?.(empresa.id, empresa.nombre);
+    };
+
+    const titulo = n > 0
+      ? `${pluralPersonas(n)} de ${empresa.nombre} ya lo hicieron`
+      : `${empresa.nombre} ya está en BeTek Radar IA`;
+
+    const cuerpo = n > 0
+      ? `¿Te comparas de forma anónima? Nadie ve tu nombre ni tu score — solo el promedio del equipo.`
+      : `Sé el primero de tu equipo en vincularte. Cuando más colegas lo hagan, podrán compararse de forma anónima.`;
+
+    const ctaLabel = linking
+      ? 'Vinculando...'
+      : n > 0
+        ? 'Ver cómo me comparo — anónimo'
+        : `Vincularme a ${empresa.nombre}`;
+
+    return (
+      <div className="relative rounded-lg border border-primary/30 bg-primary/5 p-5">
+        <button
+          onClick={() => setDismissed(true)}
+          className="absolute top-2 right-3 text-muted-foreground hover:text-foreground text-xs"
+          aria-label="Cerrar"
+        >
+          ✕
+        </button>
+        <div className="flex gap-4">
+          <div className="text-3xl shrink-0" aria-hidden="true">{n > 0 ? '👥' : '🏢'}</div>
+          <div className="flex-1 space-y-3">
+            <h4 className="font-heading text-base font-bold text-foreground">{titulo}</h4>
+            <p className="text-sm text-muted-foreground">{cuerpo}</p>
+
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button onClick={handleLink} size="sm" disabled={!diagId || linking}>
+                {ctaLabel}
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setDismissed(true)}>
+                No por ahora
+              </Button>
+            </div>
+
+            {!diagId && (
+              <p className="text-xs text-muted-foreground">
+                Primero guarda tu resultado con el correo de arriba.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === 'not_found' && dominio) {
+    const nombreSugerido =
+      dominio.split('.')[0].charAt(0).toUpperCase() + dominio.split('.')[0].slice(1);
+
+    const registroUrl =
+      `${window.location.origin}/registro` +
+      `?dominio=${encodeURIComponent(dominio)}` +
+      `&empresa=${encodeURIComponent(nombreSugerido)}`;
+
+    return (
+      <div className="relative rounded-lg border border-border bg-muted/30 p-5">
+        <button
+          onClick={() => setDismissed(true)}
+          className="absolute top-2 right-3 text-muted-foreground hover:text-foreground text-xs"
+          aria-label="Cerrar"
+        >
+          ✕
+        </button>
+        <div className="flex gap-4">
+          <div className="text-3xl shrink-0" aria-hidden="true">🏢</div>
+          <div className="flex-1 space-y-3">
+            <h4 className="font-heading text-base font-bold text-foreground">
+              ¿Registras {nombreSugerido}? Es gratis
+            </h4>
+            <p className="text-sm text-muted-foreground">
+              Cuando tus colegas hagan el diagnóstico con el mismo dominio,
+              podrán comparar sus resultados contigo — de forma anónima, sin que nadie vea nombres ni scores individuales.
+            </p>
+            <Button asChild size="sm">
+              <a href={registroUrl}>Registrar {nombreSugerido}</a>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
