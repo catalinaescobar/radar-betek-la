@@ -141,11 +141,7 @@ function AccionesResultadoSection({
   const [linkStep, setLinkStep] = useState<'token' | 'identity'>('token');
   const [linkIdentity, setLinkIdentity] = useState({ nombre: '', email: '', area: '' });
 
-  // Option 3: WhatsApp to HR
-  const whatsappMsg = encodeURIComponent(
-    'Hola BeTek, quiero que mi empresa haga el diagnóstico de IA con todo el equipo.'
-  );
-  const whatsappUrl = `https://wa.me/573001112233?text=${whatsappMsg}`;
+  // Option 3 navigates to /registro
 
   return (
     <div className="rounded-2xl border-2 border-primary/40 bg-gradient-to-b from-primary/5 to-card p-6 md:p-10 shadow-[0_0_60px_-15px_hsl(var(--primary)/0.4)]">
