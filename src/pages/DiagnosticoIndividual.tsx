@@ -343,6 +343,9 @@ function AccionesResultadoSection({
       </div>
 
       <div className="mt-6">
+        <p style={{ fontSize: '11px', color: 'gray' }}>
+          debug — diagId: {diagId ?? 'null'}
+        </p>
         <EmailDomainMatchBanner email={email} diagId={diagId} />
       </div>
     </div>
