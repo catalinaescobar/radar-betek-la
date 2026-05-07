@@ -8,6 +8,7 @@ import { UserMenu } from '@/components/UserMenu';
 import { PROGRAMAS } from '@/data/programas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
 import { ScoreRing } from '@/components/ScoreRing';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Radar, RadarChart as RechartsRadar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from 'recharts';
@@ -100,6 +101,57 @@ function RadarChartInd({ data }: { data: { dimension: string; label: string; val
         <Tooltip contentStyle={{ backgroundColor: 'hsl(216, 40%, 7%)', border: '1px solid hsl(255, 82%, 60%, 0.2)', borderRadius: '8px', color: '#fff', fontFamily: 'DM Sans' }} />
       </RechartsRadar>
     </ResponsiveContainer>
+  );
+}
+
+// ═══════════════ SHARE CARD ═══════════════
+function ResultadoShareCard({ texto }: { texto: string }) {
+  const [copiado, setCopiado] = useState(false);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(texto);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2500);
+    } catch {}
+  };
+  const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.origin + '/diagnostico-individual')}&summary=${encodeURIComponent(texto)}`;
+  return (
+    <div
+      className="rounded-xl p-6 border border-primary/30"
+      style={{
+        background: 'linear-gradient(135deg, hsl(var(--primary) / 0.18), hsl(var(--primary) / 0.04))',
+      }}
+    >
+      <div className="flex items-center gap-2 mb-3">
+        <span className="text-xl">🚀</span>
+        <h2 className="font-heading text-lg font-bold text-foreground">
+          Comparte tu resultado en LinkedIn
+        </h2>
+      </div>
+      <p className="text-sm text-muted-foreground mb-4">
+        Reta a tus colegas a medir sus competencias en IA.
+      </p>
+      <div className="rounded-lg bg-background/60 border border-border-subtle p-4 mb-4">
+        <pre className="whitespace-pre-wrap font-body text-sm text-foreground/90 leading-relaxed">{texto}</pre>
+      </div>
+      <div className="flex flex-col sm:flex-row gap-3">
+        <Button
+          size="lg"
+          className="flex-1"
+          onClick={() => window.open(linkedInUrl, '_blank', 'noopener,noreferrer')}
+        >
+          Compartir en LinkedIn
+        </Button>
+        <Button
+          size="lg"
+          variant="outline"
+          className="flex-1"
+          onClick={handleCopy}
+        >
+          {copiado ? '✅ Copiado' : 'Copiar texto'}
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -299,7 +351,7 @@ function AccionesResultadoSection({
             className="w-full"
             onClick={() => { window.location.href = '/registro'; }}
           >
-            Registrar mi empresa ›
+            Registrar mi empresa — gratis ›
           </Button>
         </div>
       </div>
@@ -1153,6 +1205,26 @@ export default function DiagnosticoIndividualPage() {
   const minDimScore = Math.min(...DIMENSIONES_IND.map(d => scores.dimensiones[d.id] ?? 0));
   const mostrarPuntoCiego = minDimScore < 80;
 
+  // Badge de nivel para AI Fluency
+  const overallScore = scores.overall;
+  const nivelBadge: { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline'; className?: string } =
+    overallScore <= 39
+      ? { label: 'IA Ausente', variant: 'destructive' }
+      : overallScore <= 59
+      ? { label: 'Explorando IA', variant: 'secondary', className: 'bg-warning text-warning-foreground hover:bg-warning/90' }
+      : overallScore <= 74
+      ? { label: 'Adoptando IA', variant: 'default' }
+      : { label: 'Liderando con IA', variant: 'default', className: 'bg-success text-success-foreground hover:bg-success/90' };
+
+  // Datos para tarjeta de compartir
+  const sortedDims = [...DIMENSIONES_IND].sort(
+    (a, b) => (scores.dimensiones[b.id] ?? 0) - (scores.dimensiones[a.id] ?? 0)
+  );
+  const fortalezaDim = sortedDims[0];
+  const brechaDim = sortedDims[sortedDims.length - 1];
+  const nombreCompartir = (identityData.nombre.trim() || 'Mi resultado');
+  const textoLinkedIn = `🎯 ${nivel.nivel} en AI Fluency — ${nombreCompartir}\n\nAcabo de medir mis competencias en IA con BeTek Radar IA.\nMi nivel: ${nivel.nivel}. Mis fortalezas: ${fortalezaDim.nombre}. Mi brecha: ${brechaDim.nombre}.\n\n¿Cuál es el tuyo?\n→ ${window.location.origin}/diagnostico-individual`;
+
   return (
     <div className="min-h-screen bg-background">
       <DiagHeader />
@@ -1172,7 +1244,10 @@ export default function DiagnosticoIndividualPage() {
 
         {/* ─── 2. RADAR DE LAS 4 DIMENSIONES ─── */}
         <div className="bg-card rounded-xl border border-border p-6">
-          <h2 className="font-heading text-lg font-bold text-foreground mb-1">Tu radar de Competencias en IA</h2>
+          <div className="flex items-center justify-between gap-3 mb-1 flex-wrap">
+            <h2 className="font-heading text-lg font-bold text-foreground">Tu radar de Competencias en IA</h2>
+            <Badge variant={nivelBadge.variant} className={nivelBadge.className}>{nivelBadge.label}</Badge>
+          </div>
           <p className="text-sm text-muted-foreground mb-4">Puntuación por competencia</p>
           <RadarChartInd data={radarData} />
           {/* Dimension scores list */}
@@ -1225,6 +1300,9 @@ export default function DiagnosticoIndividualPage() {
             </p>
           </div>
         )}
+
+        {/* ─── 3.5 COMPARTIR EN LINKEDIN (PRIMARIO) ─── */}
+        <ResultadoShareCard texto={textoLinkedIn} />
 
         {/* ─── 4. ACCIONES CON TU RESULTADO ─── */}
         {!savedToCompany && (
