@@ -244,10 +244,6 @@ function AccionesResultadoSection({
               >
                 {emailState === 'sending' ? 'Enviando...' : 'Enviar resultado'}
               </Button>
-              <EmailDomainMatchBanner
-                email={email}
-                diagId={diagId}
-              />
             </div>
           )}
         </div>
@@ -344,6 +340,10 @@ function AccionesResultadoSection({
             Registrar mi empresa — gratis ›
           </Button>
         </div>
+      </div>
+
+      <div className="mt-6">
+        <EmailDomainMatchBanner email={email} diagId={diagId} />
       </div>
     </div>
   );
@@ -1320,6 +1320,7 @@ export default function DiagnosticoIndividualPage() {
                     } as any]).select('id').single();
                     if (!anonErr) {
                       const newId = (anon as { id: string } | null)?.id ?? null;
+                      console.log('diagId capturado:', newId);
                       if (newId) setDiagId(newId);
                     }
                   } catch (err) {
