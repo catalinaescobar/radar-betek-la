@@ -1193,7 +1193,10 @@ export default function DiagnosticoIndividualPage() {
 
         {/* ─── 2. RADAR DE LAS 4 DIMENSIONES ─── */}
         <div className="bg-card rounded-xl border border-border p-6">
-          <h2 className="font-heading text-lg font-bold text-foreground mb-1">Tu radar de Competencias en IA</h2>
+          <div className="flex items-center justify-between gap-3 mb-1 flex-wrap">
+            <h2 className="font-heading text-lg font-bold text-foreground">Tu radar de Competencias en IA</h2>
+            <Badge variant={nivelBadge.variant} className={nivelBadge.className}>{nivelBadge.label}</Badge>
+          </div>
           <p className="text-sm text-muted-foreground mb-4">Puntuación por competencia</p>
           <RadarChartInd data={radarData} />
           {/* Dimension scores list */}
