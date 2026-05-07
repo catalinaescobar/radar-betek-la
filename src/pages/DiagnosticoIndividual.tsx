@@ -528,10 +528,10 @@ export default function DiagnosticoIndividualPage() {
     }
   };
 
-  const saveToSupabase = async (finalResp: Record<string, number>, empresaId: string) => {
+  const saveToSupabase = async (finalResp: Record<string, number>, empresaId: string): Promise<{ ok: boolean; id: string | null }> => {
     const scores = calcularScoresInd(finalResp);
     try {
-      const { error } = await supabase.from('diagnosticos_ind').insert([{
+      const { data, error } = await supabase.from('diagnosticos_ind').insert([{
         empresa_id: empresaId,
         respuestas: JSON.parse(JSON.stringify({ ...finalResp, perfil: perfilRespuestas })),
         scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall })),
@@ -539,13 +539,16 @@ export default function DiagnosticoIndividualPage() {
         nombre: identityData.nombre.trim() || null,
         email: identityData.email.trim() || null,
         completado_en: new Date().toISOString(),
-      } as any]);
+      } as any]).select('id').single();
       
       if (error) {
         logError('DiagnosticoIndividual.diagnosticos_ind.insert', error);
         toast({ title: 'Error al guardar', description: `Tu resultado se muestra pero no se pudo guardar. ${safeErrorMessage(error, '')}`.trim(), variant: 'destructive', duration: 10000 });
-        return false;
+        return { ok: false, id: null };
       }
+
+      const newId = (data as { id: string } | null)?.id ?? null;
+      if (newId) setDiagId(newId);
 
       if (token) {
         await supabase.rpc('marcar_invitacion_usada', {
@@ -557,11 +560,11 @@ export default function DiagnosticoIndividualPage() {
       }
       // Fire-and-forget email send
       sendResultadosEmail(finalResp, identityData);
-      return true;
+      return { ok: true, id: newId };
     } catch (err) {
       console.error('Error saving diagnostico:', err);
       toast({ title: 'Error al guardar', description: 'Tu resultado se muestra pero no se pudo guardar.', variant: 'destructive', duration: 8000 });
-      return false;
+      return { ok: false, id: null };
     }
   };
 
