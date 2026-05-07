@@ -31,14 +31,18 @@ export function EmailDomainMatchBanner({ email, diagId, onLinked }: EmailDomainM
 
   if (status === 'linked' && empresa) {
     const n = empresa.diagnosticosCompletados;
+    const numero = n === 0 ? 1 : n;
     return (
-      <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 flex gap-3 items-start">
-        <div className="text-2xl shrink-0" aria-hidden="true">✅</div>
-        <p className="text-sm text-foreground">
-          Listo — tu resultado está junto con el de{' '}
-          <strong>{n > 0 ? pluralPersonas(n) : 'tu equipo'}</strong> en <strong>{empresa.nombre}</strong>.
-          Todo anonimizado.
-        </p>
+      <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-3">
+        <div className="flex gap-3 items-start">
+          <div className="text-2xl shrink-0" aria-hidden="true">✅</div>
+          <p className="text-sm text-foreground">
+            Eres la persona <strong>#{numero}</strong> de <strong>{empresa.nombre}</strong> — tu resultado está junto con el de tu equipo, todo anonimizado.
+          </p>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to={`/equipo/${empresa.id}`}>Ver comparación con mi equipo →</Link>
+        </Button>
       </div>
     );
   }
