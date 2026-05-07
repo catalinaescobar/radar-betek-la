@@ -54,11 +54,21 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const url = new URL(req.url);
-    const empresaId = url.searchParams.get("empresaId");
+    let empresaId: string | null = null;
+    try {
+      const body = await req.json();
+      empresaId = body?.empresaId ?? null;
+    } catch {
+      // ignore
+    }
+    if (!empresaId) {
+      const url = new URL(req.url);
+      empresaId = url.searchParams.get("empresaId");
+    }
     if (!empresaId) {
       return jsonResponse({ error: "empresaId requerido" }, 400);
     }
+    console.log("get-equipo-publico empresaId:", empresaId);
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
