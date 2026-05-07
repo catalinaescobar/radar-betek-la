@@ -18,7 +18,7 @@ const FAQ_ITEMS = [
   },
   {
     q: '¿Cuántos colaboradores puedo invitar al diagnóstico individual?',
-    a: 'Hasta 100 colaboradores vinculados a tu empresa, sin costo. Si necesitas más, podemos diseñar una propuesta a tu medida.',
+    a: 'El diagnóstico individual es gratuito para hasta 100 colaboradores por empresa. El diagnóstico organizacional no tiene límite.',
   },
   {
     q: '¿Los colaboradores necesitan crear una cuenta?',
@@ -153,9 +153,9 @@ export default function Index() {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            El diagnóstico organizacional y el diagnóstico individual
+            El diagnóstico organizacional es siempre gratuito.
             <br />
-            son completamente gratuitos.
+            El diagnóstico individual es gratuito para hasta 100 colaboradores.
           </p>
         </div>
       </section>
