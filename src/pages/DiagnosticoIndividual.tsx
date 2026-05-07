@@ -1154,6 +1154,26 @@ export default function DiagnosticoIndividualPage() {
   const minDimScore = Math.min(...DIMENSIONES_IND.map(d => scores.dimensiones[d.id] ?? 0));
   const mostrarPuntoCiego = minDimScore < 80;
 
+  // Badge de nivel para AI Fluency
+  const overallScore = scores.overall;
+  const nivelBadge: { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline'; className?: string } =
+    overallScore <= 39
+      ? { label: 'IA Ausente', variant: 'destructive' }
+      : overallScore <= 59
+      ? { label: 'Explorando IA', variant: 'secondary', className: 'bg-warning text-warning-foreground hover:bg-warning/90' }
+      : overallScore <= 74
+      ? { label: 'Adoptando IA', variant: 'default' }
+      : { label: 'Liderando con IA', variant: 'default', className: 'bg-success text-success-foreground hover:bg-success/90' };
+
+  // Datos para tarjeta de compartir
+  const sortedDims = [...DIMENSIONES_IND].sort(
+    (a, b) => (scores.dimensiones[b.id] ?? 0) - (scores.dimensiones[a.id] ?? 0)
+  );
+  const fortalezaDim = sortedDims[0];
+  const brechaDim = sortedDims[sortedDims.length - 1];
+  const nombreCompartir = (identityData.nombre.trim() || userName.trim() || 'Mi resultado');
+  const textoLinkedIn = `🎯 ${nivel.nivel} en AI Fluency — ${nombreCompartir}\n\nAcabo de medir mis competencias en IA con BeTek Radar IA.\nMi nivel: ${nivel.nivel}. Mis fortalezas: ${fortalezaDim.nombre}. Mi brecha: ${brechaDim.nombre}.\n\n¿Cuál es el tuyo?\n→ ${window.location.origin}/diagnostico-individual`;
+
   return (
     <div className="min-h-screen bg-background">
       <DiagHeader />
