@@ -105,50 +105,40 @@ function RadarChartInd({ data }: { data: { dimension: string; label: string; val
 }
 
 // ═══════════════ SHARE CARD ═══════════════
-function ResultadoShareCard({ texto }: { texto: string }) {
-  const [copiado, setCopiado] = useState(false);
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(texto);
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 2500);
-    } catch {}
-  };
+function ResultadoShareCard({
+  texto,
+  nivel,
+  fortaleza,
+  brecha,
+}: {
+  texto: string;
+  nivel: string;
+  fortaleza: string;
+  brecha: string;
+}) {
   const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.origin + '/diagnostico-individual')}&summary=${encodeURIComponent(texto)}`;
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(texto)}`;
   return (
-    <div
-      className="rounded-xl p-6 border border-primary/30"
-      style={{
-        background: 'linear-gradient(135deg, hsl(var(--primary) / 0.18), hsl(var(--primary) / 0.04))',
-      }}
-    >
-      <div className="flex items-center gap-2 mb-3">
-        <span className="text-xl">🚀</span>
-        <h2 className="font-heading text-lg font-bold text-foreground">
-          Comparte tu resultado en LinkedIn
-        </h2>
-      </div>
-      <p className="text-sm text-muted-foreground mb-4">
-        Reta a tus colegas a medir sus competencias en IA.
+    <div className="rounded-xl border border-border p-6">
+      <h2 className="text-lg font-semibold text-foreground">🚀 ¿Lo compartes con tu red?</h2>
+      <p className="text-sm text-muted-foreground mt-2">
+        Tu nivel es <strong className="text-foreground">{nivel}</strong>. Tu fortaleza:{' '}
+        <strong className="text-foreground">{fortaleza}</strong>. Tu brecha:{' '}
+        <strong className="text-foreground">{brecha}</strong>.
       </p>
-      <div className="rounded-lg bg-background/60 border border-border-subtle p-4 mb-4">
-        <pre className="whitespace-pre-wrap font-body text-sm text-foreground/90 leading-relaxed">{texto}</pre>
-      </div>
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col sm:flex-row gap-3 mt-4">
         <Button
-          size="lg"
           className="flex-1"
           onClick={() => window.open(linkedInUrl, '_blank', 'noopener,noreferrer')}
         >
           Compartir en LinkedIn
         </Button>
         <Button
-          size="lg"
           variant="outline"
           className="flex-1"
-          onClick={handleCopy}
+          onClick={() => window.open(whatsappUrl, '_blank', 'noopener,noreferrer')}
         >
-          {copiado ? '✅ Copiado' : 'Copiar texto'}
+          Compartir en WhatsApp
         </Button>
       </div>
     </div>
