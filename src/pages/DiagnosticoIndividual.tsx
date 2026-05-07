@@ -300,7 +300,7 @@ function AccionesResultadoSection({
             className="w-full"
             onClick={() => { window.location.href = '/registro'; }}
           >
-            Registrar mi empresa ›
+            Registrar mi empresa — gratis ›
           </Button>
         </div>
       </div>
