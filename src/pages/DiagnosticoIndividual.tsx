@@ -1309,6 +1309,7 @@ export default function DiagnosticoIndividualPage() {
                 if (!diagId) {
                   try {
                     const scores = calcularScoresInd(respuestas);
+                    console.log('ANTES del insert:', { nombre: identity.nombre, email: identity.email });
                     const { data: anon, error: anonErr } = await supabase.from('diagnosticos_ind').insert([{
                       empresa_id: null,
                       respuestas: JSON.parse(JSON.stringify({ ...respuestas, perfil: perfilRespuestas })),
@@ -1318,10 +1319,14 @@ export default function DiagnosticoIndividualPage() {
                       email: identity.email.trim() || null,
                       completado_en: new Date().toISOString(),
                     } as any]).select('id').single();
+                    console.log('Respuesta del insert:', { data: anon, error: anonErr });
                     if (!anonErr) {
                       const newId = (anon as { id: string } | null)?.id ?? null;
                       console.log('diagId capturado:', newId);
-                      if (newId) setDiagId(newId);
+                      if (newId) {
+                        setDiagId(newId);
+                        console.log('diagId seteado en estado:', newId);
+                      }
                     }
                   } catch (err) {
                     console.warn('Anonymous diag save failed:', err);
