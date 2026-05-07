@@ -643,7 +643,7 @@ export default function DiagnosticoIndividualPage() {
         // and inline the area in the insert by temporarily overriding via closure won't work.
         // Simpler: do the insert here directly to ensure area+ids are correct.
         const scores = calcularScoresInd(respuestas);
-        const { error } = await supabase.from('diagnosticos_ind').insert([{
+        const { data: insertedDiag, error } = await supabase.from('diagnosticos_ind').insert([{
           empresa_id: empresaId,
           respuestas: JSON.parse(JSON.stringify({ ...respuestas, perfil: perfilRespuestas })),
           scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall })),
@@ -651,12 +651,14 @@ export default function DiagnosticoIndividualPage() {
           nombre: identity.nombre.trim() || null,
           email: identity.email.trim() || null,
           completado_en: new Date().toISOString(),
-        } as any]);
+        } as any]).select('id').single();
         if (error) {
           setLinkError('Error al guardar. Intenta de nuevo.');
           setLinkSaving(false);
           return;
         }
+        const newId = (insertedDiag as { id: string } | null)?.id ?? null;
+        if (newId) setDiagId(newId);
         // Mark invitation as used via secure RPC (token-validated server-side)
         if (invitacionId) {
           await supabase.rpc('marcar_invitacion_usada', {
