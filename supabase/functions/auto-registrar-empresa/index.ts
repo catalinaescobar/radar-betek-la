@@ -30,7 +30,11 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => null);
     const dominioRaw = body?.dominio;
-    const diagId: string | null = body?.diagId ?? null;
+    let diagId: string | null = body?.diagId ?? null;
+    const scoresIn = body?.scores ?? null;
+    const emailIn: string | null = body?.email ?? null;
+    const nombreIn: string | null = body?.nombre ?? null;
+    const completadoEnIn: string | null = body?.completadoEn ?? null;
 
     if (!dominioRaw || typeof dominioRaw !== "string" || !dominioRaw.trim()) {
       return jsonResponse({ error: "dominio requerido" }, 400);
