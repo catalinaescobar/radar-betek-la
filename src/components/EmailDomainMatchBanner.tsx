@@ -14,7 +14,7 @@ function pluralPersonas(n: number): string {
 }
 
 export function EmailDomainMatchBanner({ email, diagId, onLinked }: EmailDomainMatchBannerProps) {
-  const { status, empresa, dominio, check, linkDiagnostico } = useEmailDomainMatch();
+  const { status, empresa, dominio, check, linkDiagnostico, autoRegisterAndLink } = useEmailDomainMatch();
   const [linking, setLinking] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
