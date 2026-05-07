@@ -129,15 +129,21 @@ export default function EquipoPublico() {
             <CardTitle className="text-lg">Competencias promedio del equipo</CardTitle>
           </CardHeader>
           <CardContent>
-            <RadarEquipo data={radarData} dimmed={!enoughData} />
-            {enoughData ? (
-              <p className="text-xs text-muted-foreground mt-3 text-center">
-                Datos anonimizados — ningún resultado individual es visible.
-              </p>
+            {!data.promedioPorDimension ? (
+              <p className="text-sm text-muted-foreground text-center">Cargando datos del equipo...</p>
             ) : (
-              <p className="text-sm text-foreground/80 mt-4 text-center">
-                Se necesitan al menos 3 diagnósticos para mostrar el radar del equipo. Actualmente hay {data.totalCompletados}. Invita a tus colegas para desbloquearlo.
-              </p>
+              <>
+                <RadarEquipo data={radarData} dimmed={!enoughData} />
+                {enoughData ? (
+                  <p className="text-xs text-muted-foreground mt-3 text-center">
+                    Datos anonimizados — ningún resultado individual es visible.
+                  </p>
+                ) : (
+                  <p className="text-sm text-foreground/80 mt-4 text-center">
+                    Se necesitan al menos 3 diagnósticos para mostrar el radar del equipo. Actualmente hay {data.totalCompletados}. Invita a tus colegas para desbloquearlo.
+                  </p>
+                )}
+              </>
             )}
           </CardContent>
         </Card>
