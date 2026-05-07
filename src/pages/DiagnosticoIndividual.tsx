@@ -1312,8 +1312,7 @@ export default function DiagnosticoIndividualPage() {
                 if (!diagId) {
                   try {
                     const scores = calcularScoresInd(respuestas);
-                    console.log('ANTES del insert:', { nombre: identity.nombre, email: identity.email });
-                    const { data: anon, error: anonErr } = await supabase.from('diagnosticos_ind').insert([{
+                    const camposInsert = {
                       empresa_id: null,
                       respuestas: JSON.parse(JSON.stringify({ ...respuestas, perfil: perfilRespuestas })),
                       scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall })),
@@ -1321,9 +1320,14 @@ export default function DiagnosticoIndividualPage() {
                       nombre: identity.nombre.trim() || null,
                       email: identity.email.trim() || null,
                       completado_en: new Date().toISOString(),
-                    } as any]).select('id').single();
+                    };
+                    console.log('ANTES del insert:', { nombre: identity.nombre, email: identity.email });
+                    console.log('Campos enviados al insert:', camposInsert);
+                    const { data: anon, error: anonErr } = await supabase.from('diagnosticos_ind').insert([camposInsert as any]).select('id').single();
                     console.log('Respuesta del insert:', { data: anon, error: anonErr });
-                    if (!anonErr) {
+                    if (anonErr) {
+                      console.error('Error insertando diagnostico_ind:', anonErr);
+                    } else {
                       const newId = (anon as { id: string } | null)?.id ?? null;
                       console.log('diagId capturado:', newId);
                       if (newId) {
@@ -1332,7 +1336,7 @@ export default function DiagnosticoIndividualPage() {
                       }
                     }
                   } catch (err) {
-                    console.warn('Anonymous diag save failed:', err);
+                    console.error('Anonymous diag save threw:', err);
                   }
                 }
                 await sendResultadosEmail(respuestas, identity);
