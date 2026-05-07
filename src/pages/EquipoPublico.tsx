@@ -70,6 +70,7 @@ export default function EquipoPublico() {
         const { data: res, error: err } = await supabase.functions.invoke('get-equipo-publico', {
           body: { empresaId },
         });
+        console.log('response de edge function:', res, err);
         if (!active) return;
         if (err || !res || typeof res.totalCompletados === 'undefined') {
           setError(true);
