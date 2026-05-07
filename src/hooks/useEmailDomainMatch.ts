@@ -98,12 +98,35 @@ export function useEmailDomainMatch(): UseEmailDomainMatchReturn {
     []
   );
 
+  const autoRegisterAndLink = useCallback(
+    async (diagId: string, dom: string): Promise<boolean> => {
+      try {
+        const { data, error } = await supabase.functions.invoke('auto-registrar-empresa', {
+          body: { dominio: dom, diagId },
+        });
+        if (error || !data?.empresaId) return false;
+        setEmpresa({
+          id: data.empresaId,
+          nombre: data.empresaNombre,
+          diagnosticosCompletados: data.totalCompletados ?? 0,
+        });
+        setEmpresaId(data.empresaId);
+        setStatus('linked');
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    []
+  );
+
   const reset = useCallback(() => {
     setStatus('idle');
     setEmpresa(null);
+    setEmpresaId(null);
     setDominio(null);
     lastCheckedEmail.current = '';
   }, []);
 
-  return { status, empresa, dominio, check, linkDiagnostico, reset };
+  return { status, empresa, empresaId, dominio, check, linkDiagnostico, autoRegisterAndLink, reset };
 }
