@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useEmailDomainMatch } from '@/hooks/useEmailDomainMatch';
+import { Link } from 'react-router-dom';
 
 interface EmailDomainMatchBannerProps {
   email: string;
