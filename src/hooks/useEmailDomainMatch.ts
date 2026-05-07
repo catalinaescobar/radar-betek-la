@@ -20,9 +20,11 @@ export interface EmpresaMatch {
 export interface UseEmailDomainMatchReturn {
   status: DomainMatchStatus;
   empresa: EmpresaMatch | null;
+  empresaId: string | null;
   dominio: string | null;
   check: (email: string) => Promise<void>;
   linkDiagnostico: (diagId: string, empresaId: string) => Promise<boolean>;
+  autoRegisterAndLink: (diagId: string, dominio: string) => Promise<boolean>;
   reset: () => void;
 }
 
