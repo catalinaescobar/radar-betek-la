@@ -1228,7 +1228,31 @@ export default function DiagnosticoIndividualPage() {
         {!savedToCompany && (
           <div id="referido-section">
             <AccionesResultadoSection
-              onSendEmail={(identity) => sendResultadosEmail(respuestas, identity)}
+              diagId={diagId}
+              onSendEmail={async (identity) => {
+                // Anonymous flow: persist diagnostic before sending email so banner can link it
+                if (!diagId) {
+                  try {
+                    const scores = calcularScoresInd(respuestas);
+                    const { data: anon, error: anonErr } = await supabase.from('diagnosticos_ind').insert([{
+                      empresa_id: null,
+                      respuestas: JSON.parse(JSON.stringify({ ...respuestas, perfil: perfilRespuestas })),
+                      scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall })),
+                      area: null,
+                      nombre: identity.nombre.trim() || null,
+                      email: identity.email.trim() || null,
+                      completado_en: new Date().toISOString(),
+                    } as any]).select('id').single();
+                    if (!anonErr) {
+                      const newId = (anon as { id: string } | null)?.id ?? null;
+                      if (newId) setDiagId(newId);
+                    }
+                  } catch (err) {
+                    console.warn('Anonymous diag save failed:', err);
+                  }
+                }
+                await sendResultadosEmail(respuestas, identity);
+              }}
               linkInput={linkInput} setLinkInput={setLinkInput}
               linkError={linkError} setLinkError={setLinkError}
               linkSaving={linkSaving} handleLinkSubmit={handleLinkSubmit}
