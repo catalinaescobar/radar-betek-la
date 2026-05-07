@@ -1292,7 +1292,12 @@ export default function DiagnosticoIndividualPage() {
         )}
 
         {/* ─── 3.5 COMPARTIR EN LINKEDIN (PRIMARIO) ─── */}
-        <ResultadoShareCard texto={textoLinkedIn} />
+        <ResultadoShareCard
+          texto={textoLinkedIn}
+          nivel={nivel.nivel}
+          fortaleza={fortalezaDim.nombre}
+          brecha={brechaDim.nombre}
+        />
 
         {/* ─── 4. ACCIONES CON TU RESULTADO ─── */}
         {!savedToCompany && (
