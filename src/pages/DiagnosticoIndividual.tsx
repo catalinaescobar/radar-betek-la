@@ -1250,6 +1250,9 @@ export default function DiagnosticoIndividualPage() {
           </div>
         )}
 
+        {/* ─── 3.5 COMPARTIR EN LINKEDIN (PRIMARIO) ─── */}
+        <ResultadoShareCard texto={textoLinkedIn} />
+
         {/* ─── 4. ACCIONES CON TU RESULTADO ─── */}
         {!savedToCompany && (
           <div id="referido-section">
