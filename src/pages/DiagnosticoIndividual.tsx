@@ -23,6 +23,7 @@ import {
 } from '@/data/diagnostico-individual';
 import type { PreguntaPerfil } from '@/data/diagnostico-individual';
 import { supabase } from '@/integrations/supabase/client';
+import { extraerDominio } from '@/lib/dominio-utils';
 import { getPlan } from '@/data/planes';
 import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { useToast } from '@/hooks/use-toast';
@@ -1308,35 +1309,30 @@ export default function DiagnosticoIndividualPage() {
             <AccionesResultadoSection
               diagId={diagId}
               onSendEmail={async (identity) => {
-                // Anonymous flow: persist diagnostic before sending email so banner can link it
+                // Anonymous flow: persist diagnostic via edge function (service role) so banner can link it
                 if (!diagId) {
                   try {
                     const scores = calcularScoresInd(respuestas);
-                    const camposInsert = {
-                      empresa_id: null,
-                      respuestas: JSON.parse(JSON.stringify({ ...respuestas, perfil: perfilRespuestas })),
-                      scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall })),
-                      area: null,
-                      nombre: identity.nombre.trim() || null,
-                      email: identity.email.trim() || null,
-                      completado_en: new Date().toISOString(),
-                    };
-                    console.log('ANTES del insert:', { nombre: identity.nombre, email: identity.email });
-                    console.log('Campos enviados al insert:', camposInsert);
-                    const { data: anon, error: anonErr } = await supabase.from('diagnosticos_ind').insert([camposInsert as any]).select('id').single();
-                    console.log('Respuesta del insert:', { data: anon, error: anonErr });
-                    if (anonErr) {
-                      console.error('Error insertando diagnostico_ind:', anonErr);
-                    } else {
-                      const newId = (anon as { id: string } | null)?.id ?? null;
-                      console.log('diagId capturado:', newId);
-                      if (newId) {
-                        setDiagId(newId);
-                        console.log('diagId seteado en estado:', newId);
-                      }
+                    const dominio = extraerDominio(identity.email);
+                    const scoresPayload = { ...scores.dimensiones, overall: scores.overall };
+                    console.log('Invocando auto-registrar-empresa:', { dominio, email: identity.email });
+                    const { data, error } = await supabase.functions.invoke('auto-registrar-empresa', {
+                      body: {
+                        dominio,
+                        scores: scoresPayload,
+                        email: identity.email.trim() || null,
+                        nombre: identity.nombre.trim() || null,
+                        completadoEn: new Date().toISOString(),
+                      },
+                    });
+                    console.log('Respuesta auto-registrar-empresa:', { data, error });
+                    const newId = (data as { diagId?: string } | null)?.diagId ?? null;
+                    if (newId) {
+                      setDiagId(newId);
+                      console.log('diagId seteado en estado:', newId);
                     }
                   } catch (err) {
-                    console.error('Anonymous diag save threw:', err);
+                    console.error('auto-registrar-empresa threw:', err);
                   }
                 }
                 await sendResultadosEmail(respuestas, identity);

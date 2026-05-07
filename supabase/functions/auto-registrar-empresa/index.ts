@@ -30,7 +30,11 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => null);
     const dominioRaw = body?.dominio;
-    const diagId: string | null = body?.diagId ?? null;
+    let diagId: string | null = body?.diagId ?? null;
+    const scoresIn = body?.scores ?? null;
+    const emailIn: string | null = body?.email ?? null;
+    const nombreIn: string | null = body?.nombre ?? null;
+    const completadoEnIn: string | null = body?.completadoEn ?? null;
 
     if (!dominioRaw || typeof dominioRaw !== "string" || !dominioRaw.trim()) {
       return jsonResponse({ error: "dominio requerido" }, 400);
@@ -97,6 +101,45 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Create new diagnostico_ind if scores provided and no diagId
+    if (!diagId && scoresIn && typeof scoresIn === "object") {
+      const s = scoresIn as Record<string, unknown>;
+      const dimVals = ["DEL", "DES", "DIS", "DIL"]
+        .map((k) => (typeof s[k] === "number" ? (s[k] as number) : null))
+        .filter((v): v is number => v !== null);
+      const overall = typeof s.overall === "number"
+        ? (s.overall as number)
+        : (dimVals.length > 0
+          ? Math.round(dimVals.reduce((a, b) => a + b, 0) / dimVals.length)
+          : 0);
+
+      const scoresToStore = {
+        DEL: s.DEL ?? null,
+        DES: s.DES ?? null,
+        DIS: s.DIS ?? null,
+        DIL: s.DIL ?? null,
+        overall,
+      };
+
+      const { data: inserted, error: insErr } = await supabase
+        .from("diagnosticos_ind")
+        .insert({
+          empresa_id: empresaId,
+          scores: scoresToStore,
+          email: emailIn?.trim() || null,
+          nombre: nombreIn?.trim() || null,
+          completado_en: completadoEnIn ?? new Date().toISOString(),
+        })
+        .select("id")
+        .single();
+
+      if (insErr) {
+        console.error("insert diagnostico_ind error", insErr);
+      } else if (inserted) {
+        diagId = (inserted as { id: string }).id;
+      }
+    }
+
     // Count completed diagnostics
     const { count, error: cntErr } = await supabase
       .from("diagnosticos_ind")
@@ -113,6 +156,7 @@ Deno.serve(async (req) => {
       empresaNombre,
       totalCompletados: count ?? 0,
       isNew,
+      diagId,
     });
   } catch (err) {
     console.error("auto-registrar-empresa error", err);
