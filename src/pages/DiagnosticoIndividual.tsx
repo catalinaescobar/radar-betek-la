@@ -573,8 +573,8 @@ export default function DiagnosticoIndividualPage() {
     let savedOk = false;
     if (hasToken && tokenEmpresaId) {
       const saved = await saveToSupabase(finalResp, tokenEmpresaId);
-      setSavedToCompany(saved);
-      savedOk = saved;
+      setSavedToCompany(saved.ok);
+      savedOk = saved.ok;
     }
     setSaving(false);
     setPhase('resultado');
