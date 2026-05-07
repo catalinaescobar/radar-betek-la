@@ -105,9 +105,11 @@ function RadarChartInd({ data }: { data: { dimension: string; label: string; val
 
 function AccionesResultadoSection({
   onSendEmail,
+  diagId,
   linkInput, setLinkInput, linkError, setLinkError, linkSaving, handleLinkSubmit,
 }: {
   onSendEmail: (identity: { nombre: string; email: string; area: string }) => Promise<void>;
+  diagId: string | null;
   linkInput: string;
   setLinkInput: (v: string) => void;
   linkError: string;
@@ -202,7 +204,7 @@ function AccionesResultadoSection({
               </Button>
               <EmailDomainMatchBanner
                 email={email}
-                diagId={null}
+                diagId={diagId}
               />
             </div>
           )}
@@ -412,6 +414,7 @@ export default function DiagnosticoIndividualPage() {
   const [existingDiag, setExistingDiag] = useState<{ hasExisting: boolean; completed: boolean; email: string } | null>(null);
   const [empresaNombre, setEmpresaNombre] = useState<string | null>(null);
   const [createdInvitacionId, setCreatedInvitacionId] = useState<string | null>(null);
+  const [diagId, setDiagId] = useState<string | null>(null);
 
   // Validate token on mount
   useEffect(() => {
@@ -527,10 +530,10 @@ export default function DiagnosticoIndividualPage() {
     }
   };
 
-  const saveToSupabase = async (finalResp: Record<string, number>, empresaId: string) => {
+  const saveToSupabase = async (finalResp: Record<string, number>, empresaId: string): Promise<{ ok: boolean; id: string | null }> => {
     const scores = calcularScoresInd(finalResp);
     try {
-      const { error } = await supabase.from('diagnosticos_ind').insert([{
+      const { data, error } = await supabase.from('diagnosticos_ind').insert([{
         empresa_id: empresaId,
         respuestas: JSON.parse(JSON.stringify({ ...finalResp, perfil: perfilRespuestas })),
         scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall })),
@@ -538,13 +541,16 @@ export default function DiagnosticoIndividualPage() {
         nombre: identityData.nombre.trim() || null,
         email: identityData.email.trim() || null,
         completado_en: new Date().toISOString(),
-      } as any]);
+      } as any]).select('id').single();
       
       if (error) {
         logError('DiagnosticoIndividual.diagnosticos_ind.insert', error);
         toast({ title: 'Error al guardar', description: `Tu resultado se muestra pero no se pudo guardar. ${safeErrorMessage(error, '')}`.trim(), variant: 'destructive', duration: 10000 });
-        return false;
+        return { ok: false, id: null };
       }
+
+      const newId = (data as { id: string } | null)?.id ?? null;
+      if (newId) setDiagId(newId);
 
       if (token) {
         await supabase.rpc('marcar_invitacion_usada', {
@@ -556,11 +562,11 @@ export default function DiagnosticoIndividualPage() {
       }
       // Fire-and-forget email send
       sendResultadosEmail(finalResp, identityData);
-      return true;
+      return { ok: true, id: newId };
     } catch (err) {
       console.error('Error saving diagnostico:', err);
       toast({ title: 'Error al guardar', description: 'Tu resultado se muestra pero no se pudo guardar.', variant: 'destructive', duration: 8000 });
-      return false;
+      return { ok: false, id: null };
     }
   };
 
@@ -569,8 +575,8 @@ export default function DiagnosticoIndividualPage() {
     let savedOk = false;
     if (hasToken && tokenEmpresaId) {
       const saved = await saveToSupabase(finalResp, tokenEmpresaId);
-      setSavedToCompany(saved);
-      savedOk = saved;
+      setSavedToCompany(saved.ok);
+      savedOk = saved.ok;
     }
     setSaving(false);
     setPhase('resultado');
@@ -639,7 +645,7 @@ export default function DiagnosticoIndividualPage() {
         // and inline the area in the insert by temporarily overriding via closure won't work.
         // Simpler: do the insert here directly to ensure area+ids are correct.
         const scores = calcularScoresInd(respuestas);
-        const { error } = await supabase.from('diagnosticos_ind').insert([{
+        const { data: insertedDiag, error } = await supabase.from('diagnosticos_ind').insert([{
           empresa_id: empresaId,
           respuestas: JSON.parse(JSON.stringify({ ...respuestas, perfil: perfilRespuestas })),
           scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall })),
@@ -647,12 +653,14 @@ export default function DiagnosticoIndividualPage() {
           nombre: identity.nombre.trim() || null,
           email: identity.email.trim() || null,
           completado_en: new Date().toISOString(),
-        } as any]);
+        } as any]).select('id').single();
         if (error) {
           setLinkError('Error al guardar. Intenta de nuevo.');
           setLinkSaving(false);
           return;
         }
+        const newId = (insertedDiag as { id: string } | null)?.id ?? null;
+        if (newId) setDiagId(newId);
         // Mark invitation as used via secure RPC (token-validated server-side)
         if (invitacionId) {
           await supabase.rpc('marcar_invitacion_usada', {
@@ -669,7 +677,7 @@ export default function DiagnosticoIndividualPage() {
       } else {
         // Fallback (shouldn't happen now): old behavior
         const saved = await saveToSupabase(respuestas, empresaId);
-        if (saved) {
+        if (saved.ok) {
           setSavedToCompany(true);
           toast({ title: '✅ ¡Diagnóstico guardado!', description: 'Tu resultado ahora está vinculado a tu empresa.' });
         } else {
@@ -1222,7 +1230,31 @@ export default function DiagnosticoIndividualPage() {
         {!savedToCompany && (
           <div id="referido-section">
             <AccionesResultadoSection
-              onSendEmail={(identity) => sendResultadosEmail(respuestas, identity)}
+              diagId={diagId}
+              onSendEmail={async (identity) => {
+                // Anonymous flow: persist diagnostic before sending email so banner can link it
+                if (!diagId) {
+                  try {
+                    const scores = calcularScoresInd(respuestas);
+                    const { data: anon, error: anonErr } = await supabase.from('diagnosticos_ind').insert([{
+                      empresa_id: null,
+                      respuestas: JSON.parse(JSON.stringify({ ...respuestas, perfil: perfilRespuestas })),
+                      scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall })),
+                      area: null,
+                      nombre: identity.nombre.trim() || null,
+                      email: identity.email.trim() || null,
+                      completado_en: new Date().toISOString(),
+                    } as any]).select('id').single();
+                    if (!anonErr) {
+                      const newId = (anon as { id: string } | null)?.id ?? null;
+                      if (newId) setDiagId(newId);
+                    }
+                  } catch (err) {
+                    console.warn('Anonymous diag save failed:', err);
+                  }
+                }
+                await sendResultadosEmail(respuestas, identity);
+              }}
               linkInput={linkInput} setLinkInput={setLinkInput}
               linkError={linkError} setLinkError={setLinkError}
               linkSaving={linkSaving} handleLinkSubmit={handleLinkSubmit}
