@@ -204,7 +204,7 @@ function AccionesResultadoSection({
               </Button>
               <EmailDomainMatchBanner
                 email={email}
-                diagId={null}
+                diagId={diagId}
               />
             </div>
           )}
