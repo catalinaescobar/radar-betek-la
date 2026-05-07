@@ -31,6 +31,7 @@ export interface UseEmailDomainMatchReturn {
 export function useEmailDomainMatch(): UseEmailDomainMatchReturn {
   const [status, setStatus] = useState<DomainMatchStatus>('idle');
   const [empresa, setEmpresa] = useState<EmpresaMatch | null>(null);
+  const [empresaId, setEmpresaId] = useState<string | null>(null);
   const [dominio, setDominio] = useState<string | null>(null);
   const lastCheckedEmail = useRef<string>('');
 
