@@ -105,9 +105,11 @@ function RadarChartInd({ data }: { data: { dimension: string; label: string; val
 
 function AccionesResultadoSection({
   onSendEmail,
+  diagId,
   linkInput, setLinkInput, linkError, setLinkError, linkSaving, handleLinkSubmit,
 }: {
   onSendEmail: (identity: { nombre: string; email: string; area: string }) => Promise<void>;
+  diagId: string | null;
   linkInput: string;
   setLinkInput: (v: string) => void;
   linkError: string;
