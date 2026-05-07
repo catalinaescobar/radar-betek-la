@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useEmailDomainMatch } from '@/hooks/useEmailDomainMatch';
+import { Link } from 'react-router-dom';
 
 interface EmailDomainMatchBannerProps {
   email: string;
@@ -13,7 +14,7 @@ function pluralPersonas(n: number): string {
 }
 
 export function EmailDomainMatchBanner({ email, diagId, onLinked }: EmailDomainMatchBannerProps) {
-  const { status, empresa, dominio, check, linkDiagnostico } = useEmailDomainMatch();
+  const { status, empresa, dominio, check, linkDiagnostico, autoRegisterAndLink } = useEmailDomainMatch();
   const [linking, setLinking] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
@@ -30,14 +31,18 @@ export function EmailDomainMatchBanner({ email, diagId, onLinked }: EmailDomainM
 
   if (status === 'linked' && empresa) {
     const n = empresa.diagnosticosCompletados;
+    const numero = n === 0 ? 1 : n;
     return (
-      <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 flex gap-3 items-start">
-        <div className="text-2xl shrink-0" aria-hidden="true">✅</div>
-        <p className="text-sm text-foreground">
-          Listo — tu resultado está junto con el de{' '}
-          <strong>{n > 0 ? pluralPersonas(n) : 'tu equipo'}</strong> en <strong>{empresa.nombre}</strong>.
-          Todo anonimizado.
-        </p>
+      <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-3">
+        <div className="flex gap-3 items-start">
+          <div className="text-2xl shrink-0" aria-hidden="true">✅</div>
+          <p className="text-sm text-foreground">
+            Eres la persona <strong>#{numero}</strong> de <strong>{empresa.nombre}</strong> — tu resultado está junto con el de tu equipo, todo anonimizado.
+          </p>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to={`/equipo/${empresa.id}`}>Ver comparación con mi equipo →</Link>
+        </Button>
       </div>
     );
   }
@@ -103,13 +108,20 @@ export function EmailDomainMatchBanner({ email, diagId, onLinked }: EmailDomainM
   }
 
   if (status === 'not_found' && dominio) {
-    const nombreSugerido =
-      dominio.split('.')[0].charAt(0).toUpperCase() + dominio.split('.')[0].slice(1);
+    const base = dominio.split('.')[0] ?? '';
+    const nombreSugerido = base
+      .split('-')
+      .filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(' ');
 
-    const registroUrl =
-      `${window.location.origin}/registro` +
-      `?dominio=${encodeURIComponent(dominio)}` +
-      `&empresa=${encodeURIComponent(nombreSugerido)}`;
+    const handleAutoLink = async () => {
+      if (!diagId) return;
+      setLinking(true);
+      const ok = await autoRegisterAndLink(diagId, dominio);
+      setLinking(false);
+      if (ok && empresa) onLinked?.(empresa.id, empresa.nombre);
+    };
 
     return (
       <div className="relative rounded-lg border border-border bg-muted/30 p-5">
@@ -124,15 +136,24 @@ export function EmailDomainMatchBanner({ email, diagId, onLinked }: EmailDomainM
           <div className="text-3xl shrink-0" aria-hidden="true">🏢</div>
           <div className="flex-1 space-y-3">
             <h4 className="font-heading text-base font-bold text-foreground">
-              ¿Registras {nombreSugerido}? Es gratis
+              Eres el primero de {nombreSugerido} en hacer esto
             </h4>
             <p className="text-sm text-muted-foreground">
-              Cuando tus colegas hagan el diagnóstico con el mismo dominio,
-              podrán comparar sus resultados contigo — de forma anónima, sin que nadie vea nombres ni scores individuales.
+              Vincula tu resultado para que tus colegas puedan compararse contigo de forma anónima cuando lo hagan.
             </p>
-            <Button asChild size="sm">
-              <a href={registroUrl}>Registrar {nombreSugerido}</a>
-            </Button>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button onClick={handleAutoLink} size="sm" disabled={!diagId || linking}>
+                {linking ? 'Creando…' : `Vincularme a ${nombreSugerido}`}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setDismissed(true)}>
+                No por ahora
+              </Button>
+            </div>
+            {!diagId && (
+              <p className="text-xs text-muted-foreground">
+                Primero guarda tu resultado con el correo de arriba.
+              </p>
+            )}
           </div>
         </div>
       </div>
