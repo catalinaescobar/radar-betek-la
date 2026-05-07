@@ -4,7 +4,7 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
 function jsonResponse(data: unknown, status = 200) {
@@ -54,11 +54,21 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const url = new URL(req.url);
-    const empresaId = url.searchParams.get("empresaId");
+    let empresaId: string | null = null;
+    try {
+      const body = await req.json();
+      empresaId = body?.empresaId ?? null;
+    } catch {
+      // ignore
+    }
+    if (!empresaId) {
+      const url = new URL(req.url);
+      empresaId = url.searchParams.get("empresaId");
+    }
     if (!empresaId) {
       return jsonResponse({ error: "empresaId requerido" }, 400);
     }
+    console.log("get-equipo-publico empresaId:", empresaId);
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
