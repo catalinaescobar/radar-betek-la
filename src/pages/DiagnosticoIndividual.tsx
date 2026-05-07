@@ -23,6 +23,7 @@ import {
 } from '@/data/diagnostico-individual';
 import type { PreguntaPerfil } from '@/data/diagnostico-individual';
 import { supabase } from '@/integrations/supabase/client';
+import { extraerDominio } from '@/lib/dominio-utils';
 import { getPlan } from '@/data/planes';
 import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { useToast } from '@/hooks/use-toast';
