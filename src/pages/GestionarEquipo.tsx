@@ -13,6 +13,7 @@ import { Logo } from '@/components/Logo';
 import { useToast } from '@/hooks/use-toast';
 import { UserMenu } from '@/components/UserMenu';
 import { InvitePanel } from '@/components/InvitePanel';
+import { PaseDeMandoBanner } from '@/components/PaseDeMandoBanner';
 import { getPlan } from '@/data/planes';
 import { DIMENSIONES_IND, getNivelInd } from '@/data/diagnostico-individual';
 
@@ -145,6 +146,15 @@ export default function GestionarEquipoPage() {
 
   const completedCount = enriched.filter(e => e.estado.label === 'Completado').length;
 
+  const anonMap = useMemo(() => {
+    const completados = diagInds
+      .filter(d => d.completado_en)
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+    const map = new Map<string, string>();
+    completados.forEach((d, i) => map.set(d.id, `Colaborador ${i + 1}`));
+    return map;
+  }, [diagInds]);
+
   const filtered = useMemo(() => enriched.filter(e => {
     // Hide old expired (90+ days) unless showExpired is on
     if (e.estado.label === 'Expirada' && !showExpired) {
@@ -241,6 +251,13 @@ export default function GestionarEquipoPage() {
           </div>
         )}
 
+        {completedCount >= 3 && (
+          <PaseDeMandoBanner
+            empresaNombre={empresaNombre}
+            completedCount={completedCount}
+          />
+        )}
+
         {/* Shareable link */}
         <div className="rounded-lg border border-border bg-card p-4">
           <p className="text-sm font-medium text-foreground mb-2">Link de invitación</p>
@@ -321,12 +338,10 @@ export default function GestionarEquipoPage() {
                         {!(row as any).isOrphan && <Checkbox checked={selected.has(row.id)} onCheckedChange={() => toggleSelect(row.id)} />}
                       </td>
                       <td className="py-3 px-4 text-foreground font-medium">
-                        {(row as any).isOrphan ? <span className="italic opacity-60">Anónimo</span> : (row.nombre || '—')}
+                        {anonMap.get(row.id) ?? <span className="italic opacity-60">Pendiente</span>}
                       </td>
                       <td className="py-3 px-4 text-muted-foreground">
-                        {(row as any).isOrphan || row.email === '—' || row.email.endsWith('@diagnostico-publico.local')
-                          ? <span className="italic opacity-60">Sin correo</span>
-                          : row.email}
+                        <span className="italic opacity-60 text-xs">Anonimizado</span>
                       </td>
                       <td className="py-3 px-4 text-muted-foreground">{row.area || '—'}</td>
                       <td className="py-3 px-4">
