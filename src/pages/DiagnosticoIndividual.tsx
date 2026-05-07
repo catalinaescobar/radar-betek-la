@@ -341,6 +341,10 @@ function AccionesResultadoSection({
           </Button>
         </div>
       </div>
+
+      <div className="mt-6">
+        <EmailDomainMatchBanner email={email} diagId={diagId} />
+      </div>
     </div>
   );
 }
