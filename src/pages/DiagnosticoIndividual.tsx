@@ -412,6 +412,7 @@ export default function DiagnosticoIndividualPage() {
   const [existingDiag, setExistingDiag] = useState<{ hasExisting: boolean; completed: boolean; email: string } | null>(null);
   const [empresaNombre, setEmpresaNombre] = useState<string | null>(null);
   const [createdInvitacionId, setCreatedInvitacionId] = useState<string | null>(null);
+  const [diagId, setDiagId] = useState<string | null>(null);
 
   // Validate token on mount
   useEffect(() => {
