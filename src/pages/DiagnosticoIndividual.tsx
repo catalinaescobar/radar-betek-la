@@ -1171,7 +1171,7 @@ export default function DiagnosticoIndividualPage() {
   );
   const fortalezaDim = sortedDims[0];
   const brechaDim = sortedDims[sortedDims.length - 1];
-  const nombreCompartir = (identityData.nombre.trim() || userName.trim() || 'Mi resultado');
+  const nombreCompartir = (identityData.nombre.trim() || 'Mi resultado');
   const textoLinkedIn = `🎯 ${nivel.nivel} en AI Fluency — ${nombreCompartir}\n\nAcabo de medir mis competencias en IA con BeTek Radar IA.\nMi nivel: ${nivel.nivel}. Mis fortalezas: ${fortalezaDim.nombre}. Mi brecha: ${brechaDim.nombre}.\n\n¿Cuál es el tuyo?\n→ ${window.location.origin}/diagnostico-individual`;
 
   return (
