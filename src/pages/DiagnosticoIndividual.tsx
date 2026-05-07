@@ -244,10 +244,6 @@ function AccionesResultadoSection({
               >
                 {emailState === 'sending' ? 'Enviando...' : 'Enviar resultado'}
               </Button>
-              <EmailDomainMatchBanner
-                email={email}
-                diagId={diagId}
-              />
             </div>
           )}
         </div>
