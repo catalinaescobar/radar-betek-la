@@ -20,6 +20,7 @@ import ContactoPage from "./pages/Contacto";
 import NuevaContrasenaPage from "./pages/NuevaContrasena";
 import UnsubscribePage from "./pages/Unsubscribe";
 import AdminPage from "./pages/Admin";
+import EquipoPublicoPage from "./pages/EquipoPublico";
 import { ChatBubble } from "./components/ChatBubble";
 
 const queryClient = new QueryClient();
@@ -48,6 +49,7 @@ const App = () => (
           <Route path="/nueva-contrasena" element={<NuevaContrasenaPage />} />
           <Route path="/unsubscribe" element={<UnsubscribePage />} />
           <Route path="/admin" element={<AdminPage />} />
+          <Route path="/equipo/:empresaId" element={<EquipoPublicoPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         <ChatBubble />
