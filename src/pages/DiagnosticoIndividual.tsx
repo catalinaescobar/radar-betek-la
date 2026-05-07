@@ -26,6 +26,7 @@ import { getPlan } from '@/data/planes';
 import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { useToast } from '@/hooks/use-toast';
 import type { User } from '@supabase/supabase-js';
+import { EmailDomainMatchBanner } from '@/components/EmailDomainMatchBanner';
 
 // Header global compartido por todas las fases del diagnóstico individual
 function DiagHeader({ leftSlot }: { leftSlot?: React.ReactNode }) {
@@ -203,6 +204,10 @@ function AccionesResultadoSection({
               >
                 {emailState === 'sending' ? 'Enviando...' : 'Enviar resultado'}
               </Button>
+              <EmailDomainMatchBanner
+                email={email}
+                diagId={null}
+              />
             </div>
           )}
         </div>
@@ -294,9 +299,9 @@ function AccionesResultadoSection({
           <div className="flex-1" />
           <Button
             className="w-full"
-            onClick={() => window.open(whatsappUrl, '_blank')}
+            onClick={() => { window.location.href = '/registro'; }}
           >
-            Escribir por WhatsApp ›
+            Registrar mi empresa ›
           </Button>
         </div>
       </div>
