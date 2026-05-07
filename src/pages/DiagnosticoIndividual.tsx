@@ -1320,6 +1320,7 @@ export default function DiagnosticoIndividualPage() {
                     } as any]).select('id').single();
                     if (!anonErr) {
                       const newId = (anon as { id: string } | null)?.id ?? null;
+                      console.log('diagId capturado:', newId);
                       if (newId) setDiagId(newId);
                     }
                   } catch (err) {
