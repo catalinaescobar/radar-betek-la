@@ -29,6 +29,8 @@ import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { useToast } from '@/hooks/use-toast';
 import type { User } from '@supabase/supabase-js';
 import { EmailDomainMatchBanner } from '@/components/EmailDomainMatchBanner';
+import { BadgeCard } from '@/components/BadgeCard';
+import html2canvas from 'html2canvas';
 
 // Header global compartido por todas las fases del diagnóstico individual
 function DiagHeader({ leftSlot }: { leftSlot?: React.ReactNode }) {
