@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
           email: emailIn?.trim() || null,
           nombre: nombreIn?.trim() || null,
           completado_en: completadoEnIn ?? new Date().toISOString(),
-          origen: 'dominio',
+          origen: origenIn || 'dominio',
         })
         .select("id")
         .single();
