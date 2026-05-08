@@ -35,7 +35,7 @@ interface DiagnosticoOrg {
 interface DiagnosticoInd {
   id: string; scores: Record<string, number> | null; perfil_id: string | null;
   area: string | null; created_at: string; completado_en: string | null;
-  nombre?: string | null; email?: string | null;
+  nombre?: string | null; email?: string | null; origen?: string | null;
 }
 
 interface Invitacion {
