@@ -11,7 +11,7 @@ const ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const WELCOME: Msg = {
   role: 'assistant',
   content:
-    '¡Hola! 👋 Soy el asistente de **BeTek Radar IA**. Te puedo ayudar con:\n\n• Cómo funcionan los diagnósticos\n• Planes y precios\n• Conectarte con un especialista\n\n¿En qué te ayudo?',
+    '¡Hola! 👋 Soy el asistente de **BeTek Radar IA**. Te puedo ayudar con:\n\n• Cómo funcionan los diagnósticos\n• Cómo compararte con tu equipo\n• Servicios de BeTek\n• Conectarte con un especialista\n\n¿En qué te ayudo?',
 };
 
 export function ChatBubble() {
