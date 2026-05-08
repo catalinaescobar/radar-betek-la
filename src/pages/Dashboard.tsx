@@ -209,6 +209,8 @@ export default function DashboardPage() {
       score: (match?.scores as any)?.overall as number | undefined,
       fecha,
       isOrphan: false,
+      diagId: match?.id ?? null,
+      origen: (match as any)?.origen ?? null,
     };
   });
   // Diagnósticos completados sin invitación asociada (link público sin identidad)
@@ -228,9 +230,21 @@ export default function DashboardPage() {
       score: (d.scores as any)?.overall as number | undefined,
       fecha: d.completado_en as string,
       isOrphan: !d.nombre && (!d.email || String(d.email).endsWith('@diagnostico-publico.local')),
+      diagId: d.id as string,
+      origen: (d.origen as string | null) ?? null,
     }));
   const enrichedInvs = [...fromInvs, ...orphans];
   const indCount = enrichedInvs.filter(e => e.estado.label === 'Completado').length;
+
+  // Anonymous numbering map for non-token diagnostics
+  const anonMapDash = (() => {
+    const completados = [...diagInds]
+      .filter(d => d.completado_en)
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+    const map = new Map<string, string>();
+    completados.forEach((d, i) => map.set(d.id, `Colaborador ${i + 1}`));
+    return map;
+  })();
   const filteredInvs = enrichedInvs.filter(e => {
     if (search) {
       const q = search.toLowerCase();
