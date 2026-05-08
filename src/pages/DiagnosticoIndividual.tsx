@@ -1242,113 +1242,171 @@ export default function DiagnosticoIndividualPage() {
           <p className="text-lg text-muted-foreground mt-2 max-w-md mx-auto">{nivel.frase}</p>
         </div>
 
-        {/* ─── 2. RADAR DE LAS 4 DIMENSIONES ─── */}
-        <div className="bg-card rounded-xl border border-border p-6">
-          <div className="flex items-center justify-between gap-3 mb-1 flex-wrap">
-            <h2 className="font-heading text-lg font-bold text-foreground">Tu radar de Competencias en IA</h2>
-            <Badge variant={nivelBadge.variant} className={nivelBadge.className}>{nivelBadge.label}</Badge>
-          </div>
-          <p className="text-sm text-muted-foreground mb-4">Puntuación por competencia</p>
-          <RadarChartInd data={radarData} />
-          {/* Dimension scores list */}
-          <div className="grid grid-cols-2 gap-3 mt-4">
-            {DIMENSIONES_IND.map(dim => {
-              const dimScore = scores.dimensiones[dim.id] ?? 0;
-              return (
-                <div key={dim.id} className="flex items-center gap-2">
-                  <span className="text-sm">{dim.icono}</span>
-                  <span className="text-sm text-foreground font-medium flex-1">{dim.nombre}</span>
-                  <span className="text-sm font-bold text-foreground">{dimScore}/100</span>
+        {/* ─── GATE: bloquea contenido detallado hasta que la persona dé su correo ─── */}
+        {(() => {
+          const handleAnonymousSend = async (identity: { nombre: string; email: string; area: string }) => {
+            if (!diagId) {
+              try {
+                const scoresLocal = calcularScoresInd(respuestas);
+                const dominio = extraerDominio(identity.email);
+                const scoresPayload = { ...scoresLocal.dimensiones, overall: scoresLocal.overall };
+                const { data } = await supabase.functions.invoke('auto-registrar-empresa', {
+                  body: {
+                    dominio,
+                    scores: scoresPayload,
+                    email: identity.email.trim() || null,
+                    nombre: identity.nombre.trim() || null,
+                    completadoEn: new Date().toISOString(),
+                  },
+                });
+                const newId = (data as { diagId?: string } | null)?.diagId ?? null;
+                if (newId) setDiagId(newId);
+              } catch (err) {
+                console.error('auto-registrar-empresa threw:', err);
+              }
+            }
+            await sendResultadosEmail(respuestas, identity);
+          };
+
+          if (!gateUnlocked) {
+            const valid =
+              gateNombre.trim().length > 0 &&
+              /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gateEmail.trim());
+            return (
+              <div className="max-w-md mx-auto rounded-2xl border-2 border-primary/40 bg-gradient-to-b from-primary/5 to-card p-6 md:p-8 shadow-[0_0_60px_-15px_hsl(var(--primary)/0.4)] text-center">
+                <h2 className="font-heading text-xl md:text-2xl font-extrabold text-foreground mb-2">
+                  ¿Cuáles son tus competencias detalladas?
+                </h2>
+                <p className="text-sm text-muted-foreground mb-5">
+                  Ingresa tu correo para ver el radar completo y compararte con tu equipo.
+                </p>
+                <div className="space-y-3 text-left">
+                  <div>
+                    <label className="text-xs text-muted-foreground">Nombre completo</label>
+                    <Input
+                      value={gateNombre}
+                      onChange={(e) => setGateNombre(e.target.value)}
+                      placeholder="Tu nombre"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-muted-foreground">Correo electrónico</label>
+                    <Input
+                      type="email"
+                      value={gateEmail}
+                      onChange={(e) => setGateEmail(e.target.value)}
+                      placeholder="tu@correo.com"
+                    />
+                  </div>
+                  <Button
+                    className="w-full"
+                    disabled={!valid}
+                    onClick={async () => {
+                      await handleAnonymousSend({
+                        nombre: gateNombre.trim(),
+                        email: gateEmail.trim(),
+                        area: '',
+                      });
+                      setGateUnlocked(true);
+                      toast({ title: '✅ ¡Listo!', description: 'Te enviamos tu resultado a tu correo.' });
+                    }}
+                  >
+                    Ver mi resultado completo
+                  </Button>
+                  <p className="text-xs text-muted-foreground text-center">
+                    Si usas tu correo corporativo, podrás compararte de forma anónima con tu equipo.
+                  </p>
                 </div>
-              );
-            })}
-          </div>
-        </div>
+              </div>
+            );
+          }
 
-        {/* ─── 3. PUNTO CIEGO ─── */}
-        {mostrarPuntoCiego ? (
-          <div
-            className="rounded-xl p-6"
-            style={{
-              backgroundColor: `${weakestDim?.color}10`,
-              borderLeft: `4px solid ${weakestDim?.color || 'hsl(var(--primary))'}`,
-            }}
-          >
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-xl">🪞</span>
-              <h2 className="font-heading text-lg font-bold text-foreground">Tu punto ciego</h2>
-            </div>
-            <p className="text-sm text-foreground/90 leading-relaxed">{insightIncomodo}</p>
-            <p className="text-xs text-muted-foreground mt-3">
-              Dimensión más baja: {weakestDim?.icono} <strong>{weakestDim?.nombre}</strong> — {scores.dimensiones[weakestDimId]}%
-            </p>
-          </div>
-        ) : (
-          <div
-            className="rounded-xl p-6"
-            style={{
-              backgroundColor: 'hsl(var(--primary) / 0.08)',
-              borderLeft: '4px solid hsl(var(--primary))',
-            }}
-          >
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-xl">🪞</span>
-              <h2 className="font-heading text-lg font-bold text-foreground">Tu punto ciego</h2>
-            </div>
-            <p className="text-sm text-foreground/90 leading-relaxed">
-              Tus 4 dimensiones están en nivel avanzado o referente. El riesgo ahora no es lo que no sabes — es no compartirlo. Considera ser el referente de IA de tu equipo.
-            </p>
-          </div>
-        )}
+          return (
+            <>
+              {/* ─── 2. RADAR DE LAS 4 DIMENSIONES ─── */}
+              <div className="bg-card rounded-xl border border-border p-6">
+                <div className="flex items-center justify-between gap-3 mb-1 flex-wrap">
+                  <h2 className="font-heading text-lg font-bold text-foreground">Tu radar de Competencias en IA</h2>
+                  <Badge variant={nivelBadge.variant} className={nivelBadge.className}>{nivelBadge.label}</Badge>
+                </div>
+                <p className="text-sm text-muted-foreground mb-4">Puntuación por competencia</p>
+                <RadarChartInd data={radarData} />
+                <div className="grid grid-cols-2 gap-3 mt-4">
+                  {DIMENSIONES_IND.map(dim => {
+                    const dimScore = scores.dimensiones[dim.id] ?? 0;
+                    return (
+                      <div key={dim.id} className="flex items-center gap-2">
+                        <span className="text-sm">{dim.icono}</span>
+                        <span className="text-sm text-foreground font-medium flex-1">{dim.nombre}</span>
+                        <span className="text-sm font-bold text-foreground">{dimScore}/100</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
 
-        {/* ─── 3.5 COMPARTIR EN LINKEDIN (PRIMARIO) ─── */}
-        <ResultadoShareCard
-          texto={textoLinkedIn}
-          nivel={nivel.nivel}
-          fortaleza={fortalezaDim.nombre}
-          brecha={brechaDim.nombre}
-        />
+              {/* ─── 3. PUNTO CIEGO ─── */}
+              {mostrarPuntoCiego ? (
+                <div
+                  className="rounded-xl p-6"
+                  style={{
+                    backgroundColor: `${weakestDim?.color}10`,
+                    borderLeft: `4px solid ${weakestDim?.color || 'hsl(var(--primary))'}`,
+                  }}
+                >
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-xl">🪞</span>
+                    <h2 className="font-heading text-lg font-bold text-foreground">Tu punto ciego</h2>
+                  </div>
+                  <p className="text-sm text-foreground/90 leading-relaxed">{insightIncomodo}</p>
+                  <p className="text-xs text-muted-foreground mt-3">
+                    Dimensión más baja: {weakestDim?.icono} <strong>{weakestDim?.nombre}</strong> — {scores.dimensiones[weakestDimId]}%
+                  </p>
+                </div>
+              ) : (
+                <div
+                  className="rounded-xl p-6"
+                  style={{
+                    backgroundColor: 'hsl(var(--primary) / 0.08)',
+                    borderLeft: '4px solid hsl(var(--primary))',
+                  }}
+                >
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-xl">🪞</span>
+                    <h2 className="font-heading text-lg font-bold text-foreground">Tu punto ciego</h2>
+                  </div>
+                  <p className="text-sm text-foreground/90 leading-relaxed">
+                    Tus 4 dimensiones están en nivel avanzado o referente. El riesgo ahora no es lo que no sabes — es no compartirlo. Considera ser el referente de IA de tu equipo.
+                  </p>
+                </div>
+              )}
 
-        {/* ─── 4. ACCIONES CON TU RESULTADO ─── */}
-        {!savedToCompany && (
-          <div id="referido-section">
-            <AccionesResultadoSection
-              diagId={diagId}
-              onSendEmail={async (identity) => {
-                // Anonymous flow: persist diagnostic via edge function (service role) so banner can link it
-                if (!diagId) {
-                  try {
-                    const scores = calcularScoresInd(respuestas);
-                    const dominio = extraerDominio(identity.email);
-                    const scoresPayload = { ...scores.dimensiones, overall: scores.overall };
-                    console.log('Invocando auto-registrar-empresa:', { dominio, email: identity.email });
-                    const { data, error } = await supabase.functions.invoke('auto-registrar-empresa', {
-                      body: {
-                        dominio,
-                        scores: scoresPayload,
-                        email: identity.email.trim() || null,
-                        nombre: identity.nombre.trim() || null,
-                        completadoEn: new Date().toISOString(),
-                      },
-                    });
-                    console.log('Respuesta auto-registrar-empresa:', { data, error });
-                    const newId = (data as { diagId?: string } | null)?.diagId ?? null;
-                    if (newId) {
-                      setDiagId(newId);
-                      console.log('diagId seteado en estado:', newId);
-                    }
-                  } catch (err) {
-                    console.error('auto-registrar-empresa threw:', err);
-                  }
-                }
-                await sendResultadosEmail(respuestas, identity);
-              }}
-              linkInput={linkInput} setLinkInput={setLinkInput}
-              linkError={linkError} setLinkError={setLinkError}
-              linkSaving={linkSaving} handleLinkSubmit={handleLinkSubmit}
-            />
-          </div>
-        )}
+              {/* ─── 3.5 COMPARTIR EN LINKEDIN ─── */}
+              <ResultadoShareCard
+                texto={textoLinkedIn}
+                nivel={nivel.nivel}
+                fortaleza={fortalezaDim.nombre}
+                brecha={brechaDim.nombre}
+              />
+
+              {/* ─── 4. ACCIONES CON TU RESULTADO ─── */}
+              {!savedToCompany && (
+                <div id="referido-section">
+                  <AccionesResultadoSection
+                    diagId={diagId}
+                    onSendEmail={handleAnonymousSend}
+                    initialNombre={gateNombre}
+                    initialEmail={gateEmail}
+                    initialSent={!!gateEmail.trim()}
+                    linkInput={linkInput} setLinkInput={setLinkInput}
+                    linkError={linkError} setLinkError={setLinkError}
+                    linkSaving={linkSaving} handleLinkSubmit={handleLinkSubmit}
+                  />
+                </div>
+              )}
+            </>
+          );
+        })()}
 
         {savedToCompany && (
           <div className="rounded-xl border border-success/30 bg-success/5 p-6 text-center">
