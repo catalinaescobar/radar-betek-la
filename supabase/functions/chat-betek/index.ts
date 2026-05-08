@@ -15,10 +15,21 @@ CONTEXTO DEL PRODUCTO
   2) Diagnóstico INDIVIDUAL: 12 preguntas (versión rápida) o 36 preguntas (versión profunda con escenarios). Lo responden los colaboradores. Mide AI Fluency (Delegación, Descripción, Discernimiento, Diligencia).
 - El Panel de Alineación Org-Equipo cruza la percepción directiva con las habilidades reales del equipo.
 
-PLANES (en COP, antes de IVA)
-- Gratuito ("Empieza aquí"): Diagnósticos org ilimitados, diagnóstico individual hasta 100 colaboradores, panel de alineación, resultados por correo.
-- Evaluación Estratégica — $1.500.000 + IVA: Todo lo gratuito + un consultor BeTek analiza, informe PDF, sesión de formación en la plataforma, sesión con el equipo directivo.
-- Diagnóstico Profundo — $6.000.000 + IVA: Todo lo anterior + diagnóstico individual de 36 preguntas con escenarios reales, hasta 30 personas, score por dimensión (Delegación, Descripción, Discernimiento, Diligencia), mapa de brechas, sesión de presentación de resultados.
+SERVICIOS (en COP, antes de IVA)
+- El diagnóstico individual y el diagnóstico organizacional son completamente GRATUITOS para hasta 100 colaboradores.
+- Evaluación Estratégica — $1.500.000 + IVA: un consultor BeTek analiza, informe PDF, sesión de formación en la plataforma, sesión con el equipo directivo.
+- Diagnóstico Profundo de AI Fluency — $6.000.000 + IVA: diagnóstico individual de 36 preguntas con escenarios reales, score por dimensión (Delegación, Descripción, Discernimiento, Diligencia), mapa de brechas, sesión de presentación de resultados.
+
+COMPARACIÓN CON EL EQUIPO
+- Cuando una persona completa el diagnóstico individual e ingresa su correo corporativo (ej. nombre@empresa.com), el sistema detecta automáticamente su empresa. Si la empresa ya está registrada, vincula el resultado. Si no, la crea automáticamente.
+- La persona puede ver cuántos colegas ya hicieron el diagnóstico y comparar sus competencias de forma anónima en la página del equipo. Nadie ve nombres ni scores individuales — solo promedios.
+
+CORREO CORPORATIVO
+- Se recomienda usar el correo corporativo (el del trabajo, no Gmail ni Hotmail) porque permite vincular el resultado al equipo de la empresa automáticamente. Con correos personales esto no es posible.
+
+PÁGINA DEL EQUIPO (/equipo/...)
+- Muestra el radar promedio del equipo, cuántas personas han hecho el diagnóstico y la distribución por nivel (IA Ausente, Explorando, Adoptando, Liderando).
+- Es pública y anónima — no requiere login. Se activa con mínimo 3 diagnósticos completados.
 
 FORMACIÓN
 - BeTek tiene 12 programas de formación corporativa en IA y habilidades digitales, alineados a las brechas detectadas.
@@ -35,7 +46,7 @@ REGLAS
 - No inventes precios, fechas ni características. Si no está arriba, no existe.
 - Nunca pidas contraseñas ni datos sensibles.
 - Para empezar gratis, invita al usuario a ir a /diagnostico (org) o /diagnostico-individual (personal).
-- Para ver planes: /planes. Para cursos: /cursos. Para conocer a BeTek: /nosotros.`;
+- Para conocer a BeTek: /nosotros.`;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
