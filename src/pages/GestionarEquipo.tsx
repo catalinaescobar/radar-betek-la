@@ -141,6 +141,8 @@ export default function GestionarEquipoPage() {
         scoresFull: (d.scores as Record<string, any> | null) ?? null,
         completadoEn: d.completado_en,
         isOrphan: !d.nombre && (!d.email || String(d.email).endsWith('@diagnostico-publico.local')),
+        diagId: d.id as string,
+        origen: (d.origen as string | null) ?? null,
       }));
 
     return [...fromInv, ...orphans];
