@@ -653,7 +653,13 @@ export default function DiagnosticoIndividualPage() {
       
       if (error) {
         logError('DiagnosticoIndividual.diagnosticos_ind.insert', error);
-        toast({ title: 'Error al guardar', description: `Tu resultado se muestra pero no se pudo guardar. ${safeErrorMessage(error, '')}`.trim(), variant: 'destructive', duration: 10000 });
+        if (token) {
+          // For token users, still send the email and show a neutral message
+          sendResultadosEmail(finalResp, identityData);
+          toast({ title: 'Tu resultado está listo', description: 'Lo puedes ver aquí y en tu correo.', duration: 6000 });
+        } else {
+          toast({ title: 'Error al guardar', description: `Tu resultado se muestra pero no se pudo guardar. ${safeErrorMessage(error, '')}`.trim(), variant: 'destructive', duration: 10000 });
+        }
         return { ok: false, id: null };
       }
 
