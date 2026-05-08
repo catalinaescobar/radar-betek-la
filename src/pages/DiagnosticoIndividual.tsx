@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { AppFooter } from '@/components/AppFooter';
 import { trackEvento } from '@/lib/tracking';
 import { Link, useSearchParams, useParams, useNavigate } from 'react-router-dom';
@@ -506,6 +506,7 @@ export default function DiagnosticoIndividualPage() {
   const [saving, setSaving] = useState(false);
   const [savedToCompany, setSavedToCompany] = useState(false);
   const [tokenEmpresaId, setTokenEmpresaId] = useState<string | null>(null);
+  const hasLinkedToCompany = useRef(false);
   const [linkInput, setLinkInput] = useState('');
   const [linkError, setLinkError] = useState('');
   const [linkSaving, setLinkSaving] = useState(false);
@@ -730,6 +731,8 @@ export default function DiagnosticoIndividualPage() {
 
       // Auto-link to empresa via edge function (token flow)
       try {
+        if (hasLinkedToCompany.current) return;
+        hasLinkedToCompany.current = true;
         const scoresCalc = calcularScoresInd(finalResp);
         const scoresPayload = { ...scoresCalc.dimensiones, overall: scoresCalc.overall };
         await supabase.functions.invoke('auto-registrar-empresa', {
