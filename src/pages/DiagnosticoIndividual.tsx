@@ -146,6 +146,62 @@ function ResultadoShareCard({
   );
 }
 
+function SimpleEmailCard({
+  onSendEmail,
+}: {
+  onSendEmail: (identity: { nombre: string; email: string; area: string }) => Promise<void>;
+}) {
+  const { toast } = useToast();
+  const [nombre, setNombre] = useState('');
+  const [email, setEmail] = useState('');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const valid =
+    nombre.trim().length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
+  const handle = async () => {
+    if (!valid || state === 'sending') return;
+    setState('sending');
+    try {
+      await onSendEmail({ nombre: nombre.trim(), email: email.trim(), area: '' });
+      setState('sent');
+      toast({ title: '✅ ¡Listo!', description: 'Te enviamos tu resultado a tu correo.' });
+    } catch {
+      setState('idle');
+      toast({ title: 'Error al enviar', description: 'Intenta de nuevo en un momento.', variant: 'destructive' });
+    }
+  };
+
+  if (state === 'sent') {
+    return (
+      <div className="rounded-xl border border-success/30 bg-success/5 p-6 text-center">
+        <span className="text-3xl mb-2 block">✅</span>
+        <p className="text-sm text-foreground font-medium">¡Enviado! Revisa {email}.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-border bg-card p-6 md:p-8">
+      <h3 className="font-heading text-xl font-bold text-foreground mb-4 text-center">
+        ¿Quieres recibir tu resultado por correo?
+      </h3>
+      <div className="space-y-3 max-w-md mx-auto">
+        <div>
+          <label className="text-xs text-muted-foreground">Nombre completo</label>
+          <Input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Tu nombre" disabled={state === 'sending'} />
+        </div>
+        <div>
+          <label className="text-xs text-muted-foreground">Correo electrónico</label>
+          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@correo.com" disabled={state === 'sending'} />
+        </div>
+        <Button className="w-full" onClick={handle} disabled={!valid || state === 'sending'}>
+          {state === 'sending' ? 'Enviando...' : 'Enviar'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function AccionesResultadoSection({
   onSendEmail,
   diagId,
