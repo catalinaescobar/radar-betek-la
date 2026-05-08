@@ -727,6 +727,25 @@ export default function DiagnosticoIndividualPage() {
       const saved = await saveToSupabase(finalResp, tokenEmpresaId);
       setSavedToCompany(saved.ok);
       savedOk = saved.ok;
+
+      // Auto-link to empresa via edge function (token flow)
+      try {
+        const scoresCalc = calcularScoresInd(finalResp);
+        const scoresPayload = { ...scoresCalc.dimensiones, overall: scoresCalc.overall };
+        await supabase.functions.invoke('auto-registrar-empresa', {
+          body: {
+            empresaId: tokenEmpresaId,
+            scores: scoresPayload,
+            origen: 'token',
+            completadoEn: new Date().toISOString(),
+            diagId: saved.id,
+            email: identityData.email?.trim() || null,
+            nombre: identityData.nombre?.trim() || null,
+          },
+        });
+      } catch (e) {
+        console.warn('auto-registrar-empresa (token) failed:', e);
+      }
     } else if (isAuthenticated && identityData.email) {
       // Authenticated user without token: auto-send results email like token flow
       sendResultadosEmail(finalResp, identityData);
