@@ -523,6 +523,35 @@ export default function DiagnosticoIndividualPage() {
   const [gateUnlocked, setGateUnlocked] = useState<boolean>(() => !!searchParams.get('token') || !!companyToken);
   const [gateNombre, setGateNombre] = useState('');
   const [gateEmail, setGateEmail] = useState('');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  // Unlock gate and prefill identity if user is authenticated
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (cancelled || !session?.user) return;
+      setIsAuthenticated(true);
+      setGateUnlocked(true);
+      const { data: perfil } = await supabase
+        .from('perfiles')
+        .select('nombre, area')
+        .eq('id', session.user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      const nombre = perfil?.nombre || '';
+      const email = session.user.email || '';
+      const area = (perfil as any)?.area || '';
+      setIdentityData(d => ({
+        nombre: d.nombre || nombre,
+        email: d.email || email,
+        area: d.area || area,
+      }));
+      setGateNombre(prev => prev || nombre);
+      setGateEmail(prev => prev || email);
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   // Validate token on mount
   useEffect(() => {
@@ -696,6 +725,9 @@ export default function DiagnosticoIndividualPage() {
       const saved = await saveToSupabase(finalResp, tokenEmpresaId);
       setSavedToCompany(saved.ok);
       savedOk = saved.ok;
+    } else if (isAuthenticated && identityData.email) {
+      // Authenticated user without token: auto-send results email like token flow
+      sendResultadosEmail(finalResp, identityData);
     }
     setSaving(false);
     setPhase('resultado');
