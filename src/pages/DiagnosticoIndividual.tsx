@@ -464,6 +464,9 @@ export default function DiagnosticoIndividualPage() {
   const [empresaNombre, setEmpresaNombre] = useState<string | null>(null);
   const [createdInvitacionId, setCreatedInvitacionId] = useState<string | null>(null);
   const [diagId, setDiagId] = useState<string | null>(null);
+  const [gateUnlocked, setGateUnlocked] = useState<boolean>(() => !!searchParams.get('token') || !!companyToken);
+  const [gateNombre, setGateNombre] = useState('');
+  const [gateEmail, setGateEmail] = useState('');
 
   // Validate token on mount
   useEffect(() => {
