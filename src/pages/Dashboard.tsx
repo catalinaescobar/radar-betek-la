@@ -526,9 +526,13 @@ export default function DashboardPage() {
                             <td className="py-3 px-4">
                               <div>
                                 <p className="text-foreground font-medium">
-                                  {row.isOrphan ? <span className="italic opacity-60">Anónimo</span> : (row.nombre || '—')}
+                                  {row.origen === 'token'
+                                    ? (row.nombre || row.email)
+                                    : (anonMapDash.get(row.diagId ?? row.id.replace('orphan-', '')) ?? <span className="italic opacity-60">Colaborador</span>)}
                                 </p>
-                                <p className="text-xs text-muted-foreground">{row.email}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {row.origen === 'token' ? row.email : <span className="italic opacity-60">Anonimizado</span>}
+                                </p>
                               </div>
                             </td>
                             <td className="py-3 px-4 text-muted-foreground">{row.area || '—'}</td>
