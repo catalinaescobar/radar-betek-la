@@ -523,6 +523,7 @@ export default function DiagnosticoIndividualPage() {
   const [gateUnlocked, setGateUnlocked] = useState<boolean>(() => !!searchParams.get('token') || !!companyToken);
   const [gateNombre, setGateNombre] = useState('');
   const [gateEmail, setGateEmail] = useState('');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   // Unlock gate and prefill identity if user is authenticated
   useEffect(() => {
@@ -530,6 +531,7 @@ export default function DiagnosticoIndividualPage() {
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (cancelled || !session?.user) return;
+      setIsAuthenticated(true);
       setGateUnlocked(true);
       const { data: perfil } = await supabase
         .from('perfiles')
@@ -537,11 +539,16 @@ export default function DiagnosticoIndividualPage() {
         .eq('id', session.user.id)
         .maybeSingle();
       if (cancelled) return;
+      const nombre = perfil?.nombre || '';
+      const email = session.user.email || '';
+      const area = (perfil as any)?.area || '';
       setIdentityData(d => ({
-        nombre: d.nombre || perfil?.nombre || '',
-        email: d.email || session.user.email || '',
-        area: d.area || (perfil as any)?.area || '',
+        nombre: d.nombre || nombre,
+        email: d.email || email,
+        area: d.area || area,
       }));
+      setGateNombre(prev => prev || nombre);
+      setGateEmail(prev => prev || email);
     })();
     return () => { cancelled = true; };
   }, []);
