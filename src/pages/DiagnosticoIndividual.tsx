@@ -670,8 +670,9 @@ export default function DiagnosticoIndividualPage() {
   const saveToSupabase = async (finalResp: Record<string, number>, empresaId: string): Promise<{ ok: boolean; id: string | null }> => {
     const scores = calcularScoresInd(finalResp);
     try {
+      const urlToken = searchParams.get('token');
       const { data, error } = await supabase.from('diagnosticos_ind').insert([{
-        empresa_id: empresaId,
+        empresa_id: urlToken || empresaId,
         respuestas: JSON.parse(JSON.stringify({ ...finalResp, perfil: perfilRespuestas })),
         scores: JSON.parse(JSON.stringify({ ...scores.dimensiones, overall: scores.overall })),
         area: identityData.area.trim() || null,
