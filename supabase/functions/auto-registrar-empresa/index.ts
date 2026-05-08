@@ -30,18 +30,17 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => null);
     const dominioRaw = body?.dominio;
+    const empresaIdIn: string | null = typeof body?.empresaId === "string" && body.empresaId.trim() ? body.empresaId.trim() : null;
     let diagId: string | null = body?.diagId ?? null;
     const scoresIn = body?.scores ?? null;
     const emailIn: string | null = body?.email ?? null;
     const nombreIn: string | null = body?.nombre ?? null;
     const completadoEnIn: string | null = body?.completadoEn ?? null;
+    const origenIn: string | null = typeof body?.origen === "string" && body.origen.trim() ? body.origen.trim() : null;
 
-    if (!dominioRaw || typeof dominioRaw !== "string" || !dominioRaw.trim()) {
-      return jsonResponse({ error: "dominio requerido" }, 400);
+    if (!empresaIdIn && (!dominioRaw || typeof dominioRaw !== "string" || !dominioRaw.trim())) {
+      return jsonResponse({ error: "empresaId o dominio requerido" }, 400);
     }
-
-    const dominio = dominioRaw.trim().toLowerCase();
-    const nombreDerivado = deriveNombre(dominio);
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -49,43 +48,60 @@ Deno.serve(async (req) => {
       { auth: { persistSession: false } },
     );
 
-    // Look up existing
-    const { data: existing, error: selErr } = await supabase
-      .from("empresas")
-      .select("id, nombre")
-      .eq("dominio_email", dominio)
-      .maybeSingle();
-
-    if (selErr) {
-      console.error("select empresas error", selErr);
-      return jsonResponse({ error: "Error consultando empresas" }, 500);
-    }
-
     let empresaId: string;
     let empresaNombre: string;
     let isNew = false;
 
-    if (existing) {
-      empresaId = existing.id as string;
-      empresaNombre = (existing.nombre as string) ?? nombreDerivado;
-    } else {
-      const { data: upserted, error: upErr } = await supabase
+    if (empresaIdIn) {
+      // Direct empresaId path: skip domain lookup
+      const { data: emp, error: empErr } = await supabase
         .from("empresas")
-        .upsert(
-          { nombre: nombreDerivado, dominio_email: dominio },
-          { onConflict: "dominio_email" },
-        )
         .select("id, nombre")
-        .single();
+        .eq("id", empresaIdIn)
+        .maybeSingle();
+      if (empErr || !emp) {
+        console.error("select empresa by id error", empErr);
+        return jsonResponse({ error: "Empresa no encontrada" }, 404);
+      }
+      empresaId = emp.id as string;
+      empresaNombre = (emp.nombre as string) ?? "";
+    } else {
+      const dominio = (dominioRaw as string).trim().toLowerCase();
+      const nombreDerivado = deriveNombre(dominio);
 
-      if (upErr || !upserted) {
-        console.error("upsert empresa error", upErr);
-        return jsonResponse({ error: "Error creando empresa" }, 500);
+      const { data: existing, error: selErr } = await supabase
+        .from("empresas")
+        .select("id, nombre")
+        .eq("dominio_email", dominio)
+        .maybeSingle();
+
+      if (selErr) {
+        console.error("select empresas error", selErr);
+        return jsonResponse({ error: "Error consultando empresas" }, 500);
       }
 
-      empresaId = upserted.id as string;
-      empresaNombre = (upserted.nombre as string) ?? nombreDerivado;
-      isNew = true;
+      if (existing) {
+        empresaId = existing.id as string;
+        empresaNombre = (existing.nombre as string) ?? nombreDerivado;
+      } else {
+        const { data: upserted, error: upErr } = await supabase
+          .from("empresas")
+          .upsert(
+            { nombre: nombreDerivado, dominio_email: dominio },
+            { onConflict: "dominio_email" },
+          )
+          .select("id, nombre")
+          .single();
+
+        if (upErr || !upserted) {
+          console.error("upsert empresa error", upErr);
+          return jsonResponse({ error: "Error creando empresa" }, 500);
+        }
+
+        empresaId = upserted.id as string;
+        empresaNombre = (upserted.nombre as string) ?? nombreDerivado;
+        isNew = true;
+      }
     }
 
     // Link diagnostic if diagId provided
