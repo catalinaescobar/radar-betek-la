@@ -74,9 +74,9 @@ const QUADRANTS: Record<QuadrantKey, { name: string; icon: string; bg: string; b
 };
 
 function getQuadrant(org: number, team: number): QuadrantKey {
-  if (org >= 65 && team >= 65) return 'iaLista';
-  if (org >= 65 && team < 65) return 'inversion';
-  if (org < 65 && team >= 65) return 'talento';
+  if (org >= 50 && team >= 50) return 'iaLista';
+  if (org >= 50 && team < 50) return 'inversion';
+  if (org < 50 && team >= 50) return 'talento';
   return 'partida';
 }
 
