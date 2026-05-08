@@ -343,10 +343,8 @@ export default function GestionarEquipoPage() {
                       </td>
                       <td className="py-3 px-4 text-foreground font-medium">
                         {(row as any).origen === 'token'
-                          ? <span>{(row as any).nombre || row.email}</span>
-                          : (anonMap.get((row as any).diagId ?? row.id.replace('orphan-', ''))
-                              ?? <span className="italic opacity-60">Colaborador</span>)
-                        }
+                          ? (row.nombre || row.email || 'Sin nombre')
+                          : (anonMap.get((row as any).diagId) ?? <span className="italic opacity-60">Pendiente</span>)}
                       </td>
                       <td className="py-3 px-4 text-muted-foreground">
                         {(row as any).origen === 'token'
