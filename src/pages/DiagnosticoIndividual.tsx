@@ -679,7 +679,12 @@ export default function DiagnosticoIndividualPage() {
       return { ok: true, id: newId };
     } catch (err) {
       console.error('Error saving diagnostico:', err);
-      toast({ title: 'Error al guardar', description: 'Tu resultado se muestra pero no se pudo guardar.', variant: 'destructive', duration: 8000 });
+      if (token) {
+        sendResultadosEmail(finalResp, identityData);
+        toast({ title: 'Tu resultado está listo', description: 'Lo puedes ver aquí y en tu correo.', duration: 6000 });
+      } else {
+        toast({ title: 'Error al guardar', description: 'Tu resultado se muestra pero no se pudo guardar.', variant: 'destructive', duration: 8000 });
+      }
       return { ok: false, id: null };
     }
   };
