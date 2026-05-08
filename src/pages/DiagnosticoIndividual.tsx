@@ -1588,6 +1588,30 @@ export default function DiagnosticoIndividualPage() {
         </div>
       </main>
 
+      {/* Off-screen badge for download capture */}
+      <div
+        aria-hidden
+        style={{
+          position: 'absolute',
+          left: -9999,
+          top: 0,
+          opacity: 0,
+          pointerEvents: 'none',
+        }}
+      >
+        <BadgeCard
+          nivel={nivel.nivel}
+          score={overallScore}
+          fortaleza={fortalezaDim.nombre}
+          scores={{
+            DEL: scores.dimensiones.DEL ?? 0,
+            DES: scores.dimensiones.DES ?? 0,
+            DIS: scores.dimensiones.DIS ?? 0,
+            DIL: scores.dimensiones.DIL ?? 0,
+          }}
+        />
+      </div>
+
       <AppFooter />
     </div>
   );
