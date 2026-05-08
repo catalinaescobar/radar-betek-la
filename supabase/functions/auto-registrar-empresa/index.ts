@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
     if (diagId && typeof diagId === "string" && diagId.trim()) {
       const { error: updErr } = await supabase
         .from("diagnosticos_ind")
-        .update({ empresa_id: empresaId, origen: 'dominio' })
+        .update({ empresa_id: empresaId, origen: origenIn || 'dominio' })
         .eq("id", diagId.trim())
         .is("empresa_id", null);
 
