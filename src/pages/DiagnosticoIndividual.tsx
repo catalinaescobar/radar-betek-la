@@ -725,6 +725,9 @@ export default function DiagnosticoIndividualPage() {
       const saved = await saveToSupabase(finalResp, tokenEmpresaId);
       setSavedToCompany(saved.ok);
       savedOk = saved.ok;
+    } else if (isAuthenticated && identityData.email) {
+      // Authenticated user without token: auto-send results email like token flow
+      sendResultadosEmail(finalResp, identityData);
     }
     setSaving(false);
     setPhase('resultado');
