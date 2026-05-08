@@ -524,6 +524,28 @@ export default function DiagnosticoIndividualPage() {
   const [gateNombre, setGateNombre] = useState('');
   const [gateEmail, setGateEmail] = useState('');
 
+  // Unlock gate and prefill identity if user is authenticated
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (cancelled || !session?.user) return;
+      setGateUnlocked(true);
+      const { data: perfil } = await supabase
+        .from('perfiles')
+        .select('nombre, area')
+        .eq('id', session.user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      setIdentityData(d => ({
+        nombre: d.nombre || perfil?.nombre || '',
+        email: d.email || session.user.email || '',
+        area: d.area || (perfil as any)?.area || '',
+      }));
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
   // Validate token on mount
   useEffect(() => {
     if (!token) return;
