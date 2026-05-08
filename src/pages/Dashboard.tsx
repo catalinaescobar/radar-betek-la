@@ -130,7 +130,7 @@ export default function DashboardPage() {
         const [empRes, diagRes, indRes, invRes] = await Promise.all([
           supabase.from('empresas').select('nombre, plan').eq('id', perfilData.empresa_id).single(),
           supabase.from('diagnosticos_org').select('id, scores, nivel, created_at').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
-          supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en, nombre, email').eq('empresa_id', perfilData.empresa_id).not('origen', 'eq', 'dominio').order('created_at', { ascending: false }),
+          supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en, nombre, email').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
           supabase.from('invitaciones').select('id, email, nombre, area, cargo, token, usada, created_at, expira_en').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
         ]);
         setEmpresa(empRes.data);
@@ -158,7 +158,7 @@ export default function DashboardPage() {
   const refreshTeamData = async () => {
     if (!perfil?.empresa_id) return;
     const [indRes, invRes] = await Promise.all([
-      supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en, nombre, email').eq('empresa_id', perfil.empresa_id).not('origen', 'eq', 'dominio').order('created_at', { ascending: false }),
+      supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en, nombre, email').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false }),
       supabase.from('invitaciones').select('id, email, nombre, area, cargo, token, usada, created_at, expira_en').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false }),
     ]);
     setDiagInds((indRes.data as DiagnosticoInd[]) || []);
