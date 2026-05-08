@@ -136,7 +136,7 @@ export function EmailDomainMatchBanner({ email, diagId, onLinked }: EmailDomainM
           <div className="text-3xl shrink-0" aria-hidden="true">🏢</div>
           <div className="flex-1 space-y-3">
             <h4 className="font-heading text-base font-bold text-foreground">
-              Eres el primero de {nombreSugerido} en hacer esto
+              Sé de los primeros de {nombreSugerido} en hacer esto
             </h4>
             <p className="text-sm text-muted-foreground">
               Vincula tu resultado para que tus colegas puedan compararse contigo de forma anónima cuando lo hagan.
