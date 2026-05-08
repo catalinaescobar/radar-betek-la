@@ -29,6 +29,8 @@ import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { useToast } from '@/hooks/use-toast';
 import type { User } from '@supabase/supabase-js';
 import { EmailDomainMatchBanner } from '@/components/EmailDomainMatchBanner';
+import { BadgeCard } from '@/components/BadgeCard';
+import html2canvas from 'html2canvas';
 
 // Header global compartido por todas las fases del diagnóstico individual
 function DiagHeader({ leftSlot }: { leftSlot?: React.ReactNode }) {
@@ -111,13 +113,15 @@ function ResultadoShareCard({
   nivel,
   fortaleza,
   brecha,
+  onDownloadBadge,
 }: {
   texto: string;
   nivel: string;
   fortaleza: string;
   brecha: string;
+  onDownloadBadge?: () => void;
 }) {
-  const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.origin + '/diagnostico-individual')}&summary=${encodeURIComponent(texto)}`;
+  const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://radar.betek.la')}&summary=${encodeURIComponent(texto)}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(texto)}`;
   return (
     <div className="rounded-xl border border-border p-6">
@@ -127,13 +131,27 @@ function ResultadoShareCard({
         <strong className="text-foreground">{fortaleza}</strong>. Tu brecha:{' '}
         <strong className="text-foreground">{brecha}</strong>.
       </p>
-      <div className="flex flex-col sm:flex-row gap-3 mt-4">
+      {onDownloadBadge && (
         <Button
-          className="flex-1"
-          onClick={() => window.open(linkedInUrl, '_blank', 'noopener,noreferrer')}
+          className="w-full mt-4"
+          size="lg"
+          onClick={onDownloadBadge}
         >
-          Compartir en LinkedIn
+          ⬇ Descargar badge
         </Button>
+      )}
+      <div className="flex flex-col sm:flex-row gap-3 mt-3">
+        <div className="flex-1 flex flex-col gap-1">
+          <Button
+            className="w-full"
+            onClick={() => window.open(linkedInUrl, '_blank', 'noopener,noreferrer')}
+          >
+            Compartir en LinkedIn
+          </Button>
+          <p className="text-xs text-muted-foreground text-center">
+            Tip: descarga tu badge y adjúntalo al post para más alcance
+          </p>
+        </div>
         <Button
           variant="outline"
           className="flex-1"
@@ -1347,7 +1365,27 @@ export default function DiagnosticoIndividualPage() {
   const fortalezaDim = sortedDims[0];
   const brechaDim = sortedDims[sortedDims.length - 1];
   const nombreCompartir = (identityData.nombre.trim() || 'Mi resultado');
-  const textoLinkedIn = `🎯 ${nivel.nivel} en AI Fluency — ${nombreCompartir}\n\nAcabo de medir mis competencias en IA con BeTek Radar IA.\nMi nivel: ${nivel.nivel}. Mis fortalezas: ${fortalezaDim.nombre}. Mi brecha: ${brechaDim.nombre}.\n\n¿Cuál es el tuyo?\n→ ${window.location.origin}/diagnostico-individual`;
+  const textoLinkedIn = `Acabo de medir mis competencias en IA y soy ${nivel.nivel} con ${overallScore}/100 🤖 Mi mayor fortaleza: ${fortalezaDim.nombre}. ¿Cuál es el tuyo? radar.betek.la #AIFluency #InteligenciaArtificial #TransformacionDigital`;
+
+  const handleDownloadBadge = async () => {
+    const el = document.getElementById('badge-card');
+    if (!el) return;
+    try {
+      const canvas = await html2canvas(el, {
+        backgroundColor: '#0D0D1A',
+        scale: 2,
+        useCORS: true,
+        logging: false,
+      });
+      const link = document.createElement('a');
+      link.download = 'mi-nivel-ia.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch (err) {
+      logError('downloadBadge', err);
+      toast({ title: 'No pudimos generar tu badge', description: 'Inténtalo nuevamente.', variant: 'destructive' });
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -1511,6 +1549,7 @@ export default function DiagnosticoIndividualPage() {
                 nivel={nivel.nivel}
                 fortaleza={fortalezaDim.nombre}
                 brecha={brechaDim.nombre}
+                onDownloadBadge={handleDownloadBadge}
               />
 
               {/* ─── 4. ACCIONES POST-RESULTADO ─── */}
@@ -1548,6 +1587,30 @@ export default function DiagnosticoIndividualPage() {
           </div>
         </div>
       </main>
+
+      {/* Off-screen badge for download capture */}
+      <div
+        aria-hidden
+        style={{
+          position: 'absolute',
+          left: -9999,
+          top: 0,
+          opacity: 0,
+          pointerEvents: 'none',
+        }}
+      >
+        <BadgeCard
+          nivel={nivel.nivel}
+          score={overallScore}
+          fortaleza={fortalezaDim.nombre}
+          scores={{
+            DEL: scores.dimensiones.DEL ?? 0,
+            DES: scores.dimensiones.DES ?? 0,
+            DIS: scores.dimensiones.DIS ?? 0,
+            DIL: scores.dimensiones.DIL ?? 0,
+          }}
+        />
+      </div>
 
       <AppFooter />
     </div>
