@@ -1365,7 +1365,27 @@ export default function DiagnosticoIndividualPage() {
   const fortalezaDim = sortedDims[0];
   const brechaDim = sortedDims[sortedDims.length - 1];
   const nombreCompartir = (identityData.nombre.trim() || 'Mi resultado');
-  const textoLinkedIn = `🎯 ${nivel.nivel} en AI Fluency — ${nombreCompartir}\n\nAcabo de medir mis competencias en IA con BeTek Radar IA.\nMi nivel: ${nivel.nivel}. Mis fortalezas: ${fortalezaDim.nombre}. Mi brecha: ${brechaDim.nombre}.\n\n¿Cuál es el tuyo?\n→ ${window.location.origin}/diagnostico-individual`;
+  const textoLinkedIn = `Acabo de medir mis competencias en IA y soy ${nivel.nivel} con ${overallScore}/100 🤖 Mi mayor fortaleza: ${fortalezaDim.nombre}. ¿Cuál es el tuyo? radar.betek.la #AIFluency #InteligenciaArtificial #TransformacionDigital`;
+
+  const handleDownloadBadge = async () => {
+    const el = document.getElementById('badge-card');
+    if (!el) return;
+    try {
+      const canvas = await html2canvas(el, {
+        backgroundColor: '#0D0D1A',
+        scale: 2,
+        useCORS: true,
+        logging: false,
+      });
+      const link = document.createElement('a');
+      link.download = 'mi-nivel-ia.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch (err) {
+      logError('downloadBadge', err);
+      toast({ title: 'No pudimos generar tu badge', description: 'Inténtalo nuevamente.', variant: 'destructive' });
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
