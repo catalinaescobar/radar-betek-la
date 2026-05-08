@@ -678,6 +678,7 @@ export default function DiagnosticoIndividualPage() {
         nombre: identityData.nombre.trim() || null,
         email: identityData.email.trim() || null,
         completado_en: new Date().toISOString(),
+        origen: 'token',
       } as any]).select('id').single();
       
       if (error) {
@@ -804,6 +805,7 @@ export default function DiagnosticoIndividualPage() {
           nombre: identity.nombre.trim() || null,
           email: identity.email.trim() || null,
           completado_en: new Date().toISOString(),
+          origen: 'token',
         } as any]).select('id').single();
         if (error) {
           setLinkError('Error al guardar. Intenta de nuevo.');
