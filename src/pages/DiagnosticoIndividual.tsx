@@ -1457,16 +1457,14 @@ export default function DiagnosticoIndividualPage() {
               />
 
               {/* ─── 4. ACCIONES POST-RESULTADO ─── */}
-              {!savedToCompany && !token && (
+              {!token && (
                 <EmailDomainMatchBanner email={gateEmail} diagId={diagId} />
               )}
 
-              {!savedToCompany && token && (
-                <SimpleEmailCard
-                  onSendEmail={async (identity) => {
-                    await sendResultadosEmail(respuestas, identity);
-                  }}
-                />
+              {token && identityData.email && (
+                <p className="text-sm text-muted-foreground text-center">
+                  ✅ Tu resultado fue enviado a {identityData.email}
+                </p>
               )}
             </>
           );
