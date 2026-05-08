@@ -1549,6 +1549,7 @@ export default function DiagnosticoIndividualPage() {
                 nivel={nivel.nivel}
                 fortaleza={fortalezaDim.nombre}
                 brecha={brechaDim.nombre}
+                onDownloadBadge={handleDownloadBadge}
               />
 
               {/* ─── 4. ACCIONES POST-RESULTADO ─── */}
