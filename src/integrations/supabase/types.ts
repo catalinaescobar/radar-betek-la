@@ -23,6 +23,7 @@ export type Database = {
           empresa_id: string | null
           id: string
           nombre: string | null
+          origen: string | null
           perfil_id: string | null
           respuestas: Json | null
           scores: Json | null
@@ -35,6 +36,7 @@ export type Database = {
           empresa_id?: string | null
           id?: string
           nombre?: string | null
+          origen?: string | null
           perfil_id?: string | null
           respuestas?: Json | null
           scores?: Json | null
@@ -47,6 +49,7 @@ export type Database = {
           empresa_id?: string | null
           id?: string
           nombre?: string | null
+          origen?: string | null
           perfil_id?: string | null
           respuestas?: Json | null
           scores?: Json | null
