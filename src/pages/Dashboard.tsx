@@ -158,7 +158,7 @@ export default function DashboardPage() {
   const refreshTeamData = async () => {
     if (!perfil?.empresa_id) return;
     const [indRes, invRes] = await Promise.all([
-      supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en, nombre, email').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false }),
+      supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en, nombre, email').eq('empresa_id', perfil.empresa_id).not('origen', 'eq', 'dominio').order('created_at', { ascending: false }),
       supabase.from('invitaciones').select('id, email, nombre, area, cargo, token, usada, created_at, expira_en').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false }),
     ]);
     setDiagInds((indRes.data as DiagnosticoInd[]) || []);
