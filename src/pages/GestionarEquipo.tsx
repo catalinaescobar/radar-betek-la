@@ -118,6 +118,8 @@ export default function GestionarEquipoPage() {
         scoresFull: (match?.scores as Record<string, any> | null) ?? null,
         completadoEn: match?.completado_en ?? null,
         isOrphan: false,
+        diagId: match?.id ?? null,
+        origen: (match as any)?.origen ?? null,
       };
     });
 
