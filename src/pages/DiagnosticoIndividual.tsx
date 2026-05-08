@@ -678,6 +678,7 @@ export default function DiagnosticoIndividualPage() {
         nombre: identityData.nombre.trim() || null,
         email: identityData.email.trim() || null,
         completado_en: new Date().toISOString(),
+        origen: 'token',
       } as any]).select('id').single();
       
       if (error) {
