@@ -74,9 +74,9 @@ const QUADRANTS: Record<QuadrantKey, { name: string; icon: string; bg: string; b
 };
 
 function getQuadrant(org: number, team: number): QuadrantKey {
-  if (org >= 65 && team >= 65) return 'iaLista';
-  if (org >= 65 && team < 65) return 'inversion';
-  if (org < 65 && team >= 65) return 'talento';
+  if (org >= 50 && team >= 50) return 'iaLista';
+  if (org >= 50 && team < 50) return 'inversion';
+  if (org < 50 && team >= 50) return 'talento';
   return 'partida';
 }
 
@@ -297,15 +297,15 @@ export function AlineacionOrgEquipo({ orgScores, indScores, shareableLink }: Pro
                 <span className="text-[11px] font-bold text-foreground leading-tight mt-1">{QUADRANTS.talento.name}</span>
               </div>
 
-              {/* Divider lines at 65% */}
+              {/* Divider lines at 50% */}
               <div className="absolute inset-0 pointer-events-none">
-                <div className="absolute top-0 bottom-0 border-l border-dashed border-border" style={{ left: '65%' }} />
-                <div className="absolute left-0 right-0 border-t border-dashed border-border" style={{ top: '35%' }} />
+                <div className="absolute top-0 bottom-0 border-l border-dashed border-border" style={{ left: '50%' }} />
+                <div className="absolute left-0 right-0 border-t border-dashed border-border" style={{ top: '50%' }} />
               </div>
 
               {/* Active dot */}
               <div
-                className="absolute pointer-events-none"
+                className="absolute pointer-events-none z-20"
                 style={{
                   left: `${team4DAvg}%`,
                   bottom: `${orgAvg}%`,
@@ -313,12 +313,12 @@ export function AlineacionOrgEquipo({ orgScores, indScores, shareableLink }: Pro
                 }}
               >
                 <div
-                  className="rounded-full border-2 border-background shadow-lg"
+                  className="rounded-full border-2 border-background"
                   style={{
                     width: 22,
                     height: 22,
                     background: 'hsl(var(--primary))',
-                    boxShadow: '0 0 0 4px hsl(var(--primary) / 0.25)',
+                    boxShadow: '0 0 0 6px hsl(0 0% 100% / 0.6), 0 4px 12px hsl(var(--primary) / 0.5)',
                   }}
                   title={`Org ${orgAvg}% / Equipo ${team4DAvg}%`}
                 />
