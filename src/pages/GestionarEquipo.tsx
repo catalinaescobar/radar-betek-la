@@ -338,10 +338,14 @@ export default function GestionarEquipoPage() {
                         {!(row as any).isOrphan && <Checkbox checked={selected.has(row.id)} onCheckedChange={() => toggleSelect(row.id)} />}
                       </td>
                       <td className="py-3 px-4 text-foreground font-medium">
-                        {anonMap.get(row.id) ?? <span className="italic opacity-60">Pendiente</span>}
+                        {(row as any).origen === 'token'
+                          ? (row.nombre || <span className="italic opacity-60">Sin nombre</span>)
+                          : (anonMap.get(row.id) ?? <span className="italic opacity-60">Pendiente</span>)}
                       </td>
                       <td className="py-3 px-4 text-muted-foreground">
-                        <span className="italic opacity-60 text-xs">Anonimizado</span>
+                        {(row as any).origen === 'token'
+                          ? (row.email || <span className="italic opacity-60 text-xs">—</span>)
+                          : <span className="italic opacity-60 text-xs">Anonimizado</span>}
                       </td>
                       <td className="py-3 px-4 text-muted-foreground">{row.area || '—'}</td>
                       <td className="py-3 px-4">
