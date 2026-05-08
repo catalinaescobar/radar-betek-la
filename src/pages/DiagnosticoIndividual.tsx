@@ -150,6 +150,9 @@ function AccionesResultadoSection({
   onSendEmail,
   diagId,
   linkInput, setLinkInput, linkError, setLinkError, linkSaving, handleLinkSubmit,
+  initialNombre = '',
+  initialEmail = '',
+  initialSent = false,
 }: {
   onSendEmail: (identity: { nombre: string; email: string; area: string }) => Promise<void>;
   diagId: string | null;
@@ -159,13 +162,16 @@ function AccionesResultadoSection({
   setLinkError: (v: string) => void;
   linkSaving: boolean;
   handleLinkSubmit: (identity: { nombre: string; email: string; area: string }) => void;
+  initialNombre?: string;
+  initialEmail?: string;
+  initialSent?: boolean;
 }) {
   const { toast } = useToast();
 
   // Option 1: email
-  const [nombre, setNombre] = useState('');
-  const [email, setEmail] = useState('');
-  const [emailState, setEmailState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [nombre, setNombre] = useState(initialNombre);
+  const [email, setEmail] = useState(initialEmail);
+  const [emailState, setEmailState] = useState<'idle' | 'sending' | 'sent'>(initialSent ? 'sent' : 'idle');
   const emailValid =
     nombre.trim().length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
