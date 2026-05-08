@@ -35,7 +35,7 @@ interface DiagnosticoOrg {
 interface DiagnosticoInd {
   id: string; scores: Record<string, number> | null; perfil_id: string | null;
   area: string | null; created_at: string; completado_en: string | null;
-  nombre?: string | null; email?: string | null;
+  nombre?: string | null; email?: string | null; origen?: string | null;
 }
 
 interface Invitacion {
@@ -130,7 +130,7 @@ export default function DashboardPage() {
         const [empRes, diagRes, indRes, invRes] = await Promise.all([
           supabase.from('empresas').select('nombre, plan').eq('id', perfilData.empresa_id).single(),
           supabase.from('diagnosticos_org').select('id, scores, nivel, created_at').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
-          supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en, nombre, email').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
+          supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en, nombre, email, origen').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
           supabase.from('invitaciones').select('id, email, nombre, area, cargo, token, usada, created_at, expira_en').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
         ]);
         setEmpresa(empRes.data);
@@ -158,7 +158,7 @@ export default function DashboardPage() {
   const refreshTeamData = async () => {
     if (!perfil?.empresa_id) return;
     const [indRes, invRes] = await Promise.all([
-      supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en, nombre, email').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false }),
+      supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en, nombre, email, origen').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false }),
       supabase.from('invitaciones').select('id, email, nombre, area, cargo, token, usada, created_at, expira_en').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false }),
     ]);
     setDiagInds((indRes.data as DiagnosticoInd[]) || []);
@@ -209,6 +209,8 @@ export default function DashboardPage() {
       score: (match?.scores as any)?.overall as number | undefined,
       fecha,
       isOrphan: false,
+      diagId: match?.id ?? null,
+      origen: (match as any)?.origen ?? null,
     };
   });
   // Diagnósticos completados sin invitación asociada (link público sin identidad)
@@ -228,9 +230,21 @@ export default function DashboardPage() {
       score: (d.scores as any)?.overall as number | undefined,
       fecha: d.completado_en as string,
       isOrphan: !d.nombre && (!d.email || String(d.email).endsWith('@diagnostico-publico.local')),
+      diagId: d.id as string,
+      origen: (d.origen as string | null) ?? null,
     }));
   const enrichedInvs = [...fromInvs, ...orphans];
   const indCount = enrichedInvs.filter(e => e.estado.label === 'Completado').length;
+
+  // Anonymous numbering map for non-token diagnostics
+  const anonMapDash = (() => {
+    const completados = [...diagInds]
+      .filter(d => d.completado_en)
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+    const map = new Map<string, string>();
+    completados.forEach((d, i) => map.set(d.id, `Colaborador ${i + 1}`));
+    return map;
+  })();
   const filteredInvs = enrichedInvs.filter(e => {
     if (search) {
       const q = search.toLowerCase();
@@ -512,9 +526,13 @@ export default function DashboardPage() {
                             <td className="py-3 px-4">
                               <div>
                                 <p className="text-foreground font-medium">
-                                  {row.isOrphan ? <span className="italic opacity-60">Anónimo</span> : (row.nombre || '—')}
+                                  {row.origen === 'token'
+                                    ? (row.nombre || row.email)
+                                    : (anonMapDash.get(row.diagId ?? row.id.replace('orphan-', '')) ?? <span className="italic opacity-60">Colaborador</span>)}
                                 </p>
-                                <p className="text-xs text-muted-foreground">{row.email}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {row.origen === 'token' ? row.email : <span className="italic opacity-60">Anonimizado</span>}
+                                </p>
                               </div>
                             </td>
                             <td className="py-3 px-4 text-muted-foreground">{row.area || '—'}</td>

@@ -118,6 +118,8 @@ export default function GestionarEquipoPage() {
         scoresFull: (match?.scores as Record<string, any> | null) ?? null,
         completadoEn: match?.completado_en ?? null,
         isOrphan: false,
+        diagId: match?.id ?? null,
+        origen: (match as any)?.origen ?? null,
       };
     });
 
@@ -139,6 +141,8 @@ export default function GestionarEquipoPage() {
         scoresFull: (d.scores as Record<string, any> | null) ?? null,
         completadoEn: d.completado_en,
         isOrphan: !d.nombre && (!d.email || String(d.email).endsWith('@diagnostico-publico.local')),
+        diagId: d.id as string,
+        origen: (d.origen as string | null) ?? null,
       }));
 
     return [...fromInv, ...orphans];
@@ -339,13 +343,16 @@ export default function GestionarEquipoPage() {
                       </td>
                       <td className="py-3 px-4 text-foreground font-medium">
                         {(row as any).origen === 'token'
-                          ? (row.nombre || <span className="italic opacity-60">Sin nombre</span>)
-                          : (anonMap.get(row.id) ?? <span className="italic opacity-60">Pendiente</span>)}
+                          ? <span>{(row as any).nombre || row.email}</span>
+                          : (anonMap.get((row as any).diagId ?? row.id.replace('orphan-', ''))
+                              ?? <span className="italic opacity-60">Colaborador</span>)
+                        }
                       </td>
                       <td className="py-3 px-4 text-muted-foreground">
                         {(row as any).origen === 'token'
-                          ? (row.email || <span className="italic opacity-60 text-xs">—</span>)
-                          : <span className="italic opacity-60 text-xs">Anonimizado</span>}
+                          ? <span>{row.email}</span>
+                          : <span className="italic opacity-60 text-xs">Anonimizado</span>
+                        }
                       </td>
                       <td className="py-3 px-4 text-muted-foreground">{row.area || '—'}</td>
                       <td className="py-3 px-4">
