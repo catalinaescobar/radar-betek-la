@@ -653,7 +653,13 @@ export default function DiagnosticoIndividualPage() {
       
       if (error) {
         logError('DiagnosticoIndividual.diagnosticos_ind.insert', error);
-        toast({ title: 'Error al guardar', description: `Tu resultado se muestra pero no se pudo guardar. ${safeErrorMessage(error, '')}`.trim(), variant: 'destructive', duration: 10000 });
+        if (token) {
+          // For token users, still send the email and show a neutral message
+          sendResultadosEmail(finalResp, identityData);
+          toast({ title: 'Tu resultado está listo', description: 'Lo puedes ver aquí y en tu correo.', duration: 6000 });
+        } else {
+          toast({ title: 'Error al guardar', description: `Tu resultado se muestra pero no se pudo guardar. ${safeErrorMessage(error, '')}`.trim(), variant: 'destructive', duration: 10000 });
+        }
         return { ok: false, id: null };
       }
 
@@ -673,7 +679,12 @@ export default function DiagnosticoIndividualPage() {
       return { ok: true, id: newId };
     } catch (err) {
       console.error('Error saving diagnostico:', err);
-      toast({ title: 'Error al guardar', description: 'Tu resultado se muestra pero no se pudo guardar.', variant: 'destructive', duration: 8000 });
+      if (token) {
+        sendResultadosEmail(finalResp, identityData);
+        toast({ title: 'Tu resultado está listo', description: 'Lo puedes ver aquí y en tu correo.', duration: 6000 });
+      } else {
+        toast({ title: 'Error al guardar', description: 'Tu resultado se muestra pero no se pudo guardar.', variant: 'destructive', duration: 8000 });
+      }
       return { ok: false, id: null };
     }
   };
@@ -1446,16 +1457,14 @@ export default function DiagnosticoIndividualPage() {
               />
 
               {/* ─── 4. ACCIONES POST-RESULTADO ─── */}
-              {!savedToCompany && !token && (
+              {!token && (
                 <EmailDomainMatchBanner email={gateEmail} diagId={diagId} />
               )}
 
-              {!savedToCompany && token && (
-                <SimpleEmailCard
-                  onSendEmail={async (identity) => {
-                    await sendResultadosEmail(respuestas, identity);
-                  }}
-                />
+              {token && identityData.email && (
+                <p className="text-sm text-muted-foreground text-center">
+                  ✅ Tu resultado fue enviado a {identityData.email}
+                </p>
               )}
             </>
           );
