@@ -93,7 +93,7 @@ export default function GestionarEquipoPage() {
     const { data: invData } = await supabase.from('invitaciones').select('*').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false });
     setInvitaciones((invData as Invitacion[]) || []);
 
-    const { data: indData } = await supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, empresa_id, completado_en, nombre, email, origen').eq('empresa_id', perfil.empresa_id).not('origen', 'eq', 'dominio').order('created_at', { ascending: false });
+    const { data: indData } = await supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, empresa_id, completado_en, nombre, email, origen').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false });
     setDiagInds((indData as DiagInd[]) || []);
 
     setLoading(false);
