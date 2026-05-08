@@ -93,7 +93,7 @@ export default function GestionarEquipoPage() {
     const { data: invData } = await supabase.from('invitaciones').select('*').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false });
     setInvitaciones((invData as Invitacion[]) || []);
 
-    const { data: indData } = await supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, empresa_id, completado_en, nombre, email').eq('empresa_id', perfil.empresa_id).order('created_at', { ascending: false });
+    const { data: indData } = await supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, empresa_id, completado_en, nombre, email, origen').eq('empresa_id', perfil.empresa_id).not('origen', 'eq', 'dominio').order('created_at', { ascending: false });
     setDiagInds((indData as DiagInd[]) || []);
 
     setLoading(false);
@@ -338,10 +338,14 @@ export default function GestionarEquipoPage() {
                         {!(row as any).isOrphan && <Checkbox checked={selected.has(row.id)} onCheckedChange={() => toggleSelect(row.id)} />}
                       </td>
                       <td className="py-3 px-4 text-foreground font-medium">
-                        {anonMap.get(row.id) ?? <span className="italic opacity-60">Pendiente</span>}
+                        {(row as any).origen === 'token'
+                          ? (row.nombre || <span className="italic opacity-60">Sin nombre</span>)
+                          : (anonMap.get(row.id) ?? <span className="italic opacity-60">Pendiente</span>)}
                       </td>
                       <td className="py-3 px-4 text-muted-foreground">
-                        <span className="italic opacity-60 text-xs">Anonimizado</span>
+                        {(row as any).origen === 'token'
+                          ? (row.email || <span className="italic opacity-60 text-xs">—</span>)
+                          : <span className="italic opacity-60 text-xs">Anonimizado</span>}
                       </td>
                       <td className="py-3 px-4 text-muted-foreground">{row.area || '—'}</td>
                       <td className="py-3 px-4">
