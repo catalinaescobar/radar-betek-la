@@ -1,0 +1,1 @@
+DELETE FROM leads_individuales WHERE id = 'ec959ec8-f605-4da6-bc94-35882a2b8753';
