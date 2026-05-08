@@ -1278,7 +1278,7 @@ export default function DiagnosticoIndividualPage() {
                   ¿Cuáles son tus competencias detalladas?
                 </h2>
                 <p className="text-sm text-muted-foreground mb-5">
-                  Ingresa tu correo para ver el radar completo y compararte con tu equipo.
+                  Ingresa tu correo para ver el radar completo — también te lo enviamos para que lo tengas guardado.
                 </p>
                 <div className="space-y-3 text-left">
                   <div>
