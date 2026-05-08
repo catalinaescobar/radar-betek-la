@@ -111,13 +111,15 @@ function ResultadoShareCard({
   nivel,
   fortaleza,
   brecha,
+  onDownloadBadge,
 }: {
   texto: string;
   nivel: string;
   fortaleza: string;
   brecha: string;
+  onDownloadBadge?: () => void;
 }) {
-  const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.origin + '/diagnostico-individual')}&summary=${encodeURIComponent(texto)}`;
+  const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://radar.betek.la')}&summary=${encodeURIComponent(texto)}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(texto)}`;
   return (
     <div className="rounded-xl border border-border p-6">
@@ -127,13 +129,27 @@ function ResultadoShareCard({
         <strong className="text-foreground">{fortaleza}</strong>. Tu brecha:{' '}
         <strong className="text-foreground">{brecha}</strong>.
       </p>
-      <div className="flex flex-col sm:flex-row gap-3 mt-4">
+      {onDownloadBadge && (
         <Button
-          className="flex-1"
-          onClick={() => window.open(linkedInUrl, '_blank', 'noopener,noreferrer')}
+          className="w-full mt-4"
+          size="lg"
+          onClick={onDownloadBadge}
         >
-          Compartir en LinkedIn
+          ⬇ Descargar badge
         </Button>
+      )}
+      <div className="flex flex-col sm:flex-row gap-3 mt-3">
+        <div className="flex-1 flex flex-col gap-1">
+          <Button
+            className="w-full"
+            onClick={() => window.open(linkedInUrl, '_blank', 'noopener,noreferrer')}
+          >
+            Compartir en LinkedIn
+          </Button>
+          <p className="text-xs text-muted-foreground text-center">
+            Tip: descarga tu badge y adjúntalo al post para más alcance
+          </p>
+        </div>
         <Button
           variant="outline"
           className="flex-1"
