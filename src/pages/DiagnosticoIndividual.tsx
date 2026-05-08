@@ -1389,20 +1389,17 @@ export default function DiagnosticoIndividualPage() {
                 brecha={brechaDim.nombre}
               />
 
-              {/* ─── 4. ACCIONES CON TU RESULTADO ─── */}
-              {!savedToCompany && (
-                <div id="referido-section">
-                  <AccionesResultadoSection
-                    diagId={diagId}
-                    onSendEmail={handleAnonymousSend}
-                    initialNombre={gateNombre}
-                    initialEmail={gateEmail}
-                    initialSent={!!gateEmail.trim()}
-                    linkInput={linkInput} setLinkInput={setLinkInput}
-                    linkError={linkError} setLinkError={setLinkError}
-                    linkSaving={linkSaving} handleLinkSubmit={handleLinkSubmit}
-                  />
-                </div>
+              {/* ─── 4. ACCIONES POST-RESULTADO ─── */}
+              {!savedToCompany && !token && (
+                <EmailDomainMatchBanner email={gateEmail} diagId={diagId} />
+              )}
+
+              {!savedToCompany && token && (
+                <SimpleEmailCard
+                  onSendEmail={async (identity) => {
+                    await sendResultadosEmail(respuestas, identity);
+                  }}
+                />
               )}
             </>
           );
