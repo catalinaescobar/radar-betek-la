@@ -1,0 +1,2 @@
+DELETE FROM leads_individuales WHERE email = 'catalina.escobar@makaia.org' AND created_at >= '2026-05-09 00:00:00';
+DELETE FROM diagnosticos_ind WHERE email = 'catalina.escobar@makaia.org' AND created_at >= '2026-05-09 00:00:00';
