@@ -43,10 +43,12 @@ const DiagnosticoResultadosEmail = ({
   dimensionMasBaja,
   resultadosUrl = SITE_URL,
 }: DiagnosticoResultadosProps) => {
-  const linkedInMsg = `Acabo de medir mi uso estratégico de la IA y obtuve ${scoreGeneral}/100 — nivel ${nivel}. ¿En qué nivel estás tú? Descúbrelo aquí → ${SITE_URL}`
-  const whatsappMsg = `Acabo de medir mi uso estratégico de la IA y obtuve ${scoreGeneral}/100 — nivel ${nivel}. ¿Quieres saber en qué nivel estás? Hazlo aquí → ${SITE_URL}`
-  const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(SITE_URL)}&summary=${encodeURIComponent(linkedInMsg)}`
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(whatsappMsg)}`
+  const sortedDims = [...dimensiones].sort((a, b) => b.score - a.score)
+  const fort1 = sortedDims[0]?.nombre ?? '—'
+  const fort2 = sortedDims[1]?.nombre ?? '—'
+  const shareMsg = `Acabo de medir mis competencias en IA y soy ${nivel} con ${scoreGeneral}/100 🤖 Mis fortalezas: ${fort1} y ${fort2}. ¿Cuál es el tuyo? radar.betek.la #AIFluency #InteligenciaArtificial #TransformacionDigital`
+  const linkedInUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(shareMsg)}`
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`
 
   return (
     <Html lang="es" dir="ltr">
