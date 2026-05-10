@@ -110,9 +110,13 @@ function RadarChartInd({ data }: { data: { dimension: string; label: string; val
 // ═══════════════ SHARE CARD ═══════════════
 function ResultadoShareCard({
   texto,
+  nivel,
+  fortaleza,
   onDownloadAndShare,
 }: {
   texto: string;
+  nivel: string;
+  fortaleza: string;
   onDownloadAndShare: () => void;
 }) {
   const linkedInUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(texto)}`;
@@ -121,6 +125,10 @@ function ResultadoShareCard({
     <div className="rounded-xl border border-border p-6">
       <h2 className="text-lg font-semibold text-foreground">¿Lo compartes en LinkedIn?</h2>
       <p className="text-sm text-muted-foreground mt-2">
+        Tu nivel es <strong className="text-foreground">{nivel}</strong>. Tu fortaleza:{' '}
+        <strong className="text-foreground">{fortaleza}</strong>.
+      </p>
+      <p className="text-sm text-muted-foreground mt-1">
         Reta a tu red a descubrir su nivel de AI Fluency
       </p>
       <Button
@@ -1530,6 +1538,8 @@ export default function DiagnosticoIndividualPage() {
               {/* ─── 3.5 COMPARTIR EN LINKEDIN ─── */}
               <ResultadoShareCard
                 texto={textoLinkedIn}
+                nivel={nivel.nivel}
+                fortaleza={fortalezaDim.nombre}
                 onDownloadAndShare={handleDownloadBadge}
               />
 
