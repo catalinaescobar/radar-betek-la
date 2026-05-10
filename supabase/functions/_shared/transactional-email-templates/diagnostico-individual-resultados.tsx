@@ -43,10 +43,12 @@ const DiagnosticoResultadosEmail = ({
   dimensionMasBaja,
   resultadosUrl = SITE_URL,
 }: DiagnosticoResultadosProps) => {
-  const linkedInMsg = `Acabo de medir mi uso estratégico de la IA y obtuve ${scoreGeneral}/100 — nivel ${nivel}. ¿En qué nivel estás tú? Descúbrelo aquí → ${SITE_URL}`
-  const whatsappMsg = `Acabo de medir mi uso estratégico de la IA y obtuve ${scoreGeneral}/100 — nivel ${nivel}. ¿Quieres saber en qué nivel estás? Hazlo aquí → ${SITE_URL}`
-  const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(SITE_URL)}&summary=${encodeURIComponent(linkedInMsg)}`
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(whatsappMsg)}`
+  const sortedDims = [...dimensiones].sort((a, b) => b.score - a.score)
+  const fort1 = sortedDims[0]?.nombre ?? '—'
+  const fort2 = sortedDims[1]?.nombre ?? '—'
+  const shareMsg = `Acabo de medir mis competencias en IA y soy ${nivel} con ${scoreGeneral}/100 🤖 Mis fortalezas: ${fort1} y ${fort2}. ¿Cuál es el tuyo? radar.betek.la #AIFluency #InteligenciaArtificial #TransformacionDigital`
+  const linkedInUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(shareMsg)}`
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`
 
   return (
     <Html lang="es" dir="ltr">
@@ -92,16 +94,16 @@ const DiagnosticoResultadosEmail = ({
           <Hr style={hr} />
 
           {/* Compartir */}
-          <Heading as="h2" style={h2}>Comparte tu resultado</Heading>
+          <Heading as="h2" style={h2}>¿Lo compartes?</Heading>
           <Text style={text}>
-            Reta a tu red a medir su nivel de AI Fluency:
+            Reta a tu red a descubrir su nivel de AI Fluency
           </Text>
           <Section style={shareRow}>
-            <Link style={shareLink} href={linkedInUrl}>🔗 Compartir en LinkedIn</Link>
+            <Button style={button} href={linkedInUrl}>Compartir en LinkedIn</Button>
           </Section>
-          <Section style={shareRow}>
-            <Link style={shareLink} href={whatsappUrl}>💬 Compartir por WhatsApp</Link>
-          </Section>
+          <Text style={shareNote}>
+            Descarga tu tarjeta de competencias desde radar.betek.la y adjúntala al post
+          </Text>
 
           <Text style={footer}>
             Si tienes preguntas sobre tu resultado, responde a este correo.
@@ -181,8 +183,8 @@ const insightLabel = { fontSize: '12px', color: '#92400E', textTransform: 'upper
 const insightTitle = { fontSize: '15px', color: '#0B0B0F', fontWeight: 700 as const, margin: '0 0 6px' }
 const insightText = { fontSize: '14px', color: '#4B5563', lineHeight: '1.5', margin: 0 }
 const button = {
-  backgroundColor: '#A78BFA',
-  color: '#0B0B0F',
+  backgroundColor: '#7C3AED',
+  color: '#ffffff',
   fontSize: '15px',
   fontWeight: 600 as const,
   borderRadius: '10px',
@@ -191,6 +193,7 @@ const button = {
   display: 'inline-block',
 }
 const hr = { borderColor: '#E5E7EB', margin: '32px 0' }
-const shareRow = { margin: '8px 0' }
+const shareRow = { margin: '12px 0' }
 const shareLink = { fontSize: '14px', color: '#7C3AED', fontWeight: 600 as const, textDecoration: 'none' }
+const shareNote = { fontSize: '12px', color: '#6B7280', margin: '8px 0 0', lineHeight: '1.5' }
 const footer = { fontSize: '12px', color: '#9CA3AF', margin: '32px 0 0', lineHeight: '1.5' }
