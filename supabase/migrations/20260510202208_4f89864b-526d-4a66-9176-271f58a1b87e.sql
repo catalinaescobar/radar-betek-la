@@ -1,0 +1,1 @@
+DELETE FROM public.leads_individuales WHERE email = 'catalina.escobar@betek.la' AND created_at >= '2026-05-10 00:00:00';
