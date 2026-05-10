@@ -94,16 +94,16 @@ const DiagnosticoResultadosEmail = ({
           <Hr style={hr} />
 
           {/* Compartir */}
-          <Heading as="h2" style={h2}>Comparte tu resultado</Heading>
+          <Heading as="h2" style={h2}>¿Lo compartes?</Heading>
           <Text style={text}>
-            Reta a tu red a medir su nivel de AI Fluency:
+            Reta a tu red a descubrir su nivel de AI Fluency
           </Text>
           <Section style={shareRow}>
-            <Link style={shareLink} href={linkedInUrl}>🔗 Compartir en LinkedIn</Link>
+            <Button style={button} href={linkedInUrl}>Compartir en LinkedIn</Button>
           </Section>
-          <Section style={shareRow}>
-            <Link style={shareLink} href={whatsappUrl}>💬 Compartir por WhatsApp</Link>
-          </Section>
+          <Text style={shareNote}>
+            Descarga tu tarjeta de competencias desde radar.betek.la y adjúntala al post
+          </Text>
 
           <Text style={footer}>
             Si tienes preguntas sobre tu resultado, responde a este correo.
