@@ -727,7 +727,7 @@ export default function DiagnosticoIndividualPage() {
         });
       }
       // Fire-and-forget email send
-      sendResultadosEmail(finalResp, identityData);
+      sendResultadosEmail(finalResp, identityData, newId);
       return { ok: true, id: newId };
     } catch (err) {
       console.error('Error saving diagnostico:', err);
