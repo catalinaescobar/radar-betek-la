@@ -183,8 +183,8 @@ const insightLabel = { fontSize: '12px', color: '#92400E', textTransform: 'upper
 const insightTitle = { fontSize: '15px', color: '#0B0B0F', fontWeight: 700 as const, margin: '0 0 6px' }
 const insightText = { fontSize: '14px', color: '#4B5563', lineHeight: '1.5', margin: 0 }
 const button = {
-  backgroundColor: '#A78BFA',
-  color: '#0B0B0F',
+  backgroundColor: '#7C3AED',
+  color: '#ffffff',
   fontSize: '15px',
   fontWeight: 600 as const,
   borderRadius: '10px',
@@ -193,6 +193,7 @@ const button = {
   display: 'inline-block',
 }
 const hr = { borderColor: '#E5E7EB', margin: '32px 0' }
-const shareRow = { margin: '8px 0' }
+const shareRow = { margin: '12px 0' }
 const shareLink = { fontSize: '14px', color: '#7C3AED', fontWeight: 600 as const, textDecoration: 'none' }
+const shareNote = { fontSize: '12px', color: '#6B7280', margin: '8px 0 0', lineHeight: '1.5' }
 const footer = { fontSize: '12px', color: '#9CA3AF', margin: '32px 0 0', lineHeight: '1.5' }
