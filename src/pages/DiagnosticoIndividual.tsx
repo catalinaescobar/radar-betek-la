@@ -123,66 +123,74 @@ function ResultadoShareCard({
   fortaleza: string;
   onDownloadAndShare: () => void;
 }) {
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(textoResultado)}`;
+  const { toast } = useToast();
 
-  const shareOrOpenLinkedIn = async (texto: string) => {
-    if (typeof navigator !== 'undefined' && (navigator as any).share) {
-      try {
-        await (navigator as any).share({
-          title: 'Mi nivel de AI Fluency — BeTek Radar IA',
-          text: texto,
-          url: 'https://radar.betek.la',
-        });
-        return;
-      } catch {
-        // usuario canceló o falló — caemos al fallback
-      }
+  const compartirEnLinkedIn = async (texto: string) => {
+    try {
+      await navigator.clipboard.writeText(texto);
+    } catch {
+      // ignore clipboard errors
     }
     window.open(
       `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(texto)}`,
       '_blank',
       'noopener,noreferrer',
     );
+    toast({ title: 'Texto copiado — pégalo en tu post de LinkedIn 📋' });
   };
 
-  const handleCompartirResultado = () => {
-    onDownloadAndShare();
-    shareOrOpenLinkedIn(textoResultado);
-  };
-  const handleInvitarRed = () => {
-    shareOrOpenLinkedIn(textoInvitar);
+  const compartirEnWhatsapp = (texto: string) => {
+    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener,noreferrer');
   };
 
   const compartirResultadoEsPrimario = score >= 50;
 
-  const BotonCompartirResultado = ({ primary }: { primary: boolean }) => (
-    <Button
-      variant={primary ? 'default' : 'outline'}
-      size={primary ? 'lg' : 'default'}
-      className={primary ? '' : 'text-sm'}
-      onClick={handleCompartirResultado}
-    >
-      Compartir mi resultado
-    </Button>
+  const ModoCompartirResultado = ({ primary }: { primary: boolean }) => (
+    <div className={primary ? '' : 'opacity-90'}>
+      <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
+        {primary ? 'Compartir mi resultado' : 'O comparte tu resultado'}
+      </p>
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2">
+        <Button
+          variant={primary ? 'default' : 'outline'}
+          size={primary ? 'lg' : 'default'}
+          onClick={() => compartirEnLinkedIn(textoResultado)}
+        >
+          Compartir en LinkedIn
+        </Button>
+        <Button
+          variant="outline"
+          size={primary ? 'lg' : 'default'}
+          onClick={() => compartirEnWhatsapp(textoResultado)}
+        >
+          Compartir en WhatsApp
+        </Button>
+      </div>
+    </div>
   );
-  const BotonInvitarRed = ({ primary }: { primary: boolean }) => (
-    <Button
-      variant={primary ? 'default' : 'outline'}
-      size={primary ? 'lg' : 'default'}
-      className={primary ? '' : 'text-sm'}
-      onClick={handleInvitarRed}
-    >
-      Invitar a mi red
-    </Button>
-  );
-  const BotonWhatsapp = () => (
-    <Button
-      variant="outline"
-      size="lg"
-      onClick={() => window.open(whatsappUrl, '_blank', 'noopener,noreferrer')}
-    >
-      WhatsApp
-    </Button>
+
+  const ModoInvitarRed = ({ primary }: { primary: boolean }) => (
+    <div className={primary ? '' : 'opacity-90'}>
+      <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
+        {primary ? 'Invitar a mi red' : 'O invita a tu red'}
+      </p>
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2">
+        <Button
+          variant={primary ? 'default' : 'outline'}
+          size={primary ? 'lg' : 'default'}
+          onClick={() => compartirEnLinkedIn(textoInvitar)}
+        >
+          Compartir en LinkedIn
+        </Button>
+        <Button
+          variant="outline"
+          size={primary ? 'lg' : 'default'}
+          onClick={() => compartirEnWhatsapp(textoInvitar)}
+        >
+          Compartir en WhatsApp
+        </Button>
+      </div>
+    </div>
   );
 
   return (
@@ -196,31 +204,27 @@ function ResultadoShareCard({
         Reta a tu red a descubrir su nivel de AI Fluency
       </p>
 
-      {compartirResultadoEsPrimario ? (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2 mt-4">
-            <BotonCompartirResultado primary />
-            <BotonWhatsapp />
-          </div>
-          <div className="mt-3">
-            <BotonInvitarRed primary={false} />
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2 mt-4">
-            <BotonInvitarRed primary />
-            <BotonWhatsapp />
-          </div>
-          <div className="mt-3">
-            <BotonCompartirResultado primary={false} />
-          </div>
-        </>
-      )}
+      <div className="mt-4 space-y-4">
+        {compartirResultadoEsPrimario ? (
+          <>
+            <ModoCompartirResultado primary />
+            <ModoInvitarRed primary={false} />
+          </>
+        ) : (
+          <>
+            <ModoInvitarRed primary />
+            <ModoCompartirResultado primary={false} />
+          </>
+        )}
+      </div>
 
-      <p className="text-xs text-muted-foreground mt-3">
-        Tu tarjeta de competencias se descarga automáticamente al compartir tu resultado — adjúntala al post para más alcance
-      </p>
+      <button
+        type="button"
+        onClick={onDownloadAndShare}
+        className="mt-4 text-xs text-primary hover:underline"
+      >
+        ↓ Descargar tarjeta de competencias
+      </button>
     </div>
   );
 }
