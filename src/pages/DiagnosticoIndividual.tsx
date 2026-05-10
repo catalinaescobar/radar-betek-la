@@ -563,6 +563,36 @@ export default function DiagnosticoIndividualPage() {
     return () => { cancelled = true; };
   }, []);
 
+  // Load existing results by ID from URL ?resultado=DIAG_ID (public, anonymous)
+  useEffect(() => {
+    const resultadoId = searchParams.get('resultado');
+    if (!resultadoId) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase.rpc('get_diagnostico_ind_publico', { p_id: resultadoId });
+      if (cancelled || error) return;
+      const row = Array.isArray(data) && data.length > 0 ? data[0] : null;
+      if (!row || !row.scores) return;
+      const rawScores = row.scores as Record<string, number>;
+      const overall = Number(rawScores.overall ?? 0);
+      const dimensiones: Record<string, number> = {};
+      for (const d of DIMENSIONES_IND) {
+        dimensiones[d.id] = Number(rawScores[d.id] ?? 0);
+      }
+      const scores = { dimensiones, overall };
+      const nivel = getNivelInd(overall);
+      sessionStorage.setItem('diagnostico_individual', JSON.stringify({
+        scores, nivel, alertas: [], respuestas: {}, perfilRespuestas: {}, timestamp: Date.now(),
+      }));
+      if (row.nombre) {
+        setIdentityData(d => ({ ...d, nombre: d.nombre || row.nombre }));
+      }
+      setDiagId(resultadoId);
+      setPhase('resultado');
+    })();
+    return () => { cancelled = true; };
+  }, [searchParams]);
+
   // Validate token on mount
   useEffect(() => {
     if (!token) return;
