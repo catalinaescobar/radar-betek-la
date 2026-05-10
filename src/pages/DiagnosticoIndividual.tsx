@@ -110,56 +110,39 @@ function RadarChartInd({ data }: { data: { dimension: string; label: string; val
 // ═══════════════ SHARE CARD ═══════════════
 function ResultadoShareCard({
   texto,
-  nivel,
-  fortaleza,
-  brecha,
-  onDownloadBadge,
+  onDownloadAndShare,
 }: {
   texto: string;
-  nivel: string;
-  fortaleza: string;
-  brecha: string;
-  onDownloadBadge?: () => void;
+  onDownloadAndShare: () => void;
 }) {
-  const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://radar.betek.la')}&summary=${encodeURIComponent(texto)}`;
+  const linkedInUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(texto)}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(texto)}`;
   return (
     <div className="rounded-xl border border-border p-6">
-      <h2 className="text-lg font-semibold text-foreground">🚀 ¿Lo compartes con tu red?</h2>
+      <h2 className="text-lg font-semibold text-foreground">¿Lo compartes en LinkedIn?</h2>
       <p className="text-sm text-muted-foreground mt-2">
-        Tu nivel es <strong className="text-foreground">{nivel}</strong>. Tu fortaleza:{' '}
-        <strong className="text-foreground">{fortaleza}</strong>. Tu brecha:{' '}
-        <strong className="text-foreground">{brecha}</strong>.
+        Reta a tu red a descubrir su nivel de AI Fluency
       </p>
-      {onDownloadBadge && (
-        <Button
-          className="w-full mt-4"
-          size="lg"
-          onClick={onDownloadBadge}
-        >
-          ⬇ Descargar badge
-        </Button>
-      )}
-      <div className="flex flex-col sm:flex-row gap-3 mt-3">
-        <div className="flex-1 flex flex-col gap-1">
-          <Button
-            className="w-full"
-            onClick={() => window.open(linkedInUrl, '_blank', 'noopener,noreferrer')}
-          >
-            Compartir en LinkedIn
-          </Button>
-          <p className="text-xs text-muted-foreground text-center">
-            Tip: descarga tu badge y adjúntalo al post para más alcance
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          className="flex-1"
-          onClick={() => window.open(whatsappUrl, '_blank', 'noopener,noreferrer')}
-        >
-          Compartir en WhatsApp
-        </Button>
-      </div>
+      <Button
+        className="w-full mt-4"
+        size="lg"
+        onClick={() => {
+          onDownloadAndShare();
+          window.open(linkedInUrl, '_blank', 'noopener,noreferrer');
+        }}
+      >
+        Descargar tarjeta + Compartir en LinkedIn
+      </Button>
+      <Button
+        variant="outline"
+        className="w-full mt-3"
+        onClick={() => window.open(whatsappUrl, '_blank', 'noopener,noreferrer')}
+      >
+        Compartir por WhatsApp
+      </Button>
+      <p className="text-xs text-muted-foreground mt-3">
+        Tu tarjeta de competencias se descarga automáticamente — adjúntala al post de LinkedIn para más alcance
+      </p>
     </div>
   );
 }
