@@ -123,16 +123,34 @@ function ResultadoShareCard({
   fortaleza: string;
   onDownloadAndShare: () => void;
 }) {
-  const linkedInResultadoUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(textoResultado)}`;
-  const linkedInInvitarUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(textoInvitar)}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(textoResultado)}`;
+
+  const shareOrOpenLinkedIn = async (texto: string) => {
+    if (typeof navigator !== 'undefined' && (navigator as any).share) {
+      try {
+        await (navigator as any).share({
+          title: 'Mi nivel de AI Fluency — BeTek Radar IA',
+          text: texto,
+          url: 'https://radar.betek.la',
+        });
+        return;
+      } catch {
+        // usuario canceló o falló — caemos al fallback
+      }
+    }
+    window.open(
+      `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(texto)}`,
+      '_blank',
+      'noopener,noreferrer',
+    );
+  };
 
   const handleCompartirResultado = () => {
     onDownloadAndShare();
-    window.open(linkedInResultadoUrl, '_blank', 'noopener,noreferrer');
+    shareOrOpenLinkedIn(textoResultado);
   };
   const handleInvitarRed = () => {
-    window.open(linkedInInvitarUrl, '_blank', 'noopener,noreferrer');
+    shareOrOpenLinkedIn(textoInvitar);
   };
 
   const compartirResultadoEsPrimario = score >= 50;
