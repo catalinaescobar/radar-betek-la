@@ -1543,7 +1543,7 @@ export default function DiagnosticoIndividualPage() {
                       type="email"
                       value={gateEmail}
                       onChange={(e) => setGateEmail(e.target.value)}
-                      placeholder="tu@correo.com"
+                      placeholder="nombre@tuempresa.com"
                     />
                   </div>
                   <Button
@@ -1561,9 +1561,10 @@ export default function DiagnosticoIndividualPage() {
                   >
                     Ver mi resultado completo
                   </Button>
-                  <p className="text-xs text-muted-foreground text-center">
-                    Si usas tu correo corporativo, podrás compararte de forma anónima con tu equipo.
-                  </p>
+                  <div className="flex items-start gap-2 rounded-lg bg-primary/10 border border-primary/20 px-3 py-2 text-xs text-primary/90">
+                    <span aria-hidden>🔗</span>
+                    <span>Usa tu correo corporativo para compararte de forma anónima con tu equipo</span>
+                  </div>
                 </div>
               </div>
             );
