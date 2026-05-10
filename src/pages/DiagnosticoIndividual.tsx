@@ -1530,10 +1530,7 @@ export default function DiagnosticoIndividualPage() {
               {/* ─── 3.5 COMPARTIR EN LINKEDIN ─── */}
               <ResultadoShareCard
                 texto={textoLinkedIn}
-                nivel={nivel.nivel}
-                fortaleza={fortalezaDim.nombre}
-                brecha={brechaDim.nombre}
-                onDownloadBadge={handleDownloadBadge}
+                onDownloadAndShare={handleDownloadBadge}
               />
 
               {/* ─── 4. ACCIONES POST-RESULTADO ─── */}
