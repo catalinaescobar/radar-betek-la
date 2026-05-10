@@ -1631,7 +1631,9 @@ export default function DiagnosticoIndividualPage() {
 
               {/* ─── 3.5 COMPARTIR EN LINKEDIN ─── */}
               <ResultadoShareCard
-                texto={textoLinkedIn}
+                textoResultado={textoCompartirResultado}
+                textoInvitar={textoInvitarRed}
+                score={overallScore}
                 nivel={nivel.nivel}
                 fortaleza={fortalezaDim.nombre}
                 onDownloadAndShare={handleDownloadBadge}
