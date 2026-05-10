@@ -150,7 +150,7 @@ export function EmailDomainMatchBanner({ email, diagId, onLinked, isLoggedIn = f
                 No por ahora
               </Button>
             </div>
-            {!diagId && (
+            {!diagId && !isLoggedIn && (
               <p className="text-xs text-muted-foreground">
                 Primero guarda tu resultado con el correo de arriba.
               </p>
