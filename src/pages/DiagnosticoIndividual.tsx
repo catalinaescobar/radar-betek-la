@@ -1660,7 +1660,7 @@ export default function DiagnosticoIndividualPage() {
 
               {/* ─── 4. ACCIONES POST-RESULTADO ─── */}
               {!token && (
-                <EmailDomainMatchBanner email={gateEmail} diagId={diagId} />
+                <EmailDomainMatchBanner email={gateEmail} diagId={diagId} isLoggedIn={isAuthenticated} />
               )}
 
               {token && identityData.email && (
