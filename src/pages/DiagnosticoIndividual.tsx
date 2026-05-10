@@ -1602,7 +1602,6 @@ export default function DiagnosticoIndividualPage() {
         <BadgeCard
           nivel={nivel.nivel}
           score={overallScore}
-          fortaleza={fortalezaDim.nombre}
           scores={{
             DEL: scores.dimensiones.DEL ?? 0,
             DES: scores.dimensiones.DES ?? 0,
