@@ -563,6 +563,36 @@ export default function DiagnosticoIndividualPage() {
     return () => { cancelled = true; };
   }, []);
 
+  // Load existing results by ID from URL ?resultado=DIAG_ID (public, anonymous)
+  useEffect(() => {
+    const resultadoId = searchParams.get('resultado');
+    if (!resultadoId) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase.rpc('get_diagnostico_ind_publico', { p_id: resultadoId });
+      if (cancelled || error) return;
+      const row = Array.isArray(data) && data.length > 0 ? data[0] : null;
+      if (!row || !row.scores) return;
+      const rawScores = row.scores as Record<string, number>;
+      const overall = Number(rawScores.overall ?? 0);
+      const dimensiones: Record<string, number> = {};
+      for (const d of DIMENSIONES_IND) {
+        dimensiones[d.id] = Number(rawScores[d.id] ?? 0);
+      }
+      const scores = { dimensiones, overall };
+      const nivel = getNivelInd(overall);
+      sessionStorage.setItem('diagnostico_individual', JSON.stringify({
+        scores, nivel, alertas: [], respuestas: {}, perfilRespuestas: {}, timestamp: Date.now(),
+      }));
+      if (row.nombre) {
+        setIdentityData(d => ({ ...d, nombre: d.nombre || row.nombre }));
+      }
+      setDiagId(resultadoId);
+      setPhase('resultado');
+    })();
+    return () => { cancelled = true; };
+  }, [searchParams]);
+
   // Validate token on mount
   useEffect(() => {
     if (!token) return;
@@ -631,6 +661,7 @@ export default function DiagnosticoIndividualPage() {
   const sendResultadosEmail = async (
     finalResp: Record<string, number>,
     identity: { nombre: string; email: string; area: string },
+    diagIdParam?: string | null,
   ) => {
     try {
       const email = identity.email.trim();
@@ -642,19 +673,27 @@ export default function DiagnosticoIndividualPage() {
         nombre: d.nombre,
         score: scores.dimensiones[d.id] ?? 0,
       }));
-      // Lowest dimension + insight
-      const sorted = [...dimensiones].sort((a, b) => a.score - b.score);
-      const weak = sorted[0];
-      const insightMap: Record<string, string> = {
+      const insightBaja: Record<string, string> = {
         DEL: 'Trabaja en identificar mejor qué tareas puedes delegar a la IA y cuáles requieren tu criterio.',
         DES: 'Practica dar instrucciones más específicas y contextualizadas a la IA.',
         DIS: 'Desarrolla el hábito de verificar y cuestionar lo que la IA te entrega antes de usarlo.',
         DIL: 'Fortalece tus prácticas de privacidad, ética y transparencia en tu uso de IA.',
       };
+      const insightAlta: Record<string, string> = {
+        DEL: 'Sabes elegir bien qué tareas delegar a la IA y cuáles mantener bajo tu criterio.',
+        DES: 'Le das a la IA contexto y especificidad suficiente para obtener buenos resultados.',
+        DIS: 'Verificas, contrastas y cuestionas con criterio lo que la IA te entrega.',
+        DIL: 'Aplicas prácticas sólidas de privacidad, ética y transparencia en tu uso de IA.',
+      };
+      const sortedAsc = [...dimensiones].sort((a, b) => a.score - b.score);
+      const sortedDesc = [...dimensiones].sort((a, b) => b.score - a.score);
+      const weak = sortedAsc[0];
+      const strong = sortedDesc[0];
       const dimensionMasBaja = weak ? {
-        nombre: weak.nombre,
-        score: weak.score,
-        insight: insightMap[weak.id] ?? '',
+        nombre: weak.nombre, score: weak.score, insight: insightBaja[weak.id] ?? '',
+      } : undefined;
+      const dimensionMasAlta = strong ? {
+        nombre: strong.nombre, score: strong.score, insight: insightAlta[strong.id] ?? '',
       } : undefined;
       const idempotencyKey = `diag-ind-${email.toLowerCase()}-${Math.floor(Date.now() / 1000)}`;
       await supabase.functions.invoke('send-diagnostico-ind-email', {
@@ -668,7 +707,9 @@ export default function DiagnosticoIndividualPage() {
             nivelFrase: nivel.frase,
             dimensiones,
             dimensionMasBaja,
-            resultadosUrl: `${window.location.origin}/diagnostico-individual`,
+            dimensionMasAlta,
+            diagId: diagIdParam ?? null,
+            resultadosUrl: `${window.location.origin}/diagnostico-individual${diagIdParam ? `?resultado=${diagIdParam}` : ''}`,
           },
         },
       });
@@ -716,7 +757,7 @@ export default function DiagnosticoIndividualPage() {
         });
       }
       // Fire-and-forget email send
-      sendResultadosEmail(finalResp, identityData);
+      sendResultadosEmail(finalResp, identityData, newId);
       return { ok: true, id: newId };
     } catch (err) {
       console.error('Error saving diagnostico:', err);

@@ -631,6 +631,15 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      get_diagnostico_ind_publico: {
+        Args: { p_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          nombre: string
+          scores: Json
+        }[]
+      }
       get_empresa_publica: {
         Args: { p_id: string }
         Returns: {
