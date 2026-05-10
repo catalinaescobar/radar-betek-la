@@ -1346,9 +1346,10 @@ export default function DiagnosticoIndividualPage() {
     (a, b) => (scores.dimensiones[b.id] ?? 0) - (scores.dimensiones[a.id] ?? 0)
   );
   const fortalezaDim = sortedDims[0];
+  const fortalezaDim2 = sortedDims[1];
   const brechaDim = sortedDims[sortedDims.length - 1];
   const nombreCompartir = (identityData.nombre.trim() || 'Mi resultado');
-  const textoLinkedIn = `Acabo de medir mis competencias en IA y soy ${nivel.nivel} con ${overallScore}/100 🤖 Mi mayor fortaleza: ${fortalezaDim.nombre}. ¿Cuál es el tuyo? radar.betek.la #AIFluency #InteligenciaArtificial #TransformacionDigital`;
+  const textoLinkedIn = `Acabo de medir mis competencias en IA y soy ${nivel.nivel} con ${overallScore}/100 🤖 Mis fortalezas: ${fortalezaDim.nombre} y ${fortalezaDim2.nombre}. ¿Cuál es el tuyo? radar.betek.la #AIFluency #InteligenciaArtificial #TransformacionDigital`;
 
   const handleDownloadBadge = async () => {
     const el = document.getElementById('badge-card');
