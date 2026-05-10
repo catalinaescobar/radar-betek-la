@@ -7,13 +7,14 @@ interface EmailDomainMatchBannerProps {
   email: string;
   diagId: string | null;
   onLinked?: (empresaId: string, empresaNombre: string) => void;
+  isLoggedIn?: boolean;
 }
 
 function pluralPersonas(n: number): string {
   return n === 1 ? '1 persona' : `${n} personas`;
 }
 
-export function EmailDomainMatchBanner({ email, diagId, onLinked }: EmailDomainMatchBannerProps) {
+export function EmailDomainMatchBanner({ email, diagId, onLinked, isLoggedIn = false }: EmailDomainMatchBannerProps) {
   const { status, empresa, dominio, check, linkDiagnostico, autoRegisterAndLink } = useEmailDomainMatch();
   const [linking, setLinking] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -96,7 +97,7 @@ export function EmailDomainMatchBanner({ email, diagId, onLinked }: EmailDomainM
               </Button>
             </div>
 
-            {!diagId && (
+            {!diagId && !isLoggedIn && (
               <p className="text-xs text-muted-foreground">
                 Primero guarda tu resultado con el correo de arriba.
               </p>
@@ -149,7 +150,7 @@ export function EmailDomainMatchBanner({ email, diagId, onLinked }: EmailDomainM
                 No por ahora
               </Button>
             </div>
-            {!diagId && (
+            {!diagId && !isLoggedIn && (
               <p className="text-xs text-muted-foreground">
                 Primero guarda tu resultado con el correo de arriba.
               </p>
