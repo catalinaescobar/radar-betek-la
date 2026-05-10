@@ -9,7 +9,6 @@ import {
   Heading,
   Hr,
   Html,
-  Link,
   Preview,
   Section,
   Text,
@@ -22,13 +21,21 @@ interface DimensionScore {
   score: number
 }
 
+interface DimensionInsight {
+  nombre: string
+  score: number
+  insight: string
+}
+
 interface DiagnosticoResultadosProps {
   nombre?: string
   scoreGeneral?: number
   nivel?: string
   nivelFrase?: string
   dimensiones?: DimensionScore[]
-  dimensionMasBaja?: { nombre: string; score: number; insight: string }
+  dimensionMasBaja?: DimensionInsight
+  dimensionMasAlta?: DimensionInsight
+  diagId?: string
   resultadosUrl?: string
 }
 
@@ -41,14 +48,24 @@ const DiagnosticoResultadosEmail = ({
   nivelFrase = '',
   dimensiones = [],
   dimensionMasBaja,
-  resultadosUrl = SITE_URL,
+  dimensionMasAlta,
+  diagId,
+  resultadosUrl,
 }: DiagnosticoResultadosProps) => {
+  // Saludo solo con primer nombre
+  const primerNombre = (nombre || 'Colaborador').trim().split(/\s+/)[0]
+
+  // Fortaleza para el texto de compartir
   const sortedDims = [...dimensiones].sort((a, b) => b.score - a.score)
-  const fort1 = sortedDims[0]?.nombre ?? '—'
-  const fort2 = sortedDims[1]?.nombre ?? '—'
-  const shareMsg = `Acabo de medir mis competencias en IA y soy ${nivel} con ${scoreGeneral}/100 🤖 Mis fortalezas: ${fort1} y ${fort2}. ¿Cuál es el tuyo? radar.betek.la #AIFluency #InteligenciaArtificial #TransformacionDigital`
+  const fortNombre = dimensionMasAlta?.nombre ?? sortedDims[0]?.nombre ?? '—'
+
+  const shareMsg = `Acabo de medir mis competencias en IA y soy ${nivel} con ${scoreGeneral}/100 🤖 Mi mayor fortaleza: ${fortNombre}. ¿Cuál es el tuyo? radar.betek.la #AIFluency #InteligenciaArtificial #TransformacionDigital`
   const linkedInUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(shareMsg)}`
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareMsg)}`
+
+  // Link para volver a ver resultados
+  const verResultadosUrl = diagId
+    ? `${SITE_URL}/diagnostico-individual?resultado=${diagId}`
+    : (resultadosUrl ?? SITE_URL)
 
   return (
     <Html lang="es" dir="ltr">
@@ -60,7 +77,7 @@ const DiagnosticoResultadosEmail = ({
             <Text style={brandText}>BeTek <span style={brandAccent}>Radar IA</span></Text>
           </Section>
 
-          <Heading style={h1}>¡Hola, {nombre}! 👋</Heading>
+          <Heading style={h1}>¡Hola, {primerNombre}! 👋</Heading>
           <Text style={text}>
             Completaste tu diagnóstico de AI Fluency. Estos son tus resultados:
           </Text>
@@ -73,16 +90,42 @@ const DiagnosticoResultadosEmail = ({
             {nivelFrase ? <Text style={nivelFraseText}>{nivelFrase}</Text> : null}
           </Section>
 
+          {/* CTA: Ver resultados completos */}
+          <Section style={ctaRow}>
+            <Button style={button} href={verResultadosUrl}>Ver mis resultados completos →</Button>
+          </Section>
+
           {/* Dimensiones */}
           <Heading as="h2" style={h2}>Tus 4 dimensiones</Heading>
-          {dimensiones.map((dim) => (
-            <Section key={dim.id} style={dimRow}>
-              <Text style={dimNombre}>{dim.nombre}</Text>
-              <Text style={dimScore}>{dim.score}/100</Text>
-            </Section>
-          ))}
+          {dimensiones.map((dim) => {
+            const pct = Math.max(0, Math.min(100, dim.score))
+            return (
+              <Section key={dim.id} style={dimBlock}>
+                <table width="100%" cellPadding={0} cellSpacing={0} role="presentation" style={dimTable}>
+                  <tbody>
+                    <tr>
+                      <td style={dimNombreCell}>{dim.nombre}</td>
+                      <td style={dimScoreCell}>{dim.score}/100</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div style={barTrack}>
+                  <div style={{ ...barFill, width: `${pct}%` }} />
+                </div>
+              </Section>
+            )
+          })}
 
-          {/* Insight incómodo */}
+          {/* Bloque verde: Mayor fortaleza */}
+          {dimensionMasAlta ? (
+            <Section style={fortalezaBox}>
+              <Text style={fortalezaLabel}>💪 Tu mayor fortaleza</Text>
+              <Text style={insightTitle}>{dimensionMasAlta.nombre} ({dimensionMasAlta.score}/100)</Text>
+              <Text style={insightText}>{dimensionMasAlta.insight}</Text>
+            </Section>
+          ) : null}
+
+          {/* Bloque amarillo: Mayor oportunidad de mejora */}
           {dimensionMasBaja ? (
             <Section style={insightBox}>
               <Text style={insightLabel}>🎯 Tu mayor oportunidad de mejora</Text>
@@ -94,15 +137,15 @@ const DiagnosticoResultadosEmail = ({
           <Hr style={hr} />
 
           {/* Compartir */}
-          <Heading as="h2" style={h2}>¿Lo compartes?</Heading>
+          <Heading as="h2" style={h2}>¿Lo compartes en LinkedIn?</Heading>
           <Text style={text}>
             Reta a tu red a descubrir su nivel de AI Fluency
           </Text>
-          <Section style={shareRow}>
+          <Section style={ctaRow}>
             <Button style={button} href={linkedInUrl}>Compartir en LinkedIn</Button>
           </Section>
           <Text style={shareNote}>
-            Descarga tu tarjeta de competencias desde radar.betek.la y adjúntala al post
+            Descarga tu tarjeta de competencias desde radar.betek.la y adjúntala al post para más alcance
           </Text>
 
           <Text style={footer}>
@@ -120,7 +163,7 @@ export const template = {
     `Tu resultado: ${data?.scoreGeneral ?? 0}/100 — nivel ${data?.nivel ?? ''}`.trim(),
   displayName: 'Resultados diagnóstico individual',
   previewData: {
-    nombre: 'Ana',
+    nombre: 'Ana Martínez',
     scoreGeneral: 68,
     nivel: 'Usuario efectivo',
     nivelFrase: 'Integras IA en tu trabajo con criterio',
@@ -130,11 +173,17 @@ export const template = {
       { id: 'DIS', nombre: 'Discernimiento', score: 55 },
       { id: 'DIL', nombre: 'Diligencia', score: 75 },
     ],
+    dimensionMasAlta: {
+      nombre: 'Diligencia',
+      score: 75,
+      insight: 'Aplicas prácticas sólidas de privacidad, ética y transparencia en tu uso de IA.',
+    },
     dimensionMasBaja: {
       nombre: 'Discernimiento',
       score: 55,
       insight: 'Desarrolla el hábito de verificar y cuestionar lo que la IA te entrega.',
     },
+    diagId: '00000000-0000-0000-0000-000000000000',
     resultadosUrl: 'https://radar.betek.la/diagnostico-individual',
   },
 } satisfies TemplateEntry
@@ -163,21 +212,32 @@ const scoreSuffix = { fontSize: '20px', color: '#6B7280', fontWeight: 600 as con
 const nivelText = { fontSize: '15px', color: '#4B5563', margin: '8px 0 4px' }
 const nivelStrong = { color: '#7C3AED' }
 const nivelFraseText = { fontSize: '13px', color: '#6B7280', fontStyle: 'italic' as const, margin: '4px 0 0' }
-const dimRow = {
-  display: 'block',
-  padding: '10px 14px',
+const ctaRow = { textAlign: 'center' as const, margin: '16px 0 8px' }
+const dimBlock = {
+  padding: '12px 14px',
   backgroundColor: '#F9FAFB',
   borderRadius: '8px',
   margin: '0 0 8px',
 }
-const dimNombre = { fontSize: '14px', color: '#0B0B0F', fontWeight: 600 as const, margin: 0, display: 'inline-block' }
-const dimScore = { fontSize: '14px', color: '#7C3AED', fontWeight: 700 as const, margin: 0, display: 'inline-block', float: 'right' as const }
+const dimTable = { width: '100%' }
+const dimNombreCell = { fontSize: '14px', color: '#0B0B0F', fontWeight: 600 as const, padding: '0 0 6px', textAlign: 'left' as const }
+const dimScoreCell = { fontSize: '14px', color: '#7C3AED', fontWeight: 700 as const, padding: '0 0 6px', textAlign: 'right' as const }
+const barTrack = { width: '100%', height: '6px', backgroundColor: '#E5E7EB', borderRadius: '999px', overflow: 'hidden' as const }
+const barFill = { height: '6px', backgroundColor: '#7C3AED', borderRadius: '999px' }
+const fortalezaBox = {
+  backgroundColor: '#DCFCE7',
+  border: '1px solid #86EFAC',
+  borderRadius: '12px',
+  padding: '18px',
+  margin: '24px 0 8px',
+}
+const fortalezaLabel = { fontSize: '12px', color: '#166534', textTransform: 'uppercase' as const, letterSpacing: '0.05em', fontWeight: 700 as const, margin: '0 0 6px' }
 const insightBox = {
   backgroundColor: '#FEF3C7',
   border: '1px solid #FCD34D',
   borderRadius: '12px',
   padding: '18px',
-  margin: '24px 0 8px',
+  margin: '12px 0 8px',
 }
 const insightLabel = { fontSize: '12px', color: '#92400E', textTransform: 'uppercase' as const, letterSpacing: '0.05em', fontWeight: 700 as const, margin: '0 0 6px' }
 const insightTitle = { fontSize: '15px', color: '#0B0B0F', fontWeight: 700 as const, margin: '0 0 6px' }
@@ -193,7 +253,5 @@ const button = {
   display: 'inline-block',
 }
 const hr = { borderColor: '#E5E7EB', margin: '32px 0' }
-const shareRow = { margin: '12px 0' }
-const shareLink = { fontSize: '14px', color: '#7C3AED', fontWeight: 600 as const, textDecoration: 'none' }
-const shareNote = { fontSize: '12px', color: '#6B7280', margin: '8px 0 0', lineHeight: '1.5' }
+const shareNote = { fontSize: '12px', color: '#6B7280', margin: '8px 0 0', lineHeight: '1.5', textAlign: 'center' as const }
 const footer = { fontSize: '12px', color: '#9CA3AF', margin: '32px 0 0', lineHeight: '1.5' }
