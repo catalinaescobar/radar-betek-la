@@ -20,6 +20,7 @@ import type { User } from '@supabase/supabase-js';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { trackGA } from '@/lib/gtag';
 
 interface Referido {
   id: string; nombre_colaborador: string; nombre_empresa: string;
