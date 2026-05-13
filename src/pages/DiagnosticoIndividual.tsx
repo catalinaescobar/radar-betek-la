@@ -128,6 +128,33 @@ function ResultadoShareCard({
 
   const compartirEnLinkedIn = async (texto: string) => {
     trackGA('compartir_linkedin', { nivel, score });
+
+    // Intento 1: Web Share API con imagen (móvil)
+    try {
+      const el = document.getElementById('badge-card');
+      if (el && typeof navigator !== 'undefined' && typeof navigator.canShare === 'function') {
+        const canvas = await html2canvas(el, {
+          backgroundColor: '#0D0D1A',
+          scale: 2,
+          useCORS: true,
+          logging: false,
+        });
+        const blob: Blob | null = await new Promise((resolve) =>
+          canvas.toBlob((b) => resolve(b), 'image/png'),
+        );
+        if (blob) {
+          const file = new File([blob], 'tarjeta-competencias.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], text: texto });
+            return;
+          }
+        }
+      }
+    } catch {
+      // si el usuario cancela o falla, caemos al fallback de LinkedIn
+    }
+
+    // Fallback desktop: copiar texto + abrir LinkedIn
     try {
       await navigator.clipboard.writeText(texto);
     } catch {
@@ -138,7 +165,10 @@ function ResultadoShareCard({
       '_blank',
       'noopener,noreferrer',
     );
-    toast({ title: 'Texto copiado — pégalo en tu post de LinkedIn 📋' });
+    toast({
+      title: 'Texto copiado — pégalo en tu post de LinkedIn 📋',
+      description: 'Descarga tu tarjeta y adjúntala al publicar para mayor impacto.',
+    });
   };
 
   const compartirEnWhatsapp = (texto: string) => {
