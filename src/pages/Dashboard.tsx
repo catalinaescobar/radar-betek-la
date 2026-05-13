@@ -359,6 +359,24 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
+                {/* CTA: Hablar con un asesor */}
+                <div className="rounded-lg border border-primary/30 bg-card-secondary p-6 flex flex-col items-center text-center gap-3">
+                  <span className="text-3xl" aria-hidden="true">📅</span>
+                  <h4 className="font-heading text-lg font-bold text-foreground">¿Quieres entender mejor tus resultados?</h4>
+                  <p className="text-sm text-muted-foreground max-w-xl">
+                    Un asesor de BeTek puede acompañarte a interpretar el diagnóstico y definir los siguientes pasos para tu equipo.
+                  </p>
+                  <a
+                    href="https://outlook.office.com/book/RadarIAContactaunasesor@betek.la/?ismsaljsauthenabled"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-5 text-sm font-medium transition-colors"
+                  >
+                    Hablar con un asesor de BeTek_
+                  </a>
+                  <p className="text-xs text-muted-foreground">Sesión gratuita de 30 minutos — sin compromiso</p>
+                </div>
+
                 {/* 6 dimension cards with progress bar + status label */}
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                   {Object.entries(DIMENSIONES).map(([key, dim]) => {
