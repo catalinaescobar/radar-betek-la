@@ -1477,6 +1477,7 @@ export default function DiagnosticoIndividualPage() {
   const textoInvitarRed = `¿Cuál es tu nivel de AI Fluency? Haz el diagnóstico gratis en radar.betek.la y compárate de forma anónima con tu equipo 👇 #AIFluency #InteligenciaArtificial #TransformacionDigital`;
 
   const handleDownloadBadge = async () => {
+    trackGA('descargar_tarjeta', { nivel: nivel.nivel, score: scores.overall });
     const el = document.getElementById('badge-card');
     if (!el) return;
     try {
