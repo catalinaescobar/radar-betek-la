@@ -20,6 +20,7 @@ import type { User } from '@supabase/supabase-js';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { trackGA } from '@/lib/gtag';
 
 interface Referido {
   id: string; nombre_colaborador: string; nombre_empresa: string;
@@ -370,6 +371,7 @@ export default function DashboardPage() {
                     href="https://outlook.office.com/book/RadarIAContactaunasesor@betek.la/?ismsaljsauthenabled"
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackGA('clic_asesor', { empresa_id: perfil?.empresa_id })}
                     className="inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-5 text-sm font-medium transition-colors"
                   >
                     Hablar con un asesor de BeTek_

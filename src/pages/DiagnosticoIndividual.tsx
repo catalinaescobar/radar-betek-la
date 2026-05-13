@@ -31,6 +31,7 @@ import type { User } from '@supabase/supabase-js';
 import { EmailDomainMatchBanner } from '@/components/EmailDomainMatchBanner';
 import { BadgeCard } from '@/components/BadgeCard';
 import html2canvas from 'html2canvas';
+import { trackGA } from '@/lib/gtag';
 
 // Header global compartido por todas las fases del diagnóstico individual
 function DiagHeader({ leftSlot }: { leftSlot?: React.ReactNode }) {
@@ -126,6 +127,7 @@ function ResultadoShareCard({
   const { toast } = useToast();
 
   const compartirEnLinkedIn = async (texto: string) => {
+    trackGA('compartir_linkedin', { nivel, score });
     try {
       await navigator.clipboard.writeText(texto);
     } catch {
@@ -883,6 +885,7 @@ export default function DiagnosticoIndividualPage() {
     const scores = calcularScoresInd(finalResp);
     const nivel = getNivelInd(scores.overall);
     const alertas = detectarAlertas(finalResp);
+    trackGA('diagnostico_completado', { nivel: nivel.nivel, score: scores.overall });
     sessionStorage.setItem('diagnostico_individual', JSON.stringify({
       scores, nivel, alertas, respuestas: finalResp, perfilRespuestas, timestamp: Date.now(),
     }));
@@ -1475,6 +1478,7 @@ export default function DiagnosticoIndividualPage() {
   const textoInvitarRed = `¿Cuál es tu nivel de AI Fluency? Haz el diagnóstico gratis en radar.betek.la y compárate de forma anónima con tu equipo 👇 #AIFluency #InteligenciaArtificial #TransformacionDigital`;
 
   const handleDownloadBadge = async () => {
+    trackGA('descargar_tarjeta', { nivel: nivel.nivel, score: scores.overall });
     const el = document.getElementById('badge-card');
     if (!el) return;
     try {
