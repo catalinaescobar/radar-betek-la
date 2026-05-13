@@ -371,6 +371,7 @@ export default function DashboardPage() {
                     href="https://outlook.office.com/book/RadarIAContactaunasesor@betek.la/?ismsaljsauthenabled"
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackGA('clic_asesor', { empresa_id: perfil?.empresa_id })}
                     className="inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-5 text-sm font-medium transition-colors"
                   >
                     Hablar con un asesor de BeTek_
