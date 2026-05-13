@@ -9,17 +9,19 @@ interface BadgeCardProps {
 }
 
 const NIVEL_COLORS: Record<string, string> = {
-  Novato: '#ef4444',
-  Explorador: '#f59e0b',
+  'Novato': '#ef4444',
+  'Explorador': '#f59e0b',
   'Usuario efectivo': '#22c55e',
-  'Líder IA': '#7c3aed',
+  'Colaborador avanzado': '#a855f7',
+  'Referente (AI Fluent)': '#22c55e',
 };
 
 const NIVEL_DESC: Record<string, string> = {
-  Novato: 'Estás dando tus primeros pasos con IA.',
-  Explorador: 'Usas IA, pero de forma intuitiva.',
+  'Novato': 'Estás dando tus primeros pasos con IA.',
+  'Explorador': 'Usas IA, pero de forma intuitiva.',
   'Usuario efectivo': 'Integras IA en tu trabajo de forma consistente.',
-  'Líder IA': 'Transformas tu entorno con IA estratégicamente.',
+  'Colaborador avanzado': 'Trabajas con IA de forma estratégica.',
+  'Referente (AI Fluent)': 'Eres referente en colaboración humano-IA.',
 };
 
 const DIM_NAMES: Record<string, string> = {
