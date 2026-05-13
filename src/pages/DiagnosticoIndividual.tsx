@@ -127,6 +127,7 @@ function ResultadoShareCard({
   const { toast } = useToast();
 
   const compartirEnLinkedIn = async (texto: string) => {
+    trackGA('compartir_linkedin', { nivel, score });
     try {
       await navigator.clipboard.writeText(texto);
     } catch {
