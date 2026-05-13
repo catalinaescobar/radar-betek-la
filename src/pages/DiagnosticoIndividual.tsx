@@ -885,6 +885,7 @@ export default function DiagnosticoIndividualPage() {
     const scores = calcularScoresInd(finalResp);
     const nivel = getNivelInd(scores.overall);
     const alertas = detectarAlertas(finalResp);
+    trackGA('diagnostico_completado', { nivel: nivel.nivel, score: scores.overall });
     sessionStorage.setItem('diagnostico_individual', JSON.stringify({
       scores, nivel, alertas, respuestas: finalResp, perfilRespuestas, timestamp: Date.now(),
     }));
