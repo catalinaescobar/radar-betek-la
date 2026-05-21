@@ -626,6 +626,56 @@ export default function DiagnosticoIndividualPage() {
   const [linkError, setLinkError] = useState('');
   const [linkSaving, setLinkSaving] = useState(false);
   const { toast } = useToast();
+  const diagCompletadoRef = useRef(false);
+  const emailCapturedRef = useRef(false);
+
+  // GA4: track step advancement across perfil + preguntas
+  useEffect(() => {
+    const totalPasos = PREGUNTAS_PERFIL.length + PREGUNTAS_DIAG.length;
+    if (phase === 'perfil') {
+      const pasoNumero = currentPerfilQ + 1;
+      const q = PREGUNTAS_PERFIL[currentPerfilQ];
+      trackGA('diagnostico_paso', {
+        paso_numero: pasoNumero,
+        paso_nombre: q?.id ? `perfil_${q.id}` : `perfil_${pasoNumero}`,
+        total_pasos: totalPasos,
+      });
+    } else if (phase === 'preguntas') {
+      const pasoNumero = PREGUNTAS_PERFIL.length + currentQ + 1;
+      const q = PREGUNTAS_DIAG[currentQ];
+      trackGA('diagnostico_paso', {
+        paso_numero: pasoNumero,
+        paso_nombre: q?.id ? `diag_${q.id}` : `diag_${pasoNumero}`,
+        total_pasos: totalPasos,
+      });
+    } else if (phase === 'identity') {
+      trackGA('diagnostico_paso', { paso_numero: 0, paso_nombre: 'identity', total_pasos: totalPasos });
+    } else if (phase === 'resultado') {
+      trackGA('reporte_visualizado', { tiempo_hasta_resultado_segundos: getElapsedSeconds() });
+      diagCompletadoRef.current = true;
+    }
+  }, [phase, currentQ, currentPerfilQ]);
+
+  // GA4: track abandonment
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (diagCompletadoRef.current) return;
+      if (phase === 'intro' || phase === 'resultado') return;
+      const ultimo = phase === 'perfil'
+        ? currentPerfilQ + 1
+        : phase === 'preguntas'
+          ? PREGUNTAS_PERFIL.length + currentQ + 1
+          : 0;
+      trackGA('diagnostico_abandonado', {
+        ultimo_paso_visto: ultimo,
+        tiempo_en_sitio_segundos: getElapsedSeconds(),
+        transport_type: 'beacon',
+      });
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [phase, currentQ, currentPerfilQ]);
+
 
   const [tokenError, setTokenError] = useState<string | null>(null);
   const [introLinkInput, setIntroLinkInput] = useState('');
