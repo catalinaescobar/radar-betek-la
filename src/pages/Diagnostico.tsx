@@ -340,6 +340,12 @@ export default function DiagnosticoPage() {
   const finishDiagnostico = useCallback(async (newRespuestas: Record<string, number>) => {
     const result = calcularScores(newRespuestas);
     setScores(result);
+    trackGA('diagnostico_completado', {
+      nivel: result.nivel,
+      score: result.overall,
+      total_pasos_completados: PREGUNTAS.length,
+      tiempo_total_segundos: getElapsedSeconds(),
+    });
 
     const scoresPayload = { ...result.dimensiones, overall: result.overall };
 
