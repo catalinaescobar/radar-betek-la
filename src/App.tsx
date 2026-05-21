@@ -20,6 +20,7 @@ import ContactoPage from "./pages/Contacto";
 import NuevaContrasenaPage from "./pages/NuevaContrasena";
 import UnsubscribePage from "./pages/Unsubscribe";
 import AdminPage from "./pages/Admin";
+import AnalyticsPage from "./pages/Analytics";
 import EquipoPublicoPage from "./pages/EquipoPublico";
 import { ChatBubble } from "./components/ChatBubble";
 
