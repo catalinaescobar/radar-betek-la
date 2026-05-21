@@ -526,7 +526,7 @@ export default function DiagnosticoPage() {
               Si eres colaborador y quieres diagnosticar tu preparación personal para la IA,{' '}
               <Link to="/diagnostico-individual" className="text-primary hover:underline">haz clic aquí para el diagnóstico individual →</Link>
             </p>
-            <Button size="lg" onClick={() => setPhase('diagnostico')} className="px-8">Comenzar diagnóstico_</Button>
+            <Button size="lg" onClick={() => { markDiagnosticoStart(); trackGA('diagnostico_iniciado', { timestamp_inicio: Date.now() }); setPhase('diagnostico'); }} className="px-8">Comenzar diagnóstico_</Button>
             <p className="text-xs text-muted-foreground mt-4">24 preguntas · ~10 minutos</p>
           </div>
         </main>
