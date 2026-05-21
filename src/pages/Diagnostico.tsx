@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { useToast } from '@/hooks/use-toast';
+import { trackGA, markDiagnosticoStart, getElapsedSeconds } from '@/lib/gtag';
 
 type Phase = 'intro' | 'diagnostico' | 'contacto' | 'resultado';
 
