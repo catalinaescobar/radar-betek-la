@@ -70,6 +70,15 @@ export default function Index() {
   const [empresaInfo, setEmpresaInfo] = useState({ nombre: '', planNombre: '', planSlug: '' });
 
   useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      trackGA('radar_landing_view', {
+        fuente_url: document.referrer || 'direct',
+        utm_source: params.get('utm_source') || '',
+        utm_medium: params.get('utm_medium') || '',
+        utm_campaign: params.get('utm_campaign') || '',
+      });
+    } catch { /* ignore */ }
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
         setUser(session.user);
