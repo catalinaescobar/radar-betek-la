@@ -48,6 +48,47 @@ export default function DiagnosticoPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const diagCompletadoRef = useRef(false);
+
+  // GA4: track step advancement
+  useEffect(() => {
+    if (phase === 'diagnostico') {
+      const pasoNumero = currentQ + 1;
+      const preguntaActual = PREGUNTAS[currentQ];
+      trackGA('diagnostico_paso', {
+        paso_numero: pasoNumero,
+        paso_nombre: preguntaActual?.id || `pregunta_${pasoNumero}`,
+        total_pasos: PREGUNTAS.length + 1, // +1 for contacto/email step
+      });
+    } else if (phase === 'contacto') {
+      trackGA('diagnostico_paso', {
+        paso_numero: PREGUNTAS.length + 1,
+        paso_nombre: 'email',
+        total_pasos: PREGUNTAS.length + 1,
+      });
+    } else if (phase === 'resultado') {
+      trackGA('reporte_visualizado', {
+        tiempo_hasta_resultado_segundos: getElapsedSeconds(),
+      });
+      diagCompletadoRef.current = true;
+    }
+  }, [phase, currentQ]);
+
+  // GA4: track abandonment if user closes tab before completing
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (diagCompletadoRef.current) return;
+      if (phase !== 'diagnostico' && phase !== 'contacto') return;
+      trackGA('diagnostico_abandonado', {
+        ultimo_paso_visto: phase === 'contacto' ? PREGUNTAS.length + 1 : currentQ + 1,
+        tiempo_en_sitio_segundos: getElapsedSeconds(),
+        transport_type: 'beacon',
+      });
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [phase, currentQ]);
+
 
   // Check auth state and load profile data
   useEffect(() => {
