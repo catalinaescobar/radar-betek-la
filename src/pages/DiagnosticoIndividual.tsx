@@ -1180,6 +1180,10 @@ export default function DiagnosticoIndividualPage() {
         setIdentityError('Ingresa un correo válido.');
         return;
       }
+      if (!emailCapturedRef.current) {
+        emailCapturedRef.current = true;
+        trackGA('email_capturado', { paso_donde_se_pidio: 0 });
+      }
       setIdentityChecking(true);
       setIdentityError('');
 
