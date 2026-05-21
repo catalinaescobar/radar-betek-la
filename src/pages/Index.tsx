@@ -9,6 +9,7 @@ import { RadarMatrixIllustration } from '@/components/RadarMatrixIllustration';
 import { getPlan } from '@/data/planes';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { trackGA } from '@/lib/gtag';
 import type { User } from '@supabase/supabase-js';
 
 const FAQ_ITEMS = [
