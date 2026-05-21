@@ -31,7 +31,7 @@ import type { User } from '@supabase/supabase-js';
 import { EmailDomainMatchBanner } from '@/components/EmailDomainMatchBanner';
 import { BadgeCard } from '@/components/BadgeCard';
 import html2canvas from 'html2canvas';
-import { trackGA } from '@/lib/gtag';
+import { trackGA, markDiagnosticoStart, getElapsedSeconds } from '@/lib/gtag';
 
 // Header global compartido por todas las fases del diagnóstico individual
 function DiagHeader({ leftSlot }: { leftSlot?: React.ReactNode }) {
@@ -626,6 +626,56 @@ export default function DiagnosticoIndividualPage() {
   const [linkError, setLinkError] = useState('');
   const [linkSaving, setLinkSaving] = useState(false);
   const { toast } = useToast();
+  const diagCompletadoRef = useRef(false);
+  const emailCapturedRef = useRef(false);
+
+  // GA4: track step advancement across perfil + preguntas
+  useEffect(() => {
+    const totalPasos = PREGUNTAS_PERFIL.length + PREGUNTAS_DIAG.length;
+    if (phase === 'perfil') {
+      const pasoNumero = currentPerfilQ + 1;
+      const q = PREGUNTAS_PERFIL[currentPerfilQ];
+      trackGA('diagnostico_paso', {
+        paso_numero: pasoNumero,
+        paso_nombre: q?.id ? `perfil_${q.id}` : `perfil_${pasoNumero}`,
+        total_pasos: totalPasos,
+      });
+    } else if (phase === 'preguntas') {
+      const pasoNumero = PREGUNTAS_PERFIL.length + currentQ + 1;
+      const q = PREGUNTAS_DIAG[currentQ];
+      trackGA('diagnostico_paso', {
+        paso_numero: pasoNumero,
+        paso_nombre: q?.id ? `diag_${q.id}` : `diag_${pasoNumero}`,
+        total_pasos: totalPasos,
+      });
+    } else if (phase === 'identity') {
+      trackGA('diagnostico_paso', { paso_numero: 0, paso_nombre: 'identity', total_pasos: totalPasos });
+    } else if (phase === 'resultado') {
+      trackGA('reporte_visualizado', { tiempo_hasta_resultado_segundos: getElapsedSeconds() });
+      diagCompletadoRef.current = true;
+    }
+  }, [phase, currentQ, currentPerfilQ]);
+
+  // GA4: track abandonment
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (diagCompletadoRef.current) return;
+      if (phase === 'intro' || phase === 'resultado') return;
+      const ultimo = phase === 'perfil'
+        ? currentPerfilQ + 1
+        : phase === 'preguntas'
+          ? PREGUNTAS_PERFIL.length + currentQ + 1
+          : 0;
+      trackGA('diagnostico_abandonado', {
+        ultimo_paso_visto: ultimo,
+        tiempo_en_sitio_segundos: getElapsedSeconds(),
+        transport_type: 'beacon',
+      });
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [phase, currentQ, currentPerfilQ]);
+
 
   const [tokenError, setTokenError] = useState<string | null>(null);
   const [introLinkInput, setIntroLinkInput] = useState('');
@@ -915,7 +965,12 @@ export default function DiagnosticoIndividualPage() {
     const scores = calcularScoresInd(finalResp);
     const nivel = getNivelInd(scores.overall);
     const alertas = detectarAlertas(finalResp);
-    trackGA('diagnostico_completado', { nivel: nivel.nivel, score: scores.overall });
+    trackGA('diagnostico_completado', {
+      nivel: nivel.nivel,
+      score: scores.overall,
+      total_pasos_completados: PREGUNTAS_PERFIL.length + PREGUNTAS_DIAG.length,
+      tiempo_total_segundos: getElapsedSeconds(),
+    });
     sessionStorage.setItem('diagnostico_individual', JSON.stringify({
       scores, nivel, alertas, respuestas: finalResp, perfilRespuestas, timestamp: Date.now(),
     }));
@@ -1104,7 +1159,7 @@ export default function DiagnosticoIndividualPage() {
 
             {!tokenError && (
               <div className="text-center">
-                <Button size="lg" onClick={() => setPhase(hasToken ? 'identity' : 'perfil')} className="px-8">
+                <Button size="lg" onClick={() => { markDiagnosticoStart(); trackGA('diagnostico_iniciado', { timestamp_inicio: Date.now() }); setPhase(hasToken ? 'identity' : 'perfil'); }} className="px-8">
                   Comenzar diagnóstico ›
                 </Button>
                 <p className="text-sm text-muted-foreground mt-4">
@@ -1129,6 +1184,10 @@ export default function DiagnosticoIndividualPage() {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identityData.email.trim())) {
         setIdentityError('Ingresa un correo válido.');
         return;
+      }
+      if (!emailCapturedRef.current) {
+        emailCapturedRef.current = true;
+        trackGA('email_capturado', { paso_donde_se_pidio: 0 });
       }
       setIdentityChecking(true);
       setIdentityError('');

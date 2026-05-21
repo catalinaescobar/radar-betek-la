@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { useToast } from '@/hooks/use-toast';
+import { trackGA, markDiagnosticoStart, getElapsedSeconds } from '@/lib/gtag';
 
 type Phase = 'intro' | 'diagnostico' | 'contacto' | 'resultado';
 
@@ -47,6 +48,47 @@ export default function DiagnosticoPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const diagCompletadoRef = useRef(false);
+
+  // GA4: track step advancement
+  useEffect(() => {
+    if (phase === 'diagnostico') {
+      const pasoNumero = currentQ + 1;
+      const preguntaActual = PREGUNTAS[currentQ];
+      trackGA('diagnostico_paso', {
+        paso_numero: pasoNumero,
+        paso_nombre: preguntaActual?.id || `pregunta_${pasoNumero}`,
+        total_pasos: PREGUNTAS.length + 1, // +1 for contacto/email step
+      });
+    } else if (phase === 'contacto') {
+      trackGA('diagnostico_paso', {
+        paso_numero: PREGUNTAS.length + 1,
+        paso_nombre: 'email',
+        total_pasos: PREGUNTAS.length + 1,
+      });
+    } else if (phase === 'resultado') {
+      trackGA('reporte_visualizado', {
+        tiempo_hasta_resultado_segundos: getElapsedSeconds(),
+      });
+      diagCompletadoRef.current = true;
+    }
+  }, [phase, currentQ]);
+
+  // GA4: track abandonment if user closes tab before completing
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (diagCompletadoRef.current) return;
+      if (phase !== 'diagnostico' && phase !== 'contacto') return;
+      trackGA('diagnostico_abandonado', {
+        ultimo_paso_visto: phase === 'contacto' ? PREGUNTAS.length + 1 : currentQ + 1,
+        tiempo_en_sitio_segundos: getElapsedSeconds(),
+        transport_type: 'beacon',
+      });
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [phase, currentQ]);
+
 
   // Check auth state and load profile data
   useEffect(() => {
@@ -298,6 +340,12 @@ export default function DiagnosticoPage() {
   const finishDiagnostico = useCallback(async (newRespuestas: Record<string, number>) => {
     const result = calcularScores(newRespuestas);
     setScores(result);
+    trackGA('diagnostico_completado', {
+      nivel: result.nivel,
+      score: result.overall,
+      total_pasos_completados: PREGUNTAS.length,
+      tiempo_total_segundos: getElapsedSeconds(),
+    });
 
     const scoresPayload = { ...result.dimensiones, overall: result.overall };
 
@@ -407,6 +455,7 @@ export default function DiagnosticoPage() {
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!scores) return;
+    trackGA('email_capturado', { paso_donde_se_pidio: PREGUNTAS.length + 1 });
     setSaving(true);
 
     try {
@@ -484,7 +533,7 @@ export default function DiagnosticoPage() {
               Si eres colaborador y quieres diagnosticar tu preparación personal para la IA,{' '}
               <Link to="/diagnostico-individual" className="text-primary hover:underline">haz clic aquí para el diagnóstico individual →</Link>
             </p>
-            <Button size="lg" onClick={() => setPhase('diagnostico')} className="px-8">Comenzar diagnóstico_</Button>
+            <Button size="lg" onClick={() => { markDiagnosticoStart(); trackGA('diagnostico_iniciado', { timestamp_inicio: Date.now() }); setPhase('diagnostico'); }} className="px-8">Comenzar diagnóstico_</Button>
             <p className="text-xs text-muted-foreground mt-4">24 preguntas · ~10 minutos</p>
           </div>
         </main>
