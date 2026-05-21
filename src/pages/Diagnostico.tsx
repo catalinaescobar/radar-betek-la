@@ -455,6 +455,7 @@ export default function DiagnosticoPage() {
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!scores) return;
+    trackGA('email_capturado', { paso_donde_se_pidio: PREGUNTAS.length + 1 });
     setSaving(true);
 
     try {
