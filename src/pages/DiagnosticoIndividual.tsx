@@ -31,7 +31,7 @@ import type { User } from '@supabase/supabase-js';
 import { EmailDomainMatchBanner } from '@/components/EmailDomainMatchBanner';
 import { BadgeCard } from '@/components/BadgeCard';
 import html2canvas from 'html2canvas';
-import { trackGA } from '@/lib/gtag';
+import { trackGA, markDiagnosticoStart, getElapsedSeconds } from '@/lib/gtag';
 
 // Header global compartido por todas las fases del diagnóstico individual
 function DiagHeader({ leftSlot }: { leftSlot?: React.ReactNode }) {
