@@ -1651,10 +1651,10 @@ export default function DiagnosticoIndividualPage() {
             return (
               <div className="max-w-md mx-auto rounded-2xl border-2 border-primary/40 bg-gradient-to-b from-primary/5 to-card p-6 md:p-8 shadow-[0_0_60px_-15px_hsl(var(--primary)/0.4)] text-center">
                 <h2 className="font-heading text-xl md:text-2xl font-extrabold text-foreground mb-2">
-                  ¿Cuáles son tus competencias detalladas?
+                  Tu resultado está listo
                 </h2>
                 <p className="text-sm text-muted-foreground mb-5">
-                  Ingresa tu correo para ver el radar completo — también te lo enviamos para que lo tengas guardado.
+                  Ingresa tu correo para verlo completo y compartirlo con tu equipo.
                 </p>
                 <div className="space-y-3 text-left">
                   <div>
@@ -1683,6 +1683,11 @@ export default function DiagnosticoIndividualPage() {
                         email: gateEmail.trim(),
                         area: '',
                       });
+                      try { localStorage.setItem('radar_email_capturado', '1'); } catch { /* ignore */ }
+                      if (!emailCapturedRef.current) {
+                        trackGA('email_capturado', { nivel: nivel.nivel, score: scores.overall });
+                        emailCapturedRef.current = true;
+                      }
                       setGateUnlocked(true);
                       toast({ title: '✅ ¡Listo!', description: 'Te enviamos tu resultado a tu correo.' });
                     }}
