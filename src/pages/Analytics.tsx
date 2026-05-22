@@ -276,6 +276,32 @@ export default function AnalyticsPage() {
       .slice(0, 10);
   }, [pagesFiltered]);
 
+  // Funnel steps (optional tab funnel_steps_radar)
+  const funnelStepsData = useMemo(() => {
+    if (!funnelSteps || funnelSteps.length === 0) return [];
+    const stepKey = pickKey(funnelSteps[0], ['nombre_paso', 'paso_nombre', 'step_name', 'paso']);
+    const numKey = pickKey(funnelSteps[0], ['paso_numero', 'step_number', 'numero']);
+    const totalKey = pickKey(funnelSteps[0], ['total_usuarios', 'usuarios', 'total']);
+    const abandonKey = pickKey(funnelSteps[0], ['abandonaron', 'abandonos', 'drop_off']);
+    const tipoKey = pickKey(funnelSteps[0], ['tipo', 'diagnostico_tipo']);
+    if (!stepKey || !abandonKey) return [];
+    const rows = tipoKey
+      ? funnelSteps.filter(r => (r[tipoKey] || '').toLowerCase() === filter)
+      : funnelSteps;
+    return rows
+      .map(r => ({
+        paso: r[stepKey],
+        numero: numKey ? num(r[numKey]) : 0,
+        total: totalKey ? num(r[totalKey]) : 0,
+        abandonaron: num(r[abandonKey]),
+      }))
+      .sort((a, b) => a.numero - b.numero);
+  }, [funnelSteps, filter]);
+  const maxAbandono = useMemo(
+    () => funnelStepsData.reduce((m, r) => Math.max(m, r.abandonaron), 0),
+    [funnelStepsData],
+  );
+
   // ── Render ─────────────────────────────────────────────────────────────────
   if (status === 'loading') {
     return (
