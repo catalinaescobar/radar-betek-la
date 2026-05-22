@@ -1600,12 +1600,22 @@ export default function DiagnosticoIndividualPage() {
         {/* ─── 1. SCORE GENERAL + NIVEL ─── */}
         <div className="text-center">
           <p className="text-sm text-muted-foreground mb-4 uppercase tracking-wider font-medium">Tu resultado</p>
-          <ScoreRing score={scores.overall} size={160} />
-          <div className="mt-5">
-            <span className="text-3xl mr-2">{nivel.emoji}</span>
-            <h1 className={`font-heading text-3xl font-extrabold inline ${nivel.color}`}>{nivel.nivel}</h1>
+          <div
+            style={{
+              filter: gateUnlocked ? 'none' : 'blur(10px)',
+              userSelect: gateUnlocked ? 'auto' : 'none',
+              transition: 'filter 0.6s ease',
+              pointerEvents: gateUnlocked ? 'auto' : 'none',
+            }}
+            aria-hidden={!gateUnlocked}
+          >
+            <ScoreRing score={scores.overall} size={160} />
+            <div className="mt-5">
+              <span className="text-3xl mr-2">{nivel.emoji}</span>
+              <h1 className={`font-heading text-3xl font-extrabold inline ${nivel.color}`}>{nivel.nivel}</h1>
+            </div>
+            <p className="text-lg text-muted-foreground mt-2 max-w-md mx-auto">{nivel.frase}</p>
           </div>
-          <p className="text-lg text-muted-foreground mt-2 max-w-md mx-auto">{nivel.frase}</p>
         </div>
 
         {/* ─── GATE: bloquea contenido detallado hasta que la persona dé su correo ─── */}
