@@ -315,9 +315,8 @@ export default function AnalyticsPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Tabs value={filter} onValueChange={v => setFilter(v as DiagFilter)}>
               <TabsList>
-                <TabsTrigger value="empresa">Empresa</TabsTrigger>
+                <TabsTrigger value="empresa">Empresas</TabsTrigger>
                 <TabsTrigger value="individual">Individual</TabsTrigger>
-                <TabsTrigger value="ambos">Ambos</TabsTrigger>
               </TabsList>
             </Tabs>
             <Tabs value={String(period)} onValueChange={v => setPeriod(Number(v) as Period)}>
@@ -333,13 +332,6 @@ export default function AnalyticsPage() {
             </Button>
           </div>
         </div>
-
-        {filter !== 'ambos' && topEvents.length > 0 && !pickKey(topEvents[0], ['pagePath', 'page_path']) && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            ⚠ El filtro por tipo aún no se puede aplicar — las pestañas del Sheet no incluyen <code>pagePath</code>. Se muestran datos agregados.
-            {/* TODO: actualizar Apps Script para incluir pagePath en funnel_steps_radar, events_by_page_radar */}
-          </div>
-        )}
 
         {dataError && (
           <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 flex items-start gap-3">
