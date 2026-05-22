@@ -99,7 +99,7 @@ export default function AnalyticsPage() {
   const [userName, setUserName] = useState('');
   const [userEmail, setUserEmail] = useState('');
 
-  const [filter, setFilter] = useState<DiagFilter>('ambos');
+  const [filter, setFilter] = useState<DiagFilter>('empresa');
   const [period, setPeriod] = useState<Period>(30);
 
   const [dataLoading, setDataLoading] = useState(false);
