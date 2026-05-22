@@ -150,6 +150,13 @@ export default function AnalyticsPage() {
         fetchCsv(CSV.conversions),
       ]);
       setDaily(d); setSourceMedium(sm); setTopEvents(te); setTopPages(tp); setConversions(cv);
+      // Optional: funnel_steps_radar — fail silently if the tab does not exist yet.
+      try {
+        const fs = await fetchCsv(CSV.funnelSteps);
+        setFunnelSteps(fs);
+      } catch {
+        setFunnelSteps(null);
+      }
     } catch (e) {
       setDataError(e instanceof Error ? e.message : 'Error cargando datos');
     } finally {
