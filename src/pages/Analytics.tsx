@@ -30,7 +30,7 @@ const CSV = {
 const PRIMARY = '#7C3AED';
 const PIE_COLORS = ['#7C3AED', '#A78BFA', '#C4B5FD', '#DDD6FE', '#F59E0B', '#10B981', '#3B82F6', '#EF4444'];
 
-type DiagFilter = 'empresa' | 'individual' | 'ambos';
+type DiagFilter = 'empresa' | 'individual';
 type Period = 7 | 30 | 90;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
