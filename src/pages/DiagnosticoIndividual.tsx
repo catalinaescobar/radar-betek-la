@@ -686,9 +686,13 @@ export default function DiagnosticoIndividualPage() {
   const [empresaNombre, setEmpresaNombre] = useState<string | null>(null);
   const [createdInvitacionId, setCreatedInvitacionId] = useState<string | null>(null);
   const [diagId, setDiagId] = useState<string | null>(null);
-  const [gateUnlocked, setGateUnlocked] = useState<boolean>(() => !!searchParams.get('token') || !!companyToken);
+  const [gateUnlocked, setGateUnlocked] = useState<boolean>(() => {
+    if (searchParams.get('token') || companyToken) return true;
+    try { return localStorage.getItem('radar_email_capturado') === '1'; } catch { return false; }
+  });
   const [gateNombre, setGateNombre] = useState('');
   const [gateEmail, setGateEmail] = useState('');
+  const [copiedLink, setCopiedLink] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   // Unlock gate and prefill identity if user is authenticated
