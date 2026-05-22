@@ -1,4 +1,4 @@
-const POLICY_URL = 'https://hola.betek.la/politica-de-tratamiento-de-datos-betek';
+const POLICY_URL = 'https://beteksolutions-my.sharepoint.com/:b:/g/personal/direccion_betek_la/IQCIhM1fk4ztTJH_BeGFeS3pAVyKV4kHI3G1kQjBXt6BTGA?e=Ph5BYj';
 const WA_URL = 'https://wa.me/573003038108';
 const ADDRESS_SHORT = 'Cra 43a # 34 - 155 Of. 701, Almacentro, Medellín, Colombia';
 const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS_SHORT)}`;
