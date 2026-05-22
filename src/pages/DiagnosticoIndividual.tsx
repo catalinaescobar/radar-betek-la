@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScoreRing } from '@/components/ScoreRing';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Linkedin, Link as LinkIcon } from 'lucide-react';
 import { Radar, RadarChart as RechartsRadar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from 'recharts';
 import {
   DIMENSIONES_IND,
@@ -686,9 +687,13 @@ export default function DiagnosticoIndividualPage() {
   const [empresaNombre, setEmpresaNombre] = useState<string | null>(null);
   const [createdInvitacionId, setCreatedInvitacionId] = useState<string | null>(null);
   const [diagId, setDiagId] = useState<string | null>(null);
-  const [gateUnlocked, setGateUnlocked] = useState<boolean>(() => !!searchParams.get('token') || !!companyToken);
+  const [gateUnlocked, setGateUnlocked] = useState<boolean>(() => {
+    if (searchParams.get('token') || companyToken) return true;
+    try { return localStorage.getItem('radar_email_capturado') === '1'; } catch { return false; }
+  });
   const [gateNombre, setGateNombre] = useState('');
   const [gateEmail, setGateEmail] = useState('');
+  const [copiedLink, setCopiedLink] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   // Unlock gate and prefill identity if user is authenticated
@@ -1596,12 +1601,22 @@ export default function DiagnosticoIndividualPage() {
         {/* ─── 1. SCORE GENERAL + NIVEL ─── */}
         <div className="text-center">
           <p className="text-sm text-muted-foreground mb-4 uppercase tracking-wider font-medium">Tu resultado</p>
-          <ScoreRing score={scores.overall} size={160} />
-          <div className="mt-5">
-            <span className="text-3xl mr-2">{nivel.emoji}</span>
-            <h1 className={`font-heading text-3xl font-extrabold inline ${nivel.color}`}>{nivel.nivel}</h1>
+          <div
+            style={{
+              filter: gateUnlocked ? 'none' : 'blur(10px)',
+              userSelect: gateUnlocked ? 'auto' : 'none',
+              transition: 'filter 0.6s ease',
+              pointerEvents: gateUnlocked ? 'auto' : 'none',
+            }}
+            aria-hidden={!gateUnlocked}
+          >
+            <ScoreRing score={scores.overall} size={160} />
+            <div className="mt-5">
+              <span className="text-3xl mr-2">{nivel.emoji}</span>
+              <h1 className={`font-heading text-3xl font-extrabold inline ${nivel.color}`}>{nivel.nivel}</h1>
+            </div>
+            <p className="text-lg text-muted-foreground mt-2 max-w-md mx-auto">{nivel.frase}</p>
           </div>
-          <p className="text-lg text-muted-foreground mt-2 max-w-md mx-auto">{nivel.frase}</p>
         </div>
 
         {/* ─── GATE: bloquea contenido detallado hasta que la persona dé su correo ─── */}
@@ -1637,10 +1652,10 @@ export default function DiagnosticoIndividualPage() {
             return (
               <div className="max-w-md mx-auto rounded-2xl border-2 border-primary/40 bg-gradient-to-b from-primary/5 to-card p-6 md:p-8 shadow-[0_0_60px_-15px_hsl(var(--primary)/0.4)] text-center">
                 <h2 className="font-heading text-xl md:text-2xl font-extrabold text-foreground mb-2">
-                  ¿Cuáles son tus competencias detalladas?
+                  Tu resultado está listo
                 </h2>
                 <p className="text-sm text-muted-foreground mb-5">
-                  Ingresa tu correo para ver el radar completo — también te lo enviamos para que lo tengas guardado.
+                  Ingresa tu correo para verlo completo y compartirlo con tu equipo.
                 </p>
                 <div className="space-y-3 text-left">
                   <div>
@@ -1669,6 +1684,11 @@ export default function DiagnosticoIndividualPage() {
                         email: gateEmail.trim(),
                         area: '',
                       });
+                      try { localStorage.setItem('radar_email_capturado', '1'); } catch { /* ignore */ }
+                      if (!emailCapturedRef.current) {
+                        trackGA('email_capturado', { nivel: nivel.nivel, score: scores.overall });
+                        emailCapturedRef.current = true;
+                      }
                       setGateUnlocked(true);
                       toast({ title: '✅ ¡Listo!', description: 'Te enviamos tu resultado a tu correo.' });
                     }}
@@ -1686,6 +1706,41 @@ export default function DiagnosticoIndividualPage() {
 
           return (
             <>
+              {/* ─── 1.5 COMPARTIR (aparece tras desbloquear) ─── */}
+              <div className="max-w-md mx-auto rounded-2xl border border-border bg-card p-6 text-center">
+                <h3 className="font-heading text-lg font-bold text-foreground mb-1">¿Compartes tu resultado?</h3>
+                <p className="text-xs text-muted-foreground mb-4">Muéstrale a tu red cómo trabajas con IA</p>
+                <div className="flex flex-col sm:flex-row gap-2 justify-center">
+                  <Button
+                    variant="default"
+                    className="flex-1"
+                    onClick={() => {
+                      trackGA('compartir_linkedin', { nivel: nivel.nivel, score: overallScore });
+                      const summary = `Hice el diagnóstico de AI Fluency de BeTek Radar y obtuve ${nivel.nivel} con ${overallScore}/100. ¿Cuál es el tuyo? 👉 radar.betek.la`;
+                      const url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://radar.betek.la/diagnostico-individual')}&summary=${encodeURIComponent(summary)}`;
+                      window.open(url, '_blank', 'noopener,noreferrer');
+                    }}
+                  >
+                    <Linkedin className="w-4 h-4 mr-2" /> Compartir en LinkedIn
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText('https://radar.betek.la/diagnostico-individual');
+                        setCopiedLink(true);
+                        setTimeout(() => setCopiedLink(false), 2000);
+                      } catch {
+                        toast({ title: 'No pudimos copiar el enlace', variant: 'destructive' });
+                      }
+                    }}
+                  >
+                    <LinkIcon className="w-4 h-4 mr-2" /> {copiedLink ? '¡Copiado!' : 'Copiar enlace'}
+                  </Button>
+                </div>
+              </div>
+
               {/* ─── 2. RADAR DE LAS 4 DIMENSIONES ─── */}
               <div className="bg-card rounded-xl border border-border p-6">
                 <div className="flex items-center justify-between gap-3 mb-1 flex-wrap">
