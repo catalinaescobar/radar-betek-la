@@ -817,7 +817,7 @@ export default function DiagnosticoPage() {
               <p className="text-xs text-muted-foreground text-center mt-3">
                 Al continuar autorizas a BeTek almacenar tus resultados de forma confidencial para fines estadísticos, conforme a nuestra{' '}
                 <a
-                  href="https://hola.betek.la/politica-de-tratamiento-de-datos-betek"
+                  href="https://beteksolutions-my.sharepoint.com/:b:/g/personal/direccion_betek_la/IQCIhM1fk4ztTJH_BeGFeS3pAVyKV4kHI3G1kQjBXt6BTGA?e=Ph5BYj"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary hover:underline"
