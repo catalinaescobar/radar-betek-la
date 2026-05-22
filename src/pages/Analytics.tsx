@@ -25,6 +25,8 @@ const CSV = {
   topEvents: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTF1nvP3y56b6y8N6aKZakwTDs7LH01rP8Cljhe6ri9Ghre_UuzutNtdHVtFd2YzfRjhgBv6-EUp1k0/pub?gid=1961153204&single=true&output=csv',
   topPages: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTF1nvP3y56b6y8N6aKZakwTDs7LH01rP8Cljhe6ri9Ghre_UuzutNtdHVtFd2YzfRjhgBv6-EUp1k0/pub?gid=2039444487&single=true&output=csv',
   conversions: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTF1nvP3y56b6y8N6aKZakwTDs7LH01rP8Cljhe6ri9Ghre_UuzutNtdHVtFd2YzfRjhgBv6-EUp1k0/pub?gid=752751184&single=true&output=csv',
+  // Optional tab. Will gracefully fall back to an empty-state message if missing.
+  funnelSteps: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTF1nvP3y56b6y8N6aKZakwTDs7LH01rP8Cljhe6ri9Ghre_UuzutNtdHVtFd2YzfRjhgBv6-EUp1k0/pub?gid=funnel_steps_radar&single=true&output=csv',
 };
 
 const PRIMARY = '#7C3AED';
