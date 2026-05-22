@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScoreRing } from '@/components/ScoreRing';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Linkedin, Link as LinkIcon } from 'lucide-react';
 import { Radar, RadarChart as RechartsRadar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from 'recharts';
 import {
   DIMENSIONES_IND,
