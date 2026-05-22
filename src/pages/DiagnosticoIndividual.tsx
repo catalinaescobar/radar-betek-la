@@ -1705,6 +1705,41 @@ export default function DiagnosticoIndividualPage() {
 
           return (
             <>
+              {/* ─── 1.5 COMPARTIR (aparece tras desbloquear) ─── */}
+              <div className="max-w-md mx-auto rounded-2xl border border-border bg-card p-6 text-center">
+                <h3 className="font-heading text-lg font-bold text-foreground mb-1">¿Compartes tu resultado?</h3>
+                <p className="text-xs text-muted-foreground mb-4">Muéstrale a tu red cómo trabajas con IA</p>
+                <div className="flex flex-col sm:flex-row gap-2 justify-center">
+                  <Button
+                    variant="default"
+                    className="flex-1"
+                    onClick={() => {
+                      trackGA('compartir_linkedin', { nivel: nivel.nivel, score: overallScore });
+                      const summary = `Hice el diagnóstico de AI Fluency de BeTek Radar y obtuve ${nivel.nivel} con ${overallScore}/100. ¿Cuál es el tuyo? 👉 radar.betek.la`;
+                      const url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://radar.betek.la/diagnostico-individual')}&summary=${encodeURIComponent(summary)}`;
+                      window.open(url, '_blank', 'noopener,noreferrer');
+                    }}
+                  >
+                    <Linkedin className="w-4 h-4 mr-2" /> Compartir en LinkedIn
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText('https://radar.betek.la/diagnostico-individual');
+                        setCopiedLink(true);
+                        setTimeout(() => setCopiedLink(false), 2000);
+                      } catch {
+                        toast({ title: 'No pudimos copiar el enlace', variant: 'destructive' });
+                      }
+                    }}
+                  >
+                    <LinkIcon className="w-4 h-4 mr-2" /> {copiedLink ? '¡Copiado!' : 'Copiar enlace'}
+                  </Button>
+                </div>
+              </div>
+
               {/* ─── 2. RADAR DE LAS 4 DIMENSIONES ─── */}
               <div className="bg-card rounded-xl border border-border p-6">
                 <div className="flex items-center justify-between gap-3 mb-1 flex-wrap">
