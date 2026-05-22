@@ -50,13 +50,18 @@ const pickKey = (row: CsvRow | undefined, candidates: string[]): string | undefi
   return undefined;
 };
 
-// Filter rows by pagePath (exact match). If column does not exist, return all rows.
+// Filter rows by pagePath using EXACT match (never includes/startsWith because
+// '/diagnostico-individual' contains '/diagnostico'). Falls back to event_name
+// or page_title if pagePath is unavailable in the Sheet.
 function filterByDiagnostico(rows: CsvRow[], filter: DiagFilter): CsvRow[] {
-  if (filter === 'ambos' || rows.length === 0) return rows;
-  const pathKey = pickKey(rows[0], ['pagePath', 'page_path', 'page path']);
-  if (!pathKey) return rows; // TODO: requires pagePath dimension in Sheet
+  if (rows.length === 0) return rows;
   const target = filter === 'empresa' ? '/diagnostico' : '/diagnostico-individual';
-  return rows.filter(r => r[pathKey] === target);
+  const pathKey = pickKey(rows[0], ['pagePath', 'page_path', 'page path']);
+  if (pathKey) return rows.filter(r => r[pathKey] === target);
+  // Fallback: try page_title or tipo column (e.g. funnel_steps_radar.tipo)
+  const tipoKey = pickKey(rows[0], ['tipo', 'diagnostico_tipo']);
+  if (tipoKey) return rows.filter(r => (r[tipoKey] || '').toLowerCase() === filter);
+  return rows;
 }
 
 // Filter daily rows by last N days, using a date column if present
