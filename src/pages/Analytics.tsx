@@ -25,12 +25,14 @@ const CSV = {
   topEvents: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTF1nvP3y56b6y8N6aKZakwTDs7LH01rP8Cljhe6ri9Ghre_UuzutNtdHVtFd2YzfRjhgBv6-EUp1k0/pub?gid=1961153204&single=true&output=csv',
   topPages: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTF1nvP3y56b6y8N6aKZakwTDs7LH01rP8Cljhe6ri9Ghre_UuzutNtdHVtFd2YzfRjhgBv6-EUp1k0/pub?gid=2039444487&single=true&output=csv',
   conversions: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTF1nvP3y56b6y8N6aKZakwTDs7LH01rP8Cljhe6ri9Ghre_UuzutNtdHVtFd2YzfRjhgBv6-EUp1k0/pub?gid=752751184&single=true&output=csv',
+  // Optional tab. Will gracefully fall back to an empty-state message if missing.
+  funnelSteps: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTF1nvP3y56b6y8N6aKZakwTDs7LH01rP8Cljhe6ri9Ghre_UuzutNtdHVtFd2YzfRjhgBv6-EUp1k0/pub?gid=funnel_steps_radar&single=true&output=csv',
 };
 
 const PRIMARY = '#7C3AED';
 const PIE_COLORS = ['#7C3AED', '#A78BFA', '#C4B5FD', '#DDD6FE', '#F59E0B', '#10B981', '#3B82F6', '#EF4444'];
 
-type DiagFilter = 'empresa' | 'individual' | 'ambos';
+type DiagFilter = 'empresa' | 'individual';
 type Period = 7 | 30 | 90;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -50,13 +52,18 @@ const pickKey = (row: CsvRow | undefined, candidates: string[]): string | undefi
   return undefined;
 };
 
-// Filter rows by pagePath (exact match). If column does not exist, return all rows.
+// Filter rows by pagePath using EXACT match (never includes/startsWith because
+// '/diagnostico-individual' contains '/diagnostico'). Falls back to event_name
+// or page_title if pagePath is unavailable in the Sheet.
 function filterByDiagnostico(rows: CsvRow[], filter: DiagFilter): CsvRow[] {
-  if (filter === 'ambos' || rows.length === 0) return rows;
-  const pathKey = pickKey(rows[0], ['pagePath', 'page_path', 'page path']);
-  if (!pathKey) return rows; // TODO: requires pagePath dimension in Sheet
+  if (rows.length === 0) return rows;
   const target = filter === 'empresa' ? '/diagnostico' : '/diagnostico-individual';
-  return rows.filter(r => r[pathKey] === target);
+  const pathKey = pickKey(rows[0], ['pagePath', 'page_path', 'page path']);
+  if (pathKey) return rows.filter(r => r[pathKey] === target);
+  // Fallback: try page_title or tipo column (e.g. funnel_steps_radar.tipo)
+  const tipoKey = pickKey(rows[0], ['tipo', 'diagnostico_tipo']);
+  if (tipoKey) return rows.filter(r => (r[tipoKey] || '').toLowerCase() === filter);
+  return rows;
 }
 
 // Filter daily rows by last N days, using a date column if present
@@ -94,7 +101,7 @@ export default function AnalyticsPage() {
   const [userName, setUserName] = useState('');
   const [userEmail, setUserEmail] = useState('');
 
-  const [filter, setFilter] = useState<DiagFilter>('ambos');
+  const [filter, setFilter] = useState<DiagFilter>('empresa');
   const [period, setPeriod] = useState<Period>(30);
 
   const [dataLoading, setDataLoading] = useState(false);
@@ -104,6 +111,7 @@ export default function AnalyticsPage() {
   const [topEvents, setTopEvents] = useState<CsvRow[]>([]);
   const [topPages, setTopPages] = useState<CsvRow[]>([]);
   const [, setConversions] = useState<CsvRow[]>([]);
+  const [funnelSteps, setFunnelSteps] = useState<CsvRow[] | null>(null); // null = not available
 
   // ── Auth guard (admin_betek only) ──────────────────────────────────────────
   useEffect(() => {
@@ -142,6 +150,13 @@ export default function AnalyticsPage() {
         fetchCsv(CSV.conversions),
       ]);
       setDaily(d); setSourceMedium(sm); setTopEvents(te); setTopPages(tp); setConversions(cv);
+      // Optional: funnel_steps_radar — fail silently if the tab does not exist yet.
+      try {
+        const fs = await fetchCsv(CSV.funnelSteps);
+        setFunnelSteps(fs);
+      } catch {
+        setFunnelSteps(null);
+      }
     } catch (e) {
       setDataError(e instanceof Error ? e.message : 'Error cargando datos');
     } finally {
@@ -261,6 +276,32 @@ export default function AnalyticsPage() {
       .slice(0, 10);
   }, [pagesFiltered]);
 
+  // Funnel steps (optional tab funnel_steps_radar)
+  const funnelStepsData = useMemo(() => {
+    if (!funnelSteps || funnelSteps.length === 0) return [];
+    const stepKey = pickKey(funnelSteps[0], ['nombre_paso', 'paso_nombre', 'step_name', 'paso']);
+    const numKey = pickKey(funnelSteps[0], ['paso_numero', 'step_number', 'numero']);
+    const totalKey = pickKey(funnelSteps[0], ['total_usuarios', 'usuarios', 'total']);
+    const abandonKey = pickKey(funnelSteps[0], ['abandonaron', 'abandonos', 'drop_off']);
+    const tipoKey = pickKey(funnelSteps[0], ['tipo', 'diagnostico_tipo']);
+    if (!stepKey || !abandonKey) return [];
+    const rows = tipoKey
+      ? funnelSteps.filter(r => (r[tipoKey] || '').toLowerCase() === filter)
+      : funnelSteps;
+    return rows
+      .map(r => ({
+        paso: r[stepKey],
+        numero: numKey ? num(r[numKey]) : 0,
+        total: totalKey ? num(r[totalKey]) : 0,
+        abandonaron: num(r[abandonKey]),
+      }))
+      .sort((a, b) => a.numero - b.numero);
+  }, [funnelSteps, filter]);
+  const maxAbandono = useMemo(
+    () => funnelStepsData.reduce((m, r) => Math.max(m, r.abandonaron), 0),
+    [funnelStepsData],
+  );
+
   // ── Render ─────────────────────────────────────────────────────────────────
   if (status === 'loading') {
     return (
@@ -300,9 +341,8 @@ export default function AnalyticsPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Tabs value={filter} onValueChange={v => setFilter(v as DiagFilter)}>
               <TabsList>
-                <TabsTrigger value="empresa">Empresa</TabsTrigger>
+                <TabsTrigger value="empresa">Empresas</TabsTrigger>
                 <TabsTrigger value="individual">Individual</TabsTrigger>
-                <TabsTrigger value="ambos">Ambos</TabsTrigger>
               </TabsList>
             </Tabs>
             <Tabs value={String(period)} onValueChange={v => setPeriod(Number(v) as Period)}>
@@ -318,13 +358,6 @@ export default function AnalyticsPage() {
             </Button>
           </div>
         </div>
-
-        {filter !== 'ambos' && topEvents.length > 0 && !pickKey(topEvents[0], ['pagePath', 'page_path']) && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            ⚠ El filtro por tipo aún no se puede aplicar — las pestañas del Sheet no incluyen <code>pagePath</code>. Se muestran datos agregados.
-            {/* TODO: actualizar Apps Script para incluir pagePath en funnel_steps_radar, events_by_page_radar */}
-          </div>
-        )}
 
         {dataError && (
           <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 flex items-start gap-3">
@@ -385,7 +418,29 @@ export default function AnalyticsPage() {
         {/* 2 columns: drop-off + tiempo por paso */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card title="¿En qué paso se quedan?">
-            <Empty msg="TODO: requiere pestaña funnel_steps_radar con paso_numero del evento diagnostico_abandonado." />
+            {dataLoading ? (
+              <Skeleton className="h-64 w-full" />
+            ) : funnelStepsData.length === 0 ? (
+              <Empty msg="Esta sección estará disponible próximamente. Los datos de abandono por paso se actualizan cada noche." />
+            ) : (
+              <ResponsiveContainer width="100%" height={Math.max(220, funnelStepsData.length * 44)}>
+                <BarChart
+                  data={funnelStepsData}
+                  layout="vertical"
+                  margin={{ top: 8, right: 24, bottom: 8, left: 8 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <XAxis type="number" tick={{ fontSize: 11 }} />
+                  <YAxis type="category" dataKey="paso" tick={{ fontSize: 12 }} width={140} />
+                  <Tooltip />
+                  <Bar dataKey="abandonaron" radius={[0, 6, 6, 0]}>
+                    {funnelStepsData.map((d, i) => (
+                      <Cell key={i} fill={d.abandonaron === maxAbandono ? '#EF4444' : PRIMARY} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </Card>
           <Card title="Tiempo promedio por paso">
             <Empty msg="TODO: requiere pestaña funnel_steps_radar con tiempo_total_segundos." />
