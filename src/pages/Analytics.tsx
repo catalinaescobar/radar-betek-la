@@ -111,6 +111,7 @@ export default function AnalyticsPage() {
   const [topEvents, setTopEvents] = useState<CsvRow[]>([]);
   const [topPages, setTopPages] = useState<CsvRow[]>([]);
   const [, setConversions] = useState<CsvRow[]>([]);
+  const [funnelSteps, setFunnelSteps] = useState<CsvRow[] | null>(null); // null = not available
 
   // ── Auth guard (admin_betek only) ──────────────────────────────────────────
   useEffect(() => {
