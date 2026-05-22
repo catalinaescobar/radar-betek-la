@@ -418,7 +418,29 @@ export default function AnalyticsPage() {
         {/* 2 columns: drop-off + tiempo por paso */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card title="¿En qué paso se quedan?">
-            <Empty msg="TODO: requiere pestaña funnel_steps_radar con paso_numero del evento diagnostico_abandonado." />
+            {dataLoading ? (
+              <Skeleton className="h-64 w-full" />
+            ) : funnelStepsData.length === 0 ? (
+              <Empty msg="Esta sección estará disponible próximamente. Los datos de abandono por paso se actualizan cada noche." />
+            ) : (
+              <ResponsiveContainer width="100%" height={Math.max(220, funnelStepsData.length * 44)}>
+                <BarChart
+                  data={funnelStepsData}
+                  layout="vertical"
+                  margin={{ top: 8, right: 24, bottom: 8, left: 8 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <XAxis type="number" tick={{ fontSize: 11 }} />
+                  <YAxis type="category" dataKey="paso" tick={{ fontSize: 12 }} width={140} />
+                  <Tooltip />
+                  <Bar dataKey="abandonaron" radius={[0, 6, 6, 0]}>
+                    {funnelStepsData.map((d, i) => (
+                      <Cell key={i} fill={d.abandonaron === maxAbandono ? '#EF4444' : PRIMARY} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </Card>
           <Card title="Tiempo promedio por paso">
             <Empty msg="TODO: requiere pestaña funnel_steps_radar con tiempo_total_segundos." />
