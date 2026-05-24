@@ -401,7 +401,7 @@ export default function DashboardPage() {
         {/* ═══════════════════════════════════════════ */}
         {/* TAB 1 — Diagnóstico de la empresa          */}
         {/* ═══════════════════════════════════════════ */}
-        {activeTab === 'empresa' && (
+        {activeTab === 'empresa' && productoActivo === 'ia' && (
           <div className="space-y-6">
             {lastDiag && lastScores ? (
               <>
