@@ -287,6 +287,9 @@ export default function AdminPage() {
                 <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('diagnosticos_org_count')}>
                   Diagnósticos organizacionales<InfoTip text="Número de veces que se ha completado el diagnóstico organizacional (6 dimensiones) para esta empresa" /><SortIcon k="diagnosticos_org_count" />
                 </TableHead>
+                <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('diagnosticos_ciber_org_count')}>
+                  Diag. org Ciber<InfoTip text="Número de diagnósticos organizacionales de ciberseguridad completados para esta empresa" /><SortIcon k="diagnosticos_ciber_org_count" />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
