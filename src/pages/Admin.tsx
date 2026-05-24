@@ -157,6 +157,7 @@ export default function AdminPage() {
           case 'colaboradores_count': return Number(r.colaboradores_count) || 0;
           case 'diagnosticos_ind_count': return Number(r.diagnosticos_ind_count) || 0;
           case 'diagnosticos_org_count': return Number(r.diagnosticos_org_count) || 0;
+          case 'diagnosticos_ciber_org_count': return Number(r.diagnosticos_ciber_org_count) || 0;
         }
       };
       const av = get(a); const bv = get(b);
