@@ -328,9 +328,58 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
             <h2 className="font-heading text-2xl font-bold text-foreground">{empresa?.nombre || 'Mi empresa'}</h2>
-            <p className="text-muted-foreground text-sm">Dashboard de preparación para la IA</p>
+            <p className="text-muted-foreground text-sm">
+              {productoActivo === 'ia'
+                ? 'Dashboard de preparación para la IA'
+                : 'Dashboard de preparación en ciberseguridad'}
+            </p>
           </div>
-          <Button onClick={() => navigate('/diagnostico')}>+ Nuevo diagnóstico</Button>
+          <Button
+            onClick={() => navigate(productoActivo === 'ia' ? '/diagnostico' : '/diagnostico-ciber')}
+            style={productoActivo === 'ciber' ? { background: COLOR_PRIMARIO_CIBER, borderColor: COLOR_PRIMARIO_CIBER } : undefined}
+          >
+            + Nuevo diagnóstico
+          </Button>
+        </div>
+
+        {/* PRODUCT TOGGLE — Radar IA / Radar Ciber */}
+        <div
+          className="inline-flex p-1 rounded-xl border border-border bg-card w-fit"
+          role="tablist"
+          aria-label="Seleccionar producto"
+        >
+          <button
+            onClick={() => setProductoActivo('ia')}
+            style={{
+              background: productoActivo === 'ia' ? '#6C46EB' : 'transparent',
+              color: '#FFFFFF',
+              borderRadius: '8px',
+              padding: '8px 18px',
+              fontWeight: 700,
+              fontSize: '13px',
+              cursor: 'pointer',
+              border: 'none',
+              transition: 'background 0.2s',
+            }}
+          >
+            🤖 Radar IA
+          </button>
+          <button
+            onClick={() => setProductoActivo('ciber')}
+            style={{
+              background: productoActivo === 'ciber' ? COLOR_PRIMARIO_CIBER : 'transparent',
+              color: '#FFFFFF',
+              borderRadius: '8px',
+              padding: '8px 18px',
+              fontWeight: 700,
+              fontSize: '13px',
+              cursor: 'pointer',
+              border: 'none',
+              transition: 'background 0.2s',
+            }}
+          >
+            🛡️ Radar Ciber
+          </button>
         </div>
 
         {/* TAB BUTTONS — custom, no shadcn Tabs */}
