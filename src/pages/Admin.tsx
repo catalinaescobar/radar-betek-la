@@ -330,6 +330,7 @@ export default function AdminPage() {
                   <TableCell className="text-right tabular-nums">{r.colaboradores_count}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.diagnosticos_ind_count}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.diagnosticos_org_count}</TableCell>
+                  <TableCell className="text-right tabular-nums">{r.diagnosticos_ciber_org_count}</TableCell>
                 </TableRow>
               );})}
             </TableBody>
