@@ -660,7 +660,7 @@ export default function DashboardPage() {
         {/* ═══════════════════════════════════════════ */}
         {/* TAB 2 — Diagnósticos del equipo            */}
         {/* ═══════════════════════════════════════════ */}
-        {activeTab === 'equipo' && (
+        {activeTab === 'equipo' && productoActivo === 'ia' && (
           <div className="space-y-6">
             {/* Counter */}
             <div className="rounded-lg border border-border bg-card p-5">
