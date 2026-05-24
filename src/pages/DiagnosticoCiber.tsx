@@ -194,11 +194,12 @@ export default function DiagnosticoCiberPage() {
               </span>
               <span>{progresoPct}%</span>
             </div>
-            <Progress
-              value={progresoPct}
-              className="h-2"
-              indicatorStyle={{ background: COLOR_PRIMARIO_CIBER } as any}
-            />
+            <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+              <div
+                className="h-full transition-all duration-300"
+                style={{ width: `${progresoPct}%`, background: COLOR_PRIMARIO_CIBER }}
+              />
+            </div>
           </div>
         )}
 
