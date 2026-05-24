@@ -295,7 +295,7 @@ export default function AdminPage() {
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-12 text-muted-foreground text-sm">
+                  <TableCell colSpan={10} className="text-center py-12 text-muted-foreground text-sm">
                     {rows.length === 0 ? 'Aún no hay empresas registradas.' : 'No hay empresas que coincidan con los filtros.'}
                   </TableCell>
                 </TableRow>
