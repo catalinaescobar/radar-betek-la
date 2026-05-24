@@ -138,16 +138,18 @@ export default function DashboardPage() {
     if (perfilData) {
       setPerfil(perfilData);
       if (perfilData.empresa_id) {
-        const [empRes, diagRes, indRes, invRes] = await Promise.all([
+        const [empRes, diagRes, indRes, invRes, ciberRes] = await Promise.all([
           supabase.from('empresas').select('nombre, plan').eq('id', perfilData.empresa_id).single(),
           supabase.from('diagnosticos_org').select('id, scores, nivel, created_at').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
           supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en, nombre, email, origen').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
           supabase.from('invitaciones').select('id, email, nombre, area, cargo, token, usada, created_at, expira_en').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
+          supabase.from('ciber_diagnosticos_org' as any).select('scores, nivel, created_at').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
         ]);
         setEmpresa(empRes.data);
         setDiagnosticos((diagRes.data as DiagnosticoOrg[]) || []);
         setDiagInds((indRes.data as DiagnosticoInd[]) || []);
         setInvitaciones((invRes.data as Invitacion[]) || []);
+        if (ciberRes.data) setCiberDiag(ciberRes.data as any);
       }
     }
     const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', userId);
