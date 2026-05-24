@@ -790,7 +790,82 @@ export default function DashboardPage() {
         {/* ═══════════════════════════════════════════ */}
         {/* TAB 4 — Cursos recomendados                */}
         {/* ═══════════════════════════════════════════ */}
-        {activeTab === 'cursos' && (
+        {/* Placeholder Ciber para Equipo y Brecha — diagnóstico individual ciber aún no disponible */}
+        {(activeTab === 'equipo' || activeTab === 'brecha') && productoActivo === 'ciber' && (
+          <div
+            className="rounded-lg p-12 border text-center space-y-3"
+            style={{
+              background: 'hsl(var(--card))',
+              borderColor: `${COLOR_PRIMARIO_CIBER}40`,
+            }}
+          >
+            <span className="text-4xl block">🛡️</span>
+            <p className="text-foreground font-bold">Próximamente</p>
+            <p className="text-sm text-muted-foreground max-w-md mx-auto">
+              El diagnóstico individual de ciberseguridad estará disponible pronto. Por ahora puedes evaluar la postura de la organización completa.
+            </p>
+          </div>
+        )}
+
+        {activeTab === 'cursos' && productoActivo === 'ciber' && (
+          <div className="space-y-6">
+            {ciberDiag && ciberDiag.scores ? (() => {
+              const reco = recomendarFormacionCiber(ciberDiag.scores);
+              return (
+                <>
+                  <div>
+                    <h3 className="font-heading text-xl font-bold text-foreground mb-1">
+                      Formación ciber recomendada para {empresa?.nombre || 'tu organización'}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      Basada en las brechas detectadas en su diagnóstico de ciberseguridad.
+                    </p>
+                  </div>
+                  <div
+                    className="rounded-xl border p-6 bg-card flex flex-col gap-3"
+                    style={{ borderColor: `${COLOR_PRIMARIO_CIBER}50` }}
+                  >
+                    <span
+                      className="self-start text-[10px] font-bold px-2 py-0.5 rounded-full"
+                      style={{ background: `${COLOR_PRIMARIO_CIBER}20`, color: COLOR_PRIMARIO_CIBER }}
+                    >
+                      Ciberseguridad
+                    </span>
+                    <h4 className="text-lg font-bold text-foreground">{reco.titulo}</h4>
+                    <p className="text-sm text-muted-foreground">
+                      <strong className="text-foreground">Público objetivo:</strong> {reco.publico}
+                    </p>
+                    <a
+                      href="https://outlook.office.com/book/RadarIAContactaunasesor@betek.la/?ismsaljsauthenabled"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center rounded-md h-10 px-5 text-sm font-medium text-white hover:opacity-90 transition-colors w-fit"
+                      style={{ background: COLOR_PRIMARIO_CIBER }}
+                    >
+                      Solicitar propuesta_
+                    </a>
+                  </div>
+                </>
+              );
+            })() : (
+              <div className="rounded-lg bg-card p-12 border border-border text-center space-y-4">
+                <span className="text-4xl block">🛡️</span>
+                <p className="text-foreground font-bold text-lg">Haz primero el diagnóstico ciber</p>
+                <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                  Para recibir recomendaciones de formación, necesitamos conocer la postura de seguridad de tu organización.
+                </p>
+                <Button
+                  onClick={() => navigate('/diagnostico-ciber')}
+                  style={{ background: COLOR_PRIMARIO_CIBER, borderColor: COLOR_PRIMARIO_CIBER }}
+                >
+                  Hacer diagnóstico ciber ›
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'cursos' && productoActivo === 'ia' && (
           <div className="space-y-6">
             {lastDiag && lastScores ? (() => {
               const recommended = getProgramasRecomendados(lastScores);
