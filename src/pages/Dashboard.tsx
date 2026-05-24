@@ -539,6 +539,125 @@ export default function DashboardPage() {
         )}
 
         {/* ═══════════════════════════════════════════ */}
+        {/* TAB 1 (CIBER) — Diagnóstico organizacional */}
+        {/* ═══════════════════════════════════════════ */}
+        {activeTab === 'empresa' && productoActivo === 'ciber' && (
+          <div className="space-y-6">
+            {ciberDiag && ciberDiag.scores ? (
+              <>
+                <div className="grid lg:grid-cols-2 gap-6">
+                  <div
+                    className="rounded-lg p-6 border flex flex-col items-center justify-center"
+                    style={{
+                      background: 'hsl(var(--card))',
+                      borderColor: `${COLOR_PRIMARIO_CIBER}40`,
+                    }}
+                  >
+                    <h4 className="font-heading text-base font-bold text-foreground mb-4">Score general</h4>
+                    <div
+                      className="flex items-center justify-center rounded-full"
+                      style={{
+                        width: 180,
+                        height: 180,
+                        background: `conic-gradient(${COLOR_PRIMARIO_CIBER} ${(ciberDiag.scores.overall ?? 0) * 3.6}deg, hsl(var(--muted)) 0deg)`,
+                      }}
+                    >
+                      <div
+                        className="flex items-center justify-center rounded-full bg-card"
+                        style={{ width: 150, height: 150 }}
+                      >
+                        <span className="font-heading text-4xl font-extrabold text-foreground">
+                          {ciberDiag.scores.overall ?? 0}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="mt-4">
+                      <span className="text-sm font-medium text-muted-foreground">Nivel: </span>
+                      <span
+                        className="text-sm font-bold"
+                        style={{ color: COLORES_NIVEL_CIBER[ciberDiag.nivel ?? ''] ?? COLOR_PRIMARIO_CIBER }}
+                      >
+                        {ciberDiag.nivel ?? getNivelCiber(ciberDiag.scores.overall ?? 0)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="rounded-lg bg-card p-6 border border-border">
+                    <h4 className="font-heading text-base font-bold text-foreground mb-4">
+                      Radar de preparación en ciberseguridad
+                    </h4>
+                    <RadarChartCiber scores={ciberDiag.scores} />
+                  </div>
+                </div>
+
+                {/* 6 dimensiones Ciber */}
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {DIMENSIONES_CIBER.map((dim) => {
+                    const score = ciberDiag.scores[dim.codigo] ?? 0;
+                    return (
+                      <div key={dim.codigo} className="rounded-lg bg-card p-4 border border-border">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-lg">{dim.icon}</span>
+                          <span className="text-sm font-bold text-foreground">{dim.nombre}</span>
+                        </div>
+                        <p className="text-2xl font-heading font-extrabold text-foreground mb-2">{score}</p>
+                        <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{ width: `${score}%`, background: COLOR_PRIMARIO_CIBER }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* CTA asesor Ciber */}
+                <div
+                  className="rounded-lg border p-6 flex flex-col items-center text-center gap-3"
+                  style={{
+                    borderColor: `${COLOR_PRIMARIO_CIBER}50`,
+                    background: 'hsl(var(--card-secondary, var(--card)))',
+                  }}
+                >
+                  <span className="text-3xl" aria-hidden="true">🛡️</span>
+                  <h4 className="font-heading text-lg font-bold text-foreground">
+                    ¿Quieres fortalecer la postura ciber de tu organización?
+                  </h4>
+                  <p className="text-sm text-muted-foreground max-w-xl">
+                    Un asesor de BeTek puede ayudarte a interpretar los resultados y diseñar un plan de formación a medida.
+                  </p>
+                  <a
+                    href="https://outlook.office.com/book/RadarIAContactaunasesor@betek.la/?ismsaljsauthenabled"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center rounded-md h-10 px-5 text-sm font-medium transition-colors text-white hover:opacity-90"
+                    style={{ background: COLOR_PRIMARIO_CIBER }}
+                  >
+                    Hablar con un asesor de BeTek_
+                  </a>
+                </div>
+              </>
+            ) : (
+              <div className="rounded-lg bg-card p-12 border border-border text-center">
+                <span className="text-4xl block mb-4">🛡️</span>
+                <p className="text-foreground font-medium mb-2">
+                  Aún no tienes diagnósticos de ciberseguridad
+                </p>
+                <p className="text-sm text-muted-foreground mb-6">
+                  Mide la postura de tu organización frente a riesgos digitales y de IA en 10 minutos.
+                </p>
+                <Button
+                  onClick={() => navigate('/diagnostico-ciber')}
+                  style={{ background: COLOR_PRIMARIO_CIBER, borderColor: COLOR_PRIMARIO_CIBER }}
+                >
+                  Hacer diagnóstico Ciber ›
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ═══════════════════════════════════════════ */}
         {/* TAB 2 — Diagnósticos del equipo            */}
         {/* ═══════════════════════════════════════════ */}
         {activeTab === 'equipo' && (
