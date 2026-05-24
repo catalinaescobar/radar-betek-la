@@ -3,10 +3,18 @@ import { AppFooter } from '@/components/AppFooter';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { RadarChart } from '@/components/RadarChart';
+import { RadarChartCiber } from '@/components/RadarChartCiber';
 import { ScoreRing } from '@/components/ScoreRing';
 import { AlineacionOrgEquipo } from '@/components/AlineacionOrgEquipo';
 import { DimensionCard } from '@/components/DimensionCard';
 import { DIMENSIONES } from '@/data/diagnostico-preguntas';
+import {
+  DIMENSIONES_CIBER,
+  getNivelCiber,
+  COLOR_PRIMARIO_CIBER,
+  COLORES_NIVEL_CIBER,
+  recomendarFormacionCiber,
+} from '@/utils/scoringCiber';
 import { getProgramasRecomendados, getWorstDimLabels, formatCOP, type Programa } from '@/data/programas';
 import { getPlan } from '@/data/planes';
 import { Button } from '@/components/ui/button';
