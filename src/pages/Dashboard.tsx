@@ -777,7 +777,7 @@ export default function DashboardPage() {
         {/* ═══════════════════════════════════════════ */}
         {/* TAB 3 — Alineación Org-Equipo              */}
         {/* ═══════════════════════════════════════════ */}
-        {activeTab === 'brecha' && (
+        {activeTab === 'brecha' && productoActivo === 'ia' && (
           <div className="space-y-6">
             <AlineacionOrgEquipo
               orgScores={lastScores ?? null}
