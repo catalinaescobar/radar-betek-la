@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      ciber_diagnosticos_org: {
+        Row: {
+          creado_por: string | null
+          created_at: string
+          email_respondiente: string | null
+          empresa_id: string | null
+          id: string
+          nivel: string | null
+          nombre_respondiente: string | null
+          respuestas: Json
+          scores: Json | null
+        }
+        Insert: {
+          creado_por?: string | null
+          created_at?: string
+          email_respondiente?: string | null
+          empresa_id?: string | null
+          id?: string
+          nivel?: string | null
+          nombre_respondiente?: string | null
+          respuestas: Json
+          scores?: Json | null
+        }
+        Update: {
+          creado_por?: string | null
+          created_at?: string
+          email_respondiente?: string | null
+          empresa_id?: string | null
+          id?: string
+          nivel?: string | null
+          nombre_respondiente?: string | null
+          respuestas?: Json
+          scores?: Json | null
+        }
+        Relationships: []
+      }
       diagnosticos_ind: {
         Row: {
           area: string | null
@@ -589,6 +625,7 @@ export type Database = {
         Returns: {
           colaboradores_count: number
           created_at: string
+          diagnosticos_ciber_org_count: number
           diagnosticos_ind_count: number
           diagnosticos_org_count: number
           id: string
