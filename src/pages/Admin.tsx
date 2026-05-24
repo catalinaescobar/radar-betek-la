@@ -218,7 +218,7 @@ export default function AdminPage() {
       <main className="max-w-7xl mx-auto px-6 py-10">
         <div className="mb-8">
           <h1 className="text-3xl font-extrabold mb-2">Panel de administración</h1>
-          <p className="text-sm text-muted-foreground">BeTek Radar IA</p>
+          <p className="text-sm text-muted-foreground">BeTek Radar</p>
         </div>
 
         <Tabs defaultValue="empresas" className="w-full">
