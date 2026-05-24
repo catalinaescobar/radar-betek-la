@@ -54,6 +54,7 @@ interface EmpresaRow {
   colaboradores_count: number;
   diagnosticos_ind_count: number;
   diagnosticos_org_count: number;
+  diagnosticos_ciber_org_count: number;
 }
 
 type SortKey =
@@ -65,7 +66,8 @@ type SortKey =
   | 'estado'
   | 'colaboradores_count'
   | 'diagnosticos_ind_count'
-  | 'diagnosticos_org_count';
+  | 'diagnosticos_org_count'
+  | 'diagnosticos_ciber_org_count';
 
 type EstadoFilter = 'todas' | 'con_cuenta' | 'sin_cuenta';
 
@@ -155,6 +157,7 @@ export default function AdminPage() {
           case 'colaboradores_count': return Number(r.colaboradores_count) || 0;
           case 'diagnosticos_ind_count': return Number(r.diagnosticos_ind_count) || 0;
           case 'diagnosticos_org_count': return Number(r.diagnosticos_org_count) || 0;
+          case 'diagnosticos_ciber_org_count': return Number(r.diagnosticos_ciber_org_count) || 0;
         }
       };
       const av = get(a); const bv = get(b);
@@ -215,7 +218,7 @@ export default function AdminPage() {
       <main className="max-w-7xl mx-auto px-6 py-10">
         <div className="mb-8">
           <h1 className="text-3xl font-extrabold mb-2">Panel de administración</h1>
-          <p className="text-sm text-muted-foreground">BeTek Radar IA</p>
+          <p className="text-sm text-muted-foreground">BeTek Radar</p>
         </div>
 
         <Tabs defaultValue="empresas" className="w-full">
@@ -284,12 +287,15 @@ export default function AdminPage() {
                 <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('diagnosticos_org_count')}>
                   Diagnósticos organizacionales<InfoTip text="Número de veces que se ha completado el diagnóstico organizacional (6 dimensiones) para esta empresa" /><SortIcon k="diagnosticos_org_count" />
                 </TableHead>
+                <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('diagnosticos_ciber_org_count')}>
+                  Diag. org Ciber<InfoTip text="Número de diagnósticos organizacionales de ciberseguridad completados para esta empresa" /><SortIcon k="diagnosticos_ciber_org_count" />
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-12 text-muted-foreground text-sm">
+                  <TableCell colSpan={10} className="text-center py-12 text-muted-foreground text-sm">
                     {rows.length === 0 ? 'Aún no hay empresas registradas.' : 'No hay empresas que coincidan con los filtros.'}
                   </TableCell>
                 </TableRow>
@@ -324,6 +330,7 @@ export default function AdminPage() {
                   <TableCell className="text-right tabular-nums">{r.colaboradores_count}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.diagnosticos_ind_count}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.diagnosticos_org_count}</TableCell>
+                  <TableCell className="text-right tabular-nums">{r.diagnosticos_ciber_org_count}</TableCell>
                 </TableRow>
               );})}
             </TableBody>

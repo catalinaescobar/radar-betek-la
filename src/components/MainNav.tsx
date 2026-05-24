@@ -47,6 +47,27 @@ export function MainNav({ active, planesHref = '#planes' }: MainNavProps) {
               </span>
             </a>
           </DropdownMenuItem>
+          <div className="my-1 h-px bg-border/70" />
+          <DropdownMenuItem asChild>
+            <a href="/diagnostico-ciber" className="flex flex-col items-start gap-0.5 py-2 cursor-pointer">
+              <span className="text-sm font-medium text-foreground">🔒 Diagnóstico organizacional Ciber</span>
+              <span className="text-xs text-muted-foreground">
+                Para líderes · 24 preguntas · ~10 min
+              </span>
+            </a>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled
+            className="flex flex-col items-start gap-0.5 py-2 opacity-60 cursor-not-allowed"
+          >
+            <span className="text-sm font-medium text-foreground flex items-center gap-2">
+              Diagnóstico individual Ciber
+              <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                Próximamente
+              </span>
+            </span>
+            <span className="text-xs text-muted-foreground">Para cada colaborador</span>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 

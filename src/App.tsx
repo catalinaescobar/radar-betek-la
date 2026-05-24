@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import DiagnosticoPage from "./pages/Diagnostico";
 import DiagnosticoIndividualPage from "./pages/DiagnosticoIndividual";
+import DiagnosticoCiberPage from "./pages/DiagnosticoCiber";
 import RegistroPage from "./pages/Registro";
 import LoginPage from "./pages/Login";
 import DashboardPage from "./pages/Dashboard";
@@ -39,6 +40,7 @@ const App = () => (
           <Route path="/contacto" element={<ContactoPage />} />
           <Route path="/diagnostico" element={<DiagnosticoPage />} />
           <Route path="/diagnostico-individual" element={<DiagnosticoIndividualPage />} />
+          <Route path="/diagnostico-ciber" element={<DiagnosticoCiberPage />} />
           <Route path="/i/:companyToken" element={<DiagnosticoIndividualPage />} />
           <Route path="/registro" element={<RegistroPage />} />
           <Route path="/login" element={<LoginPage />} />

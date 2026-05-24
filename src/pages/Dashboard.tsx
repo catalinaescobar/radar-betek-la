@@ -102,6 +102,8 @@ export default function DashboardPage() {
   const [isAdminBetek, setIsAdminBetek] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>('empresa');
+  const [productoActivo, setProductoActivo] = useState<'ia' | 'ciber'>('ia');
+  const [ciberDiag, setCiberDiag] = useState<{ scores: Record<string, number>; nivel: string | null; created_at: string } | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [search, setSearch] = useState('');
