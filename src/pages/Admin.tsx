@@ -54,6 +54,7 @@ interface EmpresaRow {
   colaboradores_count: number;
   diagnosticos_ind_count: number;
   diagnosticos_org_count: number;
+  diagnosticos_ciber_org_count: number;
 }
 
 type SortKey =
@@ -65,7 +66,8 @@ type SortKey =
   | 'estado'
   | 'colaboradores_count'
   | 'diagnosticos_ind_count'
-  | 'diagnosticos_org_count';
+  | 'diagnosticos_org_count'
+  | 'diagnosticos_ciber_org_count';
 
 type EstadoFilter = 'todas' | 'con_cuenta' | 'sin_cuenta';
 
