@@ -40,6 +40,7 @@ const App = () => (
           <Route path="/contacto" element={<ContactoPage />} />
           <Route path="/diagnostico" element={<DiagnosticoPage />} />
           <Route path="/diagnostico-individual" element={<DiagnosticoIndividualPage />} />
+          <Route path="/diagnostico-ciber" element={<DiagnosticoCiberPage />} />
           <Route path="/i/:companyToken" element={<DiagnosticoIndividualPage />} />
           <Route path="/registro" element={<RegistroPage />} />
           <Route path="/login" element={<LoginPage />} />
