@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import DiagnosticoPage from "./pages/Diagnostico";
 import DiagnosticoIndividualPage from "./pages/DiagnosticoIndividual";
+import DiagnosticoCiberPage from "./pages/DiagnosticoCiber";
 import RegistroPage from "./pages/Registro";
 import LoginPage from "./pages/Login";
 import DashboardPage from "./pages/Dashboard";
