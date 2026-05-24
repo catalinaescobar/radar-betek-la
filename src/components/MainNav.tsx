@@ -33,7 +33,7 @@ export function MainNav({ active, planesHref = '#planes' }: MainNavProps) {
         <DropdownMenuContent align="start" className="w-72">
           <DropdownMenuItem asChild>
             <a href="/diagnostico" className="flex flex-col items-start gap-0.5 py-2 cursor-pointer">
-              <span className="text-sm font-medium text-foreground">Diagnóstico organizacional</span>
+              <span className="text-sm font-medium text-foreground">Diagnóstico organizacional IA</span>
               <span className="text-xs text-muted-foreground">
                 Para líderes y RRHH · 24 preguntas · ~10 min
               </span>
@@ -41,7 +41,7 @@ export function MainNav({ active, planesHref = '#planes' }: MainNavProps) {
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <a href="/diagnostico-individual" className="flex flex-col items-start gap-0.5 py-2 cursor-pointer">
-              <span className="text-sm font-medium text-foreground">Diagnóstico individual</span>
+              <span className="text-sm font-medium text-foreground">Diagnóstico individual IA</span>
               <span className="text-xs text-muted-foreground">
                 Para cada colaborador · 12 preguntas · ~5 min
               </span>
