@@ -3,10 +3,18 @@ import { AppFooter } from '@/components/AppFooter';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { RadarChart } from '@/components/RadarChart';
+import { RadarChartCiber } from '@/components/RadarChartCiber';
 import { ScoreRing } from '@/components/ScoreRing';
 import { AlineacionOrgEquipo } from '@/components/AlineacionOrgEquipo';
 import { DimensionCard } from '@/components/DimensionCard';
 import { DIMENSIONES } from '@/data/diagnostico-preguntas';
+import {
+  DIMENSIONES_CIBER,
+  getNivelCiber,
+  COLOR_PRIMARIO_CIBER,
+  COLORES_NIVEL_CIBER,
+  recomendarFormacionCiber,
+} from '@/utils/scoringCiber';
 import { getProgramasRecomendados, getWorstDimLabels, formatCOP, type Programa } from '@/data/programas';
 import { getPlan } from '@/data/planes';
 import { Button } from '@/components/ui/button';
@@ -130,16 +138,18 @@ export default function DashboardPage() {
     if (perfilData) {
       setPerfil(perfilData);
       if (perfilData.empresa_id) {
-        const [empRes, diagRes, indRes, invRes] = await Promise.all([
+        const [empRes, diagRes, indRes, invRes, ciberRes] = await Promise.all([
           supabase.from('empresas').select('nombre, plan').eq('id', perfilData.empresa_id).single(),
           supabase.from('diagnosticos_org').select('id, scores, nivel, created_at').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
           supabase.from('diagnosticos_ind').select('id, scores, perfil_id, area, created_at, completado_en, nombre, email, origen').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
           supabase.from('invitaciones').select('id, email, nombre, area, cargo, token, usada, created_at, expira_en').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }),
+          supabase.from('ciber_diagnosticos_org' as any).select('scores, nivel, created_at').eq('empresa_id', perfilData.empresa_id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
         ]);
         setEmpresa(empRes.data);
         setDiagnosticos((diagRes.data as DiagnosticoOrg[]) || []);
         setDiagInds((indRes.data as DiagnosticoInd[]) || []);
         setInvitaciones((invRes.data as Invitacion[]) || []);
+        if (ciberRes.data) setCiberDiag(ciberRes.data as any);
       }
     }
     const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', userId);
@@ -318,9 +328,58 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
             <h2 className="font-heading text-2xl font-bold text-foreground">{empresa?.nombre || 'Mi empresa'}</h2>
-            <p className="text-muted-foreground text-sm">Dashboard de preparación para la IA</p>
+            <p className="text-muted-foreground text-sm">
+              {productoActivo === 'ia'
+                ? 'Dashboard de preparación para la IA'
+                : 'Dashboard de preparación en ciberseguridad'}
+            </p>
           </div>
-          <Button onClick={() => navigate('/diagnostico')}>+ Nuevo diagnóstico</Button>
+          <Button
+            onClick={() => navigate(productoActivo === 'ia' ? '/diagnostico' : '/diagnostico-ciber')}
+            style={productoActivo === 'ciber' ? { background: COLOR_PRIMARIO_CIBER, borderColor: COLOR_PRIMARIO_CIBER } : undefined}
+          >
+            + Nuevo diagnóstico
+          </Button>
+        </div>
+
+        {/* PRODUCT TOGGLE — Radar IA / Radar Ciber */}
+        <div
+          className="inline-flex p-1 rounded-xl border border-border bg-card w-fit"
+          role="tablist"
+          aria-label="Seleccionar producto"
+        >
+          <button
+            onClick={() => setProductoActivo('ia')}
+            style={{
+              background: productoActivo === 'ia' ? '#6C46EB' : 'transparent',
+              color: '#FFFFFF',
+              borderRadius: '8px',
+              padding: '8px 18px',
+              fontWeight: 700,
+              fontSize: '13px',
+              cursor: 'pointer',
+              border: 'none',
+              transition: 'background 0.2s',
+            }}
+          >
+            🤖 Radar IA
+          </button>
+          <button
+            onClick={() => setProductoActivo('ciber')}
+            style={{
+              background: productoActivo === 'ciber' ? COLOR_PRIMARIO_CIBER : 'transparent',
+              color: '#FFFFFF',
+              borderRadius: '8px',
+              padding: '8px 18px',
+              fontWeight: 700,
+              fontSize: '13px',
+              cursor: 'pointer',
+              border: 'none',
+              transition: 'background 0.2s',
+            }}
+          >
+            🛡️ Radar Ciber
+          </button>
         </div>
 
         {/* TAB BUTTONS — custom, no shadcn Tabs */}
@@ -342,7 +401,7 @@ export default function DashboardPage() {
         {/* ═══════════════════════════════════════════ */}
         {/* TAB 1 — Diagnóstico de la empresa          */}
         {/* ═══════════════════════════════════════════ */}
-        {activeTab === 'empresa' && (
+        {activeTab === 'empresa' && productoActivo === 'ia' && (
           <div className="space-y-6">
             {lastDiag && lastScores ? (
               <>
@@ -480,9 +539,128 @@ export default function DashboardPage() {
         )}
 
         {/* ═══════════════════════════════════════════ */}
+        {/* TAB 1 (CIBER) — Diagnóstico organizacional */}
+        {/* ═══════════════════════════════════════════ */}
+        {activeTab === 'empresa' && productoActivo === 'ciber' && (
+          <div className="space-y-6">
+            {ciberDiag && ciberDiag.scores ? (
+              <>
+                <div className="grid lg:grid-cols-2 gap-6">
+                  <div
+                    className="rounded-lg p-6 border flex flex-col items-center justify-center"
+                    style={{
+                      background: 'hsl(var(--card))',
+                      borderColor: `${COLOR_PRIMARIO_CIBER}40`,
+                    }}
+                  >
+                    <h4 className="font-heading text-base font-bold text-foreground mb-4">Score general</h4>
+                    <div
+                      className="flex items-center justify-center rounded-full"
+                      style={{
+                        width: 180,
+                        height: 180,
+                        background: `conic-gradient(${COLOR_PRIMARIO_CIBER} ${(ciberDiag.scores.overall ?? 0) * 3.6}deg, hsl(var(--muted)) 0deg)`,
+                      }}
+                    >
+                      <div
+                        className="flex items-center justify-center rounded-full bg-card"
+                        style={{ width: 150, height: 150 }}
+                      >
+                        <span className="font-heading text-4xl font-extrabold text-foreground">
+                          {ciberDiag.scores.overall ?? 0}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="mt-4">
+                      <span className="text-sm font-medium text-muted-foreground">Nivel: </span>
+                      <span
+                        className="text-sm font-bold"
+                        style={{ color: COLORES_NIVEL_CIBER[ciberDiag.nivel ?? ''] ?? COLOR_PRIMARIO_CIBER }}
+                      >
+                        {ciberDiag.nivel ?? getNivelCiber(ciberDiag.scores.overall ?? 0)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="rounded-lg bg-card p-6 border border-border">
+                    <h4 className="font-heading text-base font-bold text-foreground mb-4">
+                      Radar de preparación en ciberseguridad
+                    </h4>
+                    <RadarChartCiber scores={ciberDiag.scores} />
+                  </div>
+                </div>
+
+                {/* 6 dimensiones Ciber */}
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {DIMENSIONES_CIBER.map((dim) => {
+                    const score = ciberDiag.scores[dim.codigo] ?? 0;
+                    return (
+                      <div key={dim.codigo} className="rounded-lg bg-card p-4 border border-border">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-lg">{dim.icon}</span>
+                          <span className="text-sm font-bold text-foreground">{dim.nombre}</span>
+                        </div>
+                        <p className="text-2xl font-heading font-extrabold text-foreground mb-2">{score}</p>
+                        <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{ width: `${score}%`, background: COLOR_PRIMARIO_CIBER }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* CTA asesor Ciber */}
+                <div
+                  className="rounded-lg border p-6 flex flex-col items-center text-center gap-3"
+                  style={{
+                    borderColor: `${COLOR_PRIMARIO_CIBER}50`,
+                    background: 'hsl(var(--card-secondary, var(--card)))',
+                  }}
+                >
+                  <span className="text-3xl" aria-hidden="true">🛡️</span>
+                  <h4 className="font-heading text-lg font-bold text-foreground">
+                    ¿Quieres fortalecer la postura ciber de tu organización?
+                  </h4>
+                  <p className="text-sm text-muted-foreground max-w-xl">
+                    Un asesor de BeTek puede ayudarte a interpretar los resultados y diseñar un plan de formación a medida.
+                  </p>
+                  <a
+                    href="https://outlook.office.com/book/RadarIAContactaunasesor@betek.la/?ismsaljsauthenabled"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center rounded-md h-10 px-5 text-sm font-medium transition-colors text-white hover:opacity-90"
+                    style={{ background: COLOR_PRIMARIO_CIBER }}
+                  >
+                    Hablar con un asesor de BeTek_
+                  </a>
+                </div>
+              </>
+            ) : (
+              <div className="rounded-lg bg-card p-12 border border-border text-center">
+                <span className="text-4xl block mb-4">🛡️</span>
+                <p className="text-foreground font-medium mb-2">
+                  Aún no tienes diagnósticos de ciberseguridad
+                </p>
+                <p className="text-sm text-muted-foreground mb-6">
+                  Mide la postura de tu organización frente a riesgos digitales y de IA en 10 minutos.
+                </p>
+                <Button
+                  onClick={() => navigate('/diagnostico-ciber')}
+                  style={{ background: COLOR_PRIMARIO_CIBER, borderColor: COLOR_PRIMARIO_CIBER }}
+                >
+                  Hacer diagnóstico Ciber ›
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ═══════════════════════════════════════════ */}
         {/* TAB 2 — Diagnósticos del equipo            */}
         {/* ═══════════════════════════════════════════ */}
-        {activeTab === 'equipo' && (
+        {activeTab === 'equipo' && productoActivo === 'ia' && (
           <div className="space-y-6">
             {/* Counter */}
             <div className="rounded-lg border border-border bg-card p-5">
@@ -599,7 +777,7 @@ export default function DashboardPage() {
         {/* ═══════════════════════════════════════════ */}
         {/* TAB 3 — Alineación Org-Equipo              */}
         {/* ═══════════════════════════════════════════ */}
-        {activeTab === 'brecha' && (
+        {activeTab === 'brecha' && productoActivo === 'ia' && (
           <div className="space-y-6">
             <AlineacionOrgEquipo
               orgScores={lastScores ?? null}
@@ -612,7 +790,82 @@ export default function DashboardPage() {
         {/* ═══════════════════════════════════════════ */}
         {/* TAB 4 — Cursos recomendados                */}
         {/* ═══════════════════════════════════════════ */}
-        {activeTab === 'cursos' && (
+        {/* Placeholder Ciber para Equipo y Brecha — diagnóstico individual ciber aún no disponible */}
+        {(activeTab === 'equipo' || activeTab === 'brecha') && productoActivo === 'ciber' && (
+          <div
+            className="rounded-lg p-12 border text-center space-y-3"
+            style={{
+              background: 'hsl(var(--card))',
+              borderColor: `${COLOR_PRIMARIO_CIBER}40`,
+            }}
+          >
+            <span className="text-4xl block">🛡️</span>
+            <p className="text-foreground font-bold">Próximamente</p>
+            <p className="text-sm text-muted-foreground max-w-md mx-auto">
+              El diagnóstico individual de ciberseguridad estará disponible pronto. Por ahora puedes evaluar la postura de la organización completa.
+            </p>
+          </div>
+        )}
+
+        {activeTab === 'cursos' && productoActivo === 'ciber' && (
+          <div className="space-y-6">
+            {ciberDiag && ciberDiag.scores ? (() => {
+              const reco = recomendarFormacionCiber(ciberDiag.scores);
+              return (
+                <>
+                  <div>
+                    <h3 className="font-heading text-xl font-bold text-foreground mb-1">
+                      Formación ciber recomendada para {empresa?.nombre || 'tu organización'}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      Basada en las brechas detectadas en su diagnóstico de ciberseguridad.
+                    </p>
+                  </div>
+                  <div
+                    className="rounded-xl border p-6 bg-card flex flex-col gap-3"
+                    style={{ borderColor: `${COLOR_PRIMARIO_CIBER}50` }}
+                  >
+                    <span
+                      className="self-start text-[10px] font-bold px-2 py-0.5 rounded-full"
+                      style={{ background: `${COLOR_PRIMARIO_CIBER}20`, color: COLOR_PRIMARIO_CIBER }}
+                    >
+                      Ciberseguridad
+                    </span>
+                    <h4 className="text-lg font-bold text-foreground">{reco.titulo}</h4>
+                    <p className="text-sm text-muted-foreground">
+                      <strong className="text-foreground">Público objetivo:</strong> {reco.publico}
+                    </p>
+                    <a
+                      href="https://outlook.office.com/book/RadarIAContactaunasesor@betek.la/?ismsaljsauthenabled"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center rounded-md h-10 px-5 text-sm font-medium text-white hover:opacity-90 transition-colors w-fit"
+                      style={{ background: COLOR_PRIMARIO_CIBER }}
+                    >
+                      Solicitar propuesta_
+                    </a>
+                  </div>
+                </>
+              );
+            })() : (
+              <div className="rounded-lg bg-card p-12 border border-border text-center space-y-4">
+                <span className="text-4xl block">🛡️</span>
+                <p className="text-foreground font-bold text-lg">Haz primero el diagnóstico ciber</p>
+                <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                  Para recibir recomendaciones de formación, necesitamos conocer la postura de seguridad de tu organización.
+                </p>
+                <Button
+                  onClick={() => navigate('/diagnostico-ciber')}
+                  style={{ background: COLOR_PRIMARIO_CIBER, borderColor: COLOR_PRIMARIO_CIBER }}
+                >
+                  Hacer diagnóstico ciber ›
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'cursos' && productoActivo === 'ia' && (
           <div className="space-y-6">
             {lastDiag && lastScores ? (() => {
               const recommended = getProgramasRecomendados(lastScores);
