@@ -52,7 +52,7 @@ export function MainNav({ active, planesHref = '#planes' }: MainNavProps) {
             <a href="/diagnostico-ciber" className="flex flex-col items-start gap-0.5 py-2 cursor-pointer">
               <span className="text-sm font-medium text-foreground flex items-center gap-2">
                 Diagnóstico organizacional Ciber
-                <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#F9B32A]/20 text-[#F9B32A] font-bold">
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#0E4D7B] text-white font-semibold">
                   Nuevo
                 </span>
               </span>
