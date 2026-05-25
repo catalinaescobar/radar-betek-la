@@ -178,10 +178,12 @@ export default function DiagnosticoCiberPage() {
     try {
       const finalScores = calcularScoresCiber(respuestas);
       const finalNivel = getNivelCiber(finalScores.overall);
+      const newId = crypto.randomUUID();
 
-      const { data, error: insertError } = await supabase
+      const { error: insertError } = await supabase
         .from('ciber_diagnosticos_org' as any)
         .insert({
+          id: newId,
           empresa_id: null,
           creado_por: null,
           nombre_respondiente: gate.nombre.trim(),
@@ -191,12 +193,9 @@ export default function DiagnosticoCiberPage() {
           respuestas,
           scores: finalScores,
           nivel: finalNivel,
-        } as any)
-        .select('id')
-        .single();
+        } as any);
 
       if (insertError) throw insertError;
-      const newId = (data as any)?.id ?? null;
       setResultadoId(newId);
 
       // GA4
