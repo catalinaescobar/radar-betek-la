@@ -110,6 +110,26 @@ const DiagnosticoCiberEmail = ({
             )
           })}
 
+          {recomendaciones.length > 0 ? (
+            <>
+              <Hr style={hr} />
+              <Heading as="h2" style={h2}>Tu plan de acción prioritario</Heading>
+              <Text style={text}>
+                Basado en tu nivel <strong>{nivel}</strong> y tus dimensiones con mayor oportunidad:
+              </Text>
+              {recomendaciones.map((rec) => (
+                <Section key={rec.codigo} style={recBlock}>
+                  <Text style={recHeader}>
+                    📌 {rec.nombre} <span style={recScore}>— {rec.score}/100</span>
+                  </Text>
+                  {rec.items.map((item, i) => (
+                    <Text key={i} style={recItem}>• {item}</Text>
+                  ))}
+                </Section>
+              ))}
+            </>
+          ) : null}
+
           <Hr style={hr} />
 
           <Text style={footer}>
