@@ -503,6 +503,47 @@ function ResultadosCiber({
         <p className="text-sm text-muted-foreground max-w-xl mx-auto mt-4">
           {DESCRIPCIONES_NIVEL_CIBER[nivel]}
         </p>
+
+        {/* Escala de madurez */}
+        <div className="mt-8 max-w-2xl mx-auto">
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3 text-left">
+            Escala de madurez ciber
+          </p>
+          <div className="relative">
+            <div className="grid grid-cols-4 gap-1">
+              {(['Expuesto', 'Consciente', 'Organizado', 'Resiliente'] as const).map((n, idx) => {
+                const isCurrent = n === nivel;
+                const color = COLORES_NIVEL_CIBER[n];
+                return (
+                  <div key={n} className="flex flex-col items-center">
+                    <div
+                      className="h-2 w-full rounded-full transition-all"
+                      style={{
+                        backgroundColor: isCurrent ? color : `${color}33`,
+                      }}
+                    />
+                    <div
+                      className={`mt-2 text-[11px] md:text-xs font-bold ${isCurrent ? '' : 'opacity-60'}`}
+                      style={{ color: isCurrent ? color : undefined }}
+                    >
+                      {isCurrent && '▼ '}
+                      {n}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">
+                      {idx === 0 && '0–30'}
+                      {idx === 1 && '31–55'}
+                      {idx === 2 && '56–75'}
+                      {idx === 3 && '76–100'}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground mt-4 text-left">
+            Cada nivel representa un avance en cultura, gobernanza y resiliencia ciber. Tu organización puede progresar cerrando las brechas que aparecen abajo.
+          </p>
+        </div>
       </div>
 
       <div className="rounded-xl border border-border bg-card p-6">
