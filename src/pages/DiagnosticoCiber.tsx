@@ -221,6 +221,13 @@ export default function DiagnosticoCiberPage() {
           nombre: d.nombre,
           score: finalScores[d.codigo] ?? 0,
         }));
+        const debiles = [...dimensiones].sort((a, b) => a.score - b.score).slice(0, 2);
+        const recomendaciones = debiles.map((d) => ({
+          codigo: d.codigo,
+          nombre: d.nombre,
+          score: d.score,
+          items: RECOMENDACIONES_CIBER[d.codigo]?.[finalNivel] ?? [],
+        }));
         const idempotencyKey = `diag-ciber-${gate.email.trim().toLowerCase()}-${Math.floor(Date.now() / 1000)}`;
         await supabase.functions.invoke('send-diagnostico-ciber-email', {
           body: {
@@ -232,6 +239,7 @@ export default function DiagnosticoCiberPage() {
               nivel: finalNivel,
               nivelFrase: DESCRIPCIONES_NIVEL_CIBER[finalNivel] ?? '',
               dimensiones,
+              recomendaciones,
               diagId: newId,
               resultadosUrl: `${window.location.origin}/diagnostico-ciber${newId ? `?resultado=${newId}` : ''}`,
             },
