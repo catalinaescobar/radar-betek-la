@@ -56,6 +56,7 @@ const DiagnosticoCiberEmail = ({
   dimensiones = [],
   diagId,
   resultadosUrl,
+  recomendaciones = [],
 }: DiagnosticoCiberProps) => {
   const primerNombre = (nombre || 'Colaborador').trim().split(/\s+/)[0]
   const nivelColor = NIVEL_COLORS[nivel] ?? CIBER_COLOR
