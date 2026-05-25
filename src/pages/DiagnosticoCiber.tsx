@@ -18,6 +18,7 @@ import {
   COLOR_PRIMARIO_CIBER,
   recomendarFormacionCiber,
 } from '@/utils/scoringCiber';
+import { RECOMENDACIONES_CIBER } from '@/data/recomendacionesCiber';
 
 interface DatosGate {
   nombre: string;
