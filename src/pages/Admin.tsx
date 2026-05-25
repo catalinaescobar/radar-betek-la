@@ -163,6 +163,12 @@ export default function AdminPage() {
         .order('created_at', { ascending: false });
       if (mounted) setLeads((leadsData ?? []) as LeadRow[]);
 
+      const { data: ciberData } = await supabase
+        .from('ciber_diagnosticos_org' as any)
+        .select('id, nombre_respondiente, email_respondiente, cargo_respondiente, empresa_nombre, scores, nivel, created_at')
+        .order('created_at', { ascending: false });
+      if (mounted) setCiberRows((ciberData ?? []) as unknown as CiberRow[]);
+
       setStatus('ok');
     })();
     return () => { mounted = false; };
