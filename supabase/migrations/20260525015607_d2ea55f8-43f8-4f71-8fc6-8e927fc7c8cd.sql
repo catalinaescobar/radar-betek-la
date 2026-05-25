@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Vincular diagnóstico a empresa por dominio" ON public.diagnosticos_ind;
