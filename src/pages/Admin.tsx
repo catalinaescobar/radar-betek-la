@@ -120,6 +120,8 @@ export default function AdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [leads, setLeads] = useState<LeadRow[]>([]);
   const [leadsSearch, setLeadsSearch] = useState('');
+  const [ciberRows, setCiberRows] = useState<CiberRow[]>([]);
+  const [ciberSearch, setCiberSearch] = useState('');
 
   useEffect(() => {
     let mounted = true;
