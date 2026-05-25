@@ -16,10 +16,12 @@ export type Database = {
     Tables: {
       ciber_diagnosticos_org: {
         Row: {
+          cargo_respondiente: string | null
           creado_por: string | null
           created_at: string
           email_respondiente: string | null
           empresa_id: string | null
+          empresa_nombre: string | null
           id: string
           nivel: string | null
           nombre_respondiente: string | null
@@ -27,10 +29,12 @@ export type Database = {
           scores: Json | null
         }
         Insert: {
+          cargo_respondiente?: string | null
           creado_por?: string | null
           created_at?: string
           email_respondiente?: string | null
           empresa_id?: string | null
+          empresa_nombre?: string | null
           id?: string
           nivel?: string | null
           nombre_respondiente?: string | null
@@ -38,10 +42,12 @@ export type Database = {
           scores?: Json | null
         }
         Update: {
+          cargo_respondiente?: string | null
           creado_por?: string | null
           created_at?: string
           email_respondiente?: string | null
           empresa_id?: string | null
+          empresa_nombre?: string | null
           id?: string
           nivel?: string | null
           nombre_respondiente?: string | null

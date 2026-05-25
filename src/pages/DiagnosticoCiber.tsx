@@ -6,7 +6,6 @@ import { AppFooter } from '@/components/AppFooter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-// removed: Progress (custom bar used instead)
 import { RadarChartCiber } from '@/components/RadarChartCiber';
 import { ScoreRing } from '@/components/ScoreRing';
 import { PREGUNTAS_CIBER_ORG, type OpcionCiber } from '@/data/preguntasCiberOrg';
@@ -19,17 +18,44 @@ import {
   COLOR_PRIMARIO_CIBER,
   recomendarFormacionCiber,
 } from '@/utils/scoringCiber';
-import { trackGA } from '@/lib/gtag';
 
-interface DatosRespondiente {
+interface DatosGate {
   nombre: string;
   email: string;
-  cargo: string;
 }
 
-const TOTAL_PASOS = 1 + DIMENSIONES_CIBER.length; // 0 datos + 6 dimensiones
 const POLICY_URL =
   'https://beteksolutions-my.sharepoint.com/:b:/g/personal/direccion_betek_la/IQCIhM1fk4ztTJH_BeGFeS3pAVyKV4kHI3G1kQjBXt6BTGA?e=Ph5BYj';
+
+const NUM_DIMENSIONES = DIMENSIONES_CIBER.length; // 6
+const PASO_GATE = NUM_DIMENSIONES + 1; // 7
+const PASO_RESULTADOS = NUM_DIMENSIONES + 2; // 8
+
+// Para tracking GA4
+const NOMBRE_PASO_GA: Record<string, string> = {
+  CS: 'cultura_seguridad',
+  LG: 'liderazgo_gobernanza',
+  GA: 'gestion_accesos',
+  RI: 'respuesta_incidentes',
+  SA: 'seguridad_ia',
+  FC: 'formacion_continua',
+};
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
+function ga(event: string, params?: Record<string, unknown>) {
+  try {
+    if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+      window.gtag('event', event, params || {});
+    }
+  } catch {
+    /* no-op */
+  }
+}
 
 function shuffle<T>(arr: T[]): T[] {
   const out = [...arr];
@@ -42,15 +68,16 @@ function shuffle<T>(arr: T[]): T[] {
 
 export default function DiagnosticoCiberPage() {
   const navigate = useNavigate();
-  const [paso, setPaso] = useState(0); // 0 = datos, 1..6 = dimensiones, 7 = resultados
-  const [datos, setDatos] = useState<DatosRespondiente>({ nombre: '', email: '', cargo: '' });
-  const [aceptaPolitica, setAceptaPolitica] = useState(false);
+  // paso 1..6 dimensiones · 7 gate · 8 resultados
+  const [paso, setPaso] = useState(1);
   const [respuestas, setRespuestas] = useState<Record<string, number>>({});
+  const [gate, setGate] = useState<DatosGate>({ nombre: '', email: '' });
+  const [aceptaPolitica, setAceptaPolitica] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resultadoId, setResultadoId] = useState<string | null>(null);
+  const [completado, setCompletado] = useState(false);
 
-  // Shuffle estable por sesión — orden generado una sola vez (lazy init)
   const [opcionesShuffled] = useState<Record<string, OpcionCiber[]>>(() =>
     PREGUNTAS_CIBER_ORG.reduce(
       (acc, q) => {
@@ -64,19 +91,7 @@ export default function DiagnosticoCiberPage() {
   const scores = useMemo(() => calcularScoresCiber(respuestas), [respuestas]);
   const nivel = useMemo(() => getNivelCiber(scores.overall), [scores.overall]);
 
-  const setRespuesta = (codigo: string, score: number) => {
-    setRespuestas((prev) => ({ ...prev, [codigo]: score }));
-  };
-
-  const validarDatos = (): string | null => {
-    if (!datos.nombre.trim()) return 'Ingresa tu nombre.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email.trim())) return 'Email no válido.';
-    if (!datos.cargo.trim()) return 'Ingresa tu cargo.';
-    if (!aceptaPolitica) return 'Debes aceptar la política de tratamiento de datos.';
-    return null;
-  };
-
-  const dimensionActual = paso >= 1 && paso <= DIMENSIONES_CIBER.length
+  const dimensionActual = paso >= 1 && paso <= NUM_DIMENSIONES
     ? DIMENSIONES_CIBER[paso - 1]
     : null;
 
@@ -88,55 +103,91 @@ export default function DiagnosticoCiberPage() {
     (p) => respuestas[p.codigo] !== undefined,
   );
 
-  const irSiguiente = async () => {
-    setError(null);
-    if (paso === 0) {
-      const err = validarDatos();
-      if (err) { setError(err); return; }
-      setPaso(1);
-      return;
-    }
-    if (!todasRespondidasDimension) {
-      setError('Responde todas las preguntas para continuar.');
-      return;
-    }
-    if (paso < TOTAL_PASOS - 1) {
-      setPaso(paso + 1);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    // Último paso de dimensiones → calcular y guardar
-    await guardar();
+  const setRespuesta = (codigo: string, score: number) => {
+    setRespuestas((prev) => ({ ...prev, [codigo]: score }));
   };
 
-  const guardar = async () => {
-    setGuardando(true);
-    setError(null);
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const creado_por = session?.user.id ?? null;
+  // ── GA4: iniciar al montar
+  useEffect(() => {
+    try { localStorage.setItem('ciber_inicio', Date.now().toString()); } catch { /* */ }
+    ga('ciber_diagnostico_iniciado', { timestamp_inicio: Date.now() });
+  }, []);
 
-      // empresa_id si el usuario está autenticado y tiene perfil
-      let empresa_id: string | null = null;
-      if (creado_por) {
-        const { data: perfil } = await supabase
-          .from('perfiles')
-          .select('empresa_id')
-          .eq('id', creado_por)
-          .maybeSingle();
-        empresa_id = perfil?.empresa_id ?? null;
+  // ── GA4: trackear paso al cambiar dimensión
+  useEffect(() => {
+    if (paso >= 1 && paso <= NUM_DIMENSIONES) {
+      const dim = DIMENSIONES_CIBER[paso - 1];
+      ga('ciber_diagnostico_paso', {
+        paso_numero: paso,
+        paso_nombre: NOMBRE_PASO_GA[dim.codigo] ?? dim.codigo.toLowerCase(),
+        total_pasos: NUM_DIMENSIONES,
+      });
+    } else if (paso === PASO_GATE) {
+      const inicio = parseInt(localStorage.getItem('ciber_inicio') || '0', 10);
+      ga('ciber_gate_visualizado', {
+        tiempo_hasta_gate_segundos: inicio > 0 ? Math.round((Date.now() - inicio) / 1000) : null,
+      });
+    }
+  }, [paso]);
+
+  // ── GA4: abandono
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (!completado && paso > 0 && paso < PASO_RESULTADOS) {
+        const inicio = parseInt(localStorage.getItem('ciber_inicio') || '0', 10);
+        ga('ciber_diagnostico_abandonado', {
+          ultimo_paso_visto: paso,
+          tiempo_en_sitio_segundos: inicio > 0 ? Math.round((Date.now() - inicio) / 1000) : null,
+          transport_type: 'beacon',
+        });
       }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [paso, completado]);
 
+  const irSiguiente = () => {
+    setError(null);
+    if (paso >= 1 && paso <= NUM_DIMENSIONES) {
+      if (!todasRespondidasDimension) {
+        setError('Responde todas las preguntas para continuar.');
+        return;
+      }
+      setPaso(paso + 1); // si era 6 → pasa a 7 (gate)
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const validarGate = (): string | null => {
+    if (!gate.nombre.trim()) return 'Ingresa tu nombre.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gate.email.trim())) return 'Email no válido.';
+    if (!aceptaPolitica) return 'Debes aceptar la política de tratamiento de datos.';
+    return null;
+  };
+
+  const gateValido =
+    gate.nombre.trim().length > 0 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gate.email.trim()) &&
+    aceptaPolitica;
+
+  const enviarGate = async () => {
+    setError(null);
+    const err = validarGate();
+    if (err) { setError(err); return; }
+    setGuardando(true);
+    try {
       const finalScores = calcularScoresCiber(respuestas);
       const finalNivel = getNivelCiber(finalScores.overall);
 
       const { data, error: insertError } = await supabase
         .from('ciber_diagnosticos_org' as any)
         .insert({
-          empresa_id,
-          creado_por,
-          email_respondiente: datos.email.trim(),
-          nombre_respondiente: datos.nombre.trim(),
+          empresa_id: null,
+          creado_por: null,
+          nombre_respondiente: gate.nombre.trim(),
+          email_respondiente: gate.email.trim().toLowerCase(),
+          cargo_respondiente: null,
+          empresa_nombre: null,
           respuestas,
           scores: finalScores,
           nivel: finalNivel,
@@ -145,13 +196,53 @@ export default function DiagnosticoCiberPage() {
         .single();
 
       if (insertError) throw insertError;
+      const newId = (data as any)?.id ?? null;
+      setResultadoId(newId);
 
-      setResultadoId((data as any)?.id ?? null);
-      trackGA('completar_diagnostico_ciber_org', {
+      // GA4
+      ga('ciber_lead_capturado', { paso_donde_se_pidio: PASO_GATE });
+
+      const inicio = parseInt(localStorage.getItem('ciber_inicio') || '0', 10);
+      const tiempo = inicio > 0 ? Math.round((Date.now() - inicio) / 1000) : null;
+      ga('ciber_diagnostico_completado', {
+        score_general: finalScores.overall,
         nivel: finalNivel,
-        score: finalScores.overall,
+        tiempo_total_segundos: tiempo,
       });
-      setPaso(TOTAL_PASOS); // resultados
+      ga('ciber_reporte_visualizado', {
+        nivel: finalNivel,
+        score_general: finalScores.overall,
+      });
+
+      // Email (best-effort)
+      try {
+        const dimensiones = DIMENSIONES_CIBER.map((d) => ({
+          codigo: d.codigo,
+          nombre: d.nombre,
+          score: finalScores[d.codigo] ?? 0,
+        }));
+        const idempotencyKey = `diag-ciber-${gate.email.trim().toLowerCase()}-${Math.floor(Date.now() / 1000)}`;
+        await supabase.functions.invoke('send-diagnostico-ciber-email', {
+          body: {
+            recipientEmail: gate.email.trim(),
+            idempotencyKey,
+            templateData: {
+              nombre: gate.nombre.trim() || 'Colaborador',
+              scoreGeneral: finalScores.overall,
+              nivel: finalNivel,
+              nivelFrase: DESCRIPCIONES_NIVEL_CIBER[finalNivel] ?? '',
+              dimensiones,
+              diagId: newId,
+              resultadosUrl: `${window.location.origin}/diagnostico-ciber${newId ? `?resultado=${newId}` : ''}`,
+            },
+          },
+        });
+      } catch (mailErr) {
+        console.warn('No se pudo enviar email de resultados Ciber:', mailErr);
+      }
+
+      setCompletado(true);
+      setPaso(PASO_RESULTADOS);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e: any) {
       setError(e?.message || 'No pudimos guardar tu diagnóstico. Intenta de nuevo.');
@@ -160,14 +251,11 @@ export default function DiagnosticoCiberPage() {
     }
   };
 
-  useEffect(() => {
-    trackGA('iniciar_diagnostico_ciber_org', {});
-  }, []);
-
-  const enResultados = paso === TOTAL_PASOS;
+  const enResultados = paso === PASO_RESULTADOS;
+  const enGate = paso === PASO_GATE;
   const progresoPct = enResultados
     ? 100
-    : Math.round(((paso) / (TOTAL_PASOS - 1)) * 100);
+    : Math.round((Math.min(paso, NUM_DIMENSIONES) / NUM_DIMENSIONES) * 100);
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -188,9 +276,9 @@ export default function DiagnosticoCiberPage() {
           <div className="mb-8">
             <div className="flex items-center justify-between mb-2 text-xs text-muted-foreground">
               <span>
-                {paso === 0
-                  ? 'Datos del respondiente'
-                  : `Dimensión ${paso} de ${DIMENSIONES_CIBER.length} · ${dimensionActual?.nombre}`}
+                {enGate
+                  ? '¡Último paso!'
+                  : `Dimensión ${paso} de ${NUM_DIMENSIONES} · ${dimensionActual?.nombre}`}
               </span>
               <span>{progresoPct}%</span>
             </div>
@@ -203,82 +291,8 @@ export default function DiagnosticoCiberPage() {
           </div>
         )}
 
-        {/* Paso 0 — datos del respondiente */}
-        {paso === 0 && (
-          <section className="rounded-xl border border-border bg-card p-6 md:p-8 space-y-5">
-            <div>
-              <h1 className="text-2xl md:text-3xl font-extrabold mb-2">
-                Diagnóstico Organizacional de Ciberseguridad
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                24 preguntas · ~10 minutos · 6 dimensiones de madurez en ciberseguridad e IA segura.
-              </p>
-            </div>
-            <div className="grid gap-4">
-              <div>
-                <Label htmlFor="nombre">Nombre completo</Label>
-                <Input
-                  id="nombre"
-                  value={datos.nombre}
-                  onChange={(e) => setDatos({ ...datos, nombre: e.target.value })}
-                  placeholder="Tu nombre"
-                />
-              </div>
-              <div>
-                <Label htmlFor="email">Email corporativo</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={datos.email}
-                  onChange={(e) => setDatos({ ...datos, email: e.target.value })}
-                  placeholder="tu@empresa.com"
-                />
-              </div>
-              <div>
-                <Label htmlFor="cargo">Cargo</Label>
-                <Input
-                  id="cargo"
-                  value={datos.cargo}
-                  onChange={(e) => setDatos({ ...datos, cargo: e.target.value })}
-                  placeholder="Ej: CIO, Gerente IT, Líder de Seguridad"
-                />
-              </div>
-              <label className="flex items-start gap-3 text-sm text-muted-foreground cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="mt-1"
-                  checked={aceptaPolitica}
-                  onChange={(e) => setAceptaPolitica(e.target.checked)}
-                />
-                <span>
-                  Acepto la{' '}
-                  <a
-                    href={POLICY_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline text-foreground"
-                  >
-                    política de tratamiento de datos
-                  </a>{' '}
-                  de BeTek.
-                </span>
-              </label>
-            </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <div className="flex justify-end">
-              <Button
-                onClick={irSiguiente}
-                style={{ background: COLOR_PRIMARIO_CIBER }}
-                className="text-white hover:opacity-90"
-              >
-                Empezar diagnóstico_
-              </Button>
-            </div>
-          </section>
-        )}
-
-        {/* Pasos 1..6 — preguntas por dimensión */}
-        {paso >= 1 && paso <= DIMENSIONES_CIBER.length && dimensionActual && (
+        {/* Pasos 1..6 — preguntas */}
+        {paso >= 1 && paso <= NUM_DIMENSIONES && dimensionActual && (
           <section className="space-y-6">
             <div className="rounded-xl border border-border bg-card p-6">
               <div className="flex items-center gap-2 mb-1">
@@ -341,6 +355,7 @@ export default function DiagnosticoCiberPage() {
             <div className="flex items-center justify-between">
               <Button
                 variant="outline"
+                disabled={paso === 1}
                 onClick={() => {
                   setError(null);
                   setPaso(paso - 1);
@@ -351,15 +366,87 @@ export default function DiagnosticoCiberPage() {
               </Button>
               <Button
                 onClick={irSiguiente}
-                disabled={guardando}
                 style={{ background: COLOR_PRIMARIO_CIBER }}
                 className="text-white hover:opacity-90"
               >
-                {guardando
-                  ? 'Calculando…'
-                  : paso === DIMENSIONES_CIBER.length
-                    ? 'Ver resultados →'
-                    : 'Siguiente →'}
+                {paso === NUM_DIMENSIONES ? 'Ver resultados →' : 'Siguiente →'}
+              </Button>
+            </div>
+          </section>
+        )}
+
+        {/* Paso 7 — Gate */}
+        {enGate && (
+          <section className="rounded-xl border border-border bg-card p-6 md:p-8 space-y-5">
+            <div>
+              <h1 className="text-2xl md:text-3xl font-extrabold mb-2">
+                ¡Tu diagnóstico está listo!
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Ingresa tus datos para ver tu reporte completo y recibirlo en tu correo.
+              </p>
+            </div>
+            <div className="grid gap-4">
+              <div>
+                <Label htmlFor="nombre">Nombre completo</Label>
+                <Input
+                  id="nombre"
+                  value={gate.nombre}
+                  onChange={(e) => setGate({ ...gate, nombre: e.target.value })}
+                  placeholder="Tu nombre"
+                />
+              </div>
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={gate.email}
+                  onChange={(e) => setGate({ ...gate, email: e.target.value })}
+                  placeholder="tu@empresa.com"
+                />
+              </div>
+              <label className="flex items-start gap-3 text-sm text-muted-foreground cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={aceptaPolitica}
+                  onChange={(e) => setAceptaPolitica(e.target.checked)}
+                />
+                <span>
+                  Acepto la{' '}
+                  <a
+                    href={POLICY_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline text-foreground"
+                  >
+                    política de tratamiento de datos
+                  </a>{' '}
+                  de BeTek.
+                </span>
+              </label>
+            </div>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <div className="flex items-center justify-between">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setError(null);
+                  setPaso(NUM_DIMENSIONES);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                disabled={guardando}
+              >
+                ← Anterior
+              </Button>
+              <Button
+                onClick={enviarGate}
+                disabled={!gateValido || guardando}
+                style={{ background: COLOR_PRIMARIO_CIBER }}
+                className="text-white hover:opacity-90"
+              >
+                {guardando ? 'Guardando…' : 'Ver mi reporte →'}
               </Button>
             </div>
           </section>
@@ -370,7 +457,7 @@ export default function DiagnosticoCiberPage() {
           <ResultadosCiber
             scores={scores}
             nivel={nivel}
-            datos={datos}
+            nombre={gate.nombre}
             navigate={navigate}
             resultadoId={resultadoId}
           />
@@ -385,13 +472,13 @@ export default function DiagnosticoCiberPage() {
 function ResultadosCiber({
   scores,
   nivel,
-  datos,
+  nombre,
   navigate,
   resultadoId,
 }: {
   scores: Record<string, number>;
   nivel: string;
-  datos: DatosRespondiente;
+  nombre: string;
   navigate: ReturnType<typeof useNavigate>;
   resultadoId: string | null;
 }) {
@@ -460,7 +547,7 @@ function ResultadosCiber({
       </div>
 
       <div className="rounded-xl border border-border bg-card p-6 md:p-8 text-center">
-        <p className="text-sm text-muted-foreground mb-2">Recomendación BeTek para {datos.nombre || 'tu equipo'}</p>
+        <p className="text-sm text-muted-foreground mb-2">Recomendación BeTek para {nombre || 'tu equipo'}</p>
         <h3 className="text-xl font-extrabold mb-2">{formacion.titulo}</h3>
         <p className="text-sm text-muted-foreground max-w-xl mx-auto mb-5">{formacion.publico}</p>
         <div className="flex flex-wrap justify-center gap-3">

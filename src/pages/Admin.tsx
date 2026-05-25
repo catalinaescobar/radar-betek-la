@@ -41,6 +41,33 @@ interface LeadRow {
   created_at: string;
 }
 
+interface CiberRow {
+  id: string;
+  nombre_respondiente: string | null;
+  email_respondiente: string | null;
+  cargo_respondiente: string | null;
+  empresa_nombre: string | null;
+  scores: Record<string, number> | null;
+  nivel: string | null;
+  created_at: string;
+}
+
+const COLORES_NIVEL_CIBER_ADMIN: Record<string, string> = {
+  Expuesto: '#C0392B',
+  Consciente: '#D4700A',
+  Organizado: '#2980B9',
+  Resiliente: '#1A6B4A',
+};
+
+const DIMENSIONES_CIBER_CODIGOS = [
+  { codigo: 'CS', nombre: 'Cultura de Seguridad' },
+  { codigo: 'LG', nombre: 'Liderazgo y Gobernanza' },
+  { codigo: 'GA', nombre: 'Gestión de Accesos' },
+  { codigo: 'RI', nombre: 'Respuesta a Incidentes' },
+  { codigo: 'SA', nombre: 'Seguridad en IA' },
+  { codigo: 'FC', nombre: 'Formación Continua' },
+];
+
 interface EmpresaRow {
   id: string;
   nombre: string;
@@ -93,6 +120,8 @@ export default function AdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [leads, setLeads] = useState<LeadRow[]>([]);
   const [leadsSearch, setLeadsSearch] = useState('');
+  const [ciberRows, setCiberRows] = useState<CiberRow[]>([]);
+  const [ciberSearch, setCiberSearch] = useState('');
 
   useEffect(() => {
     let mounted = true;
@@ -133,6 +162,12 @@ export default function AdminPage() {
         .select('id, nombre, email, score, nivel, created_at')
         .order('created_at', { ascending: false });
       if (mounted) setLeads((leadsData ?? []) as LeadRow[]);
+
+      const { data: ciberData } = await supabase
+        .from('ciber_diagnosticos_org' as any)
+        .select('id, nombre_respondiente, email_respondiente, cargo_respondiente, empresa_nombre, scores, nivel, created_at')
+        .order('created_at', { ascending: false });
+      if (mounted) setCiberRows((ciberData ?? []) as unknown as CiberRow[]);
 
       setStatus('ok');
     })();
@@ -225,6 +260,7 @@ export default function AdminPage() {
           <TabsList className="mb-6">
             <TabsTrigger value="empresas">Empresas</TabsTrigger>
             <TabsTrigger value="leads">Leads individuales</TabsTrigger>
+            <TabsTrigger value="ciber">Diagnósticos Ciber</TabsTrigger>
           </TabsList>
 
           <TabsContent value="empresas">
@@ -341,6 +377,10 @@ export default function AdminPage() {
         <TabsContent value="leads">
           <LeadsPanel leads={leads} search={leadsSearch} onSearchChange={setLeadsSearch} />
         </TabsContent>
+
+        <TabsContent value="ciber">
+          <CiberPanel rows={ciberRows} search={ciberSearch} onSearchChange={setCiberSearch} />
+        </TabsContent>
         </Tabs>
       </main>
     </div>
@@ -412,6 +452,168 @@ function LeadsPanel({
       </div>
       <AppFooter />
 
+    </div>
+  );
+}
+
+function formatDateTime(iso: string): string {
+  const d = new Date(iso);
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  return `${dd}/${mm}/${d.getFullYear()} ${hh}:${mi}`;
+}
+
+function CiberPanel({
+  rows,
+  search,
+  onSearchChange,
+}: {
+  rows: CiberRow[];
+  search: string;
+  onSearchChange: (v: string) => void;
+}) {
+  const q = search.trim().toLowerCase();
+  const filtered = q
+    ? rows.filter(r =>
+        (r.nombre_respondiente || '').toLowerCase().includes(q) ||
+        (r.email_respondiente || '').toLowerCase().includes(q)
+      )
+    : rows;
+
+  const exportCSV = () => {
+    const header = [
+      'Fecha', 'Nombre', 'Email', 'Cargo', 'Empresa', 'Score general', 'Nivel',
+      ...DIMENSIONES_CIBER_CODIGOS.map(d => d.codigo),
+    ];
+    const escape = (v: unknown) => {
+      const s = v == null ? '' : String(v);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const lines = [header.join(',')];
+    rows.forEach(r => {
+      const scores = r.scores || {};
+      lines.push([
+        formatDateTime(r.created_at),
+        r.nombre_respondiente || '',
+        r.email_respondiente || '',
+        r.cargo_respondiente || '',
+        r.empresa_nombre || '',
+        scores.overall ?? '',
+        r.nivel || '',
+        ...DIMENSIONES_CIBER_CODIGOS.map(d => scores[d.codigo] ?? ''),
+      ].map(escape).join(','));
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `diagnosticos-ciber-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const dimensionMasBaja = (scores: Record<string, number> | null) => {
+    if (!scores) return null;
+    const ordenadas = DIMENSIONES_CIBER_CODIGOS
+      .map(d => ({ ...d, score: scores[d.codigo] ?? 0 }))
+      .sort((a, b) => a.score - b.score);
+    return ordenadas[0];
+  };
+
+  return (
+    <div>
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+        <p className="text-sm text-muted-foreground">
+          <span className="font-bold text-foreground">{rows.length}</span>{' '}
+          {rows.length === 1 ? 'diagnóstico completado' : 'diagnósticos completados'}
+          {q && rows.length !== filtered.length && (
+            <span className="opacity-70"> · mostrando {filtered.length}</span>
+          )}
+        </p>
+        <div className="flex gap-2">
+          <Input
+            placeholder="Buscar por nombre o correo…"
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className="md:w-72"
+          />
+          <Button type="button" variant="outline" size="sm" onClick={exportCSV} disabled={rows.length === 0}>
+            Exportar CSV
+          </Button>
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-border/60 overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted/30">
+              <TableHead>Fecha</TableHead>
+              <TableHead>Nombre</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead className="text-right">Score</TableHead>
+              <TableHead>Nivel</TableHead>
+              <TableHead>Dimensión más baja</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center py-12 text-muted-foreground text-sm">
+                  {rows.length === 0 ? 'Aún no hay diagnósticos Ciber.' : 'No hay diagnósticos que coincidan con la búsqueda.'}
+                </TableCell>
+              </TableRow>
+            ) : filtered.map((r) => {
+              const overall = r.scores?.overall ?? 0;
+              const color = COLORES_NIVEL_CIBER_ADMIN[r.nivel || ''] ?? '#0E4D7B';
+              const baja = dimensionMasBaja(r.scores);
+              return (
+                <TableRow key={r.id}>
+                  <TableCell className="text-sm whitespace-nowrap">{formatDateTime(r.created_at)}</TableCell>
+                  <TableCell className="font-medium">{r.nombre_respondiente || '—'}</TableCell>
+                  <TableCell className="text-sm">
+                    <button
+                      type="button"
+                      className="hover:underline"
+                      onClick={() => {
+                        if (r.email_respondiente) navigator.clipboard?.writeText(r.email_respondiente);
+                      }}
+                      title="Click para copiar"
+                    >
+                      {r.email_respondiente || '—'}
+                    </button>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    <div className="flex flex-col items-end gap-1">
+                      <span className="font-bold">{overall}/100</span>
+                      <div className="h-1.5 w-20 bg-muted rounded-full overflow-hidden">
+                        <div className="h-full rounded-full" style={{ width: `${overall}%`, backgroundColor: color }} />
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    {r.nivel ? (
+                      <span
+                        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold text-white whitespace-nowrap"
+                        style={{ backgroundColor: color }}
+                      >
+                        {r.nivel}
+                      </span>
+                    ) : '—'}
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {baja ? `${baja.codigo} · ${baja.nombre} — ${baja.score}` : '—'}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+      <AppFooter />
     </div>
   );
 }
