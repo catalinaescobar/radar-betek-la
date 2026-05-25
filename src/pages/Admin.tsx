@@ -41,6 +41,33 @@ interface LeadRow {
   created_at: string;
 }
 
+interface CiberRow {
+  id: string;
+  nombre_respondiente: string | null;
+  email_respondiente: string | null;
+  cargo_respondiente: string | null;
+  empresa_nombre: string | null;
+  scores: Record<string, number> | null;
+  nivel: string | null;
+  created_at: string;
+}
+
+const COLORES_NIVEL_CIBER_ADMIN: Record<string, string> = {
+  Expuesto: '#C0392B',
+  Consciente: '#D4700A',
+  Organizado: '#2980B9',
+  Resiliente: '#1A6B4A',
+};
+
+const DIMENSIONES_CIBER_CODIGOS = [
+  { codigo: 'CS', nombre: 'Cultura de Seguridad' },
+  { codigo: 'LG', nombre: 'Liderazgo y Gobernanza' },
+  { codigo: 'GA', nombre: 'Gestión de Accesos' },
+  { codigo: 'RI', nombre: 'Respuesta a Incidentes' },
+  { codigo: 'SA', nombre: 'Seguridad en IA' },
+  { codigo: 'FC', nombre: 'Formación Continua' },
+];
+
 interface EmpresaRow {
   id: string;
   nombre: string;
