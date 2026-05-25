@@ -86,14 +86,15 @@ export function useEmailDomainMatch(): UseEmailDomainMatchReturn {
   }, []);
 
   const linkDiagnostico = useCallback(
-    async (diagId: string, empresaId: string): Promise<boolean> => {
-      const { error } = await supabase
-        .from('diagnosticos_ind')
-        .update({ empresa_id: empresaId } as never)
-        .eq('id', diagId);
-
-      if (!error) setStatus('linked');
-      return !error;
+    async (diagId: string, _empresaId: string): Promise<boolean> => {
+      // RLS no longer allows client-side updates — delegate to edge function
+      // that re-reads the email server-side and links via service_role.
+      const { data, error } = await supabase.functions.invoke('vincular-diagnostico-empresa', {
+        body: { diagnostico_id: diagId },
+      });
+      const ok = !error && !!(data as { linked?: boolean } | null)?.linked;
+      if (ok) setStatus('linked');
+      return ok;
     },
     []
   );
