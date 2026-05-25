@@ -377,6 +377,10 @@ export default function AdminPage() {
         <TabsContent value="leads">
           <LeadsPanel leads={leads} search={leadsSearch} onSearchChange={setLeadsSearch} />
         </TabsContent>
+
+        <TabsContent value="ciber">
+          <CiberPanel rows={ciberRows} search={ciberSearch} onSearchChange={setCiberSearch} />
+        </TabsContent>
         </Tabs>
       </main>
     </div>
