@@ -510,39 +510,40 @@ function ResultadosCiber({
           <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3 text-left">
             Escala de madurez ciber
           </p>
-          <div className="relative">
-            <div className="grid grid-cols-4 gap-1">
-              {(['Expuesto', 'Consciente', 'Organizado', 'Resiliente'] as const).map((n, idx) => {
-                const isCurrent = n === nivel;
-                const color = COLORES_NIVEL_CIBER[n];
-                return (
-                  <div key={n} className="flex flex-col items-center">
-                    <div
-                      className="h-2 w-full rounded-full transition-all"
-                      style={{
-                        backgroundColor: isCurrent ? color : `${color}33`,
-                      }}
-                    />
-                    <div
-                      className={`mt-2 text-[11px] md:text-xs font-bold ${isCurrent ? '' : 'opacity-60'}`}
-                      style={{ color: isCurrent ? color : undefined }}
-                    >
-                      {isCurrent && '▼ '}
-                      {n}
-                    </div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5">
-                      {idx === 0 && '0–30'}
-                      {idx === 1 && '31–55'}
-                      {idx === 2 && '56–75'}
-                      {idx === 3 && '76–100'}
-                    </div>
+          <div className="flex items-center gap-2 flex-wrap justify-center">
+            {(['Expuesto', 'Consciente', 'Organizado', 'Resiliente'] as const).map((n, idx) => {
+              const currentIdx = ['Expuesto', 'Consciente', 'Organizado', 'Resiliente'].indexOf(nivel);
+              const isCurrent = n === nivel;
+              const isPast = idx < currentIdx;
+              const color = COLORES_NIVEL_CIBER[n];
+              const rangos = ['0–30', '31–55', '56–75', '76–100'];
+              let pillStyle: React.CSSProperties = {};
+              let textCls = 'text-muted-foreground';
+              if (isCurrent) {
+                pillStyle = { backgroundColor: color, color: '#fff', borderColor: color };
+                textCls = 'text-white';
+              } else if (isPast) {
+                pillStyle = { backgroundColor: `${color}22`, color, borderColor: `${color}55` };
+                textCls = '';
+              } else {
+                pillStyle = { backgroundColor: 'transparent', borderColor: 'hsl(var(--border))' };
+              }
+              return (
+                <div key={n} className="flex items-center gap-2">
+                  <div
+                    className={`px-3 py-1.5 rounded-full border text-xs font-bold flex flex-col items-center min-w-[88px] ${textCls}`}
+                    style={pillStyle}
+                  >
+                    <span>{n}</span>
+                    <span className="text-[10px] font-medium opacity-80">{rangos[idx]}</span>
                   </div>
-                );
-              })}
-            </div>
+                  {idx < 3 && <span className="text-muted-foreground text-xs">→</span>}
+                </div>
+              );
+            })}
           </div>
-          <p className="text-xs text-muted-foreground mt-4 text-left">
-            Cada nivel representa un avance en cultura, gobernanza y resiliencia ciber. Tu organización puede progresar cerrando las brechas que aparecen abajo.
+          <p className="text-sm text-muted-foreground mt-4 text-left">
+            Tu empresa está en el nivel <strong style={{ color: colorNivel }}>{nivel}</strong>. {DESCRIPCIONES_NIVEL_CIBER[nivel]}
           </p>
         </div>
       </div>
@@ -569,22 +570,37 @@ function ResultadosCiber({
         </div>
       </div>
 
-      <div className="rounded-xl border p-6"
-        style={{ borderColor: `${COLOR_PRIMARIO_CIBER}55`, backgroundColor: `${COLOR_PRIMARIO_CIBER}10` }}>
-        <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: COLOR_PRIMARIO_CIBER }}>
-          Tu prioridad de acción
-        </p>
-        <h3 className="text-lg font-extrabold mb-3">Brechas más relevantes</h3>
-        <ul className="space-y-2">
-          {brechas.map((b) => (
-            <li key={b.codigo} className="flex items-start gap-3 text-sm">
-              <span className="text-xl">{b.icon}</span>
-              <span>
-                <strong>{b.nombre}</strong> · {b.score}/100 — la dimensión con menor consolidación en tu organización.
-              </span>
-            </li>
-          ))}
-        </ul>
+      <div className="space-y-4">
+        <div>
+          <h3 className="text-xl font-extrabold mb-1">Plan de acción prioritario</h3>
+          <p className="text-sm text-muted-foreground">
+            Basado en tu nivel <strong className="text-foreground">{nivel}</strong> y tus dos áreas con mayor oportunidad de mejora:
+          </p>
+        </div>
+        {brechas.map((b) => {
+          const recs = RECOMENDACIONES_CIBER[b.codigo]?.[nivel] ?? [];
+          return (
+            <div key={b.codigo} className="rounded-xl border border-border bg-card overflow-hidden">
+              <div
+                className="flex items-center justify-between px-5 py-3 text-white"
+                style={{ backgroundColor: COLOR_PRIMARIO_CIBER }}
+              >
+                <span className="font-bold flex items-center gap-2">
+                  <span>{b.icon}</span> {b.nombre}
+                </span>
+                <span className="text-sm font-extrabold">{b.score}/100</span>
+              </div>
+              <ul className="p-5 space-y-3">
+                {recs.map((rec, i) => (
+                  <li key={i} className="flex gap-3 text-sm leading-relaxed">
+                    <span style={{ color: COLOR_PRIMARIO_CIBER }} className="font-bold mt-0.5">•</span>
+                    <span>{rec}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
       </div>
 
       <div className="rounded-xl border border-border bg-card p-6 md:p-8 text-center">
