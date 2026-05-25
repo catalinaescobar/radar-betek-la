@@ -67,9 +67,11 @@ Deno.serve(async (req) => {
   const respuestas = body.respuestas
   const scores = body.scores
   const nivel = typeof body.nivel === 'string' ? body.nivel.trim() : ''
-  const emailPayload = body.emailPayload
+  // SECURITY: only accept templateData (presentation values). templateName and
+  // recipientEmail are forced server-side from validated contacto.correo.
+  const templateData = isRecord(body.templateData) ? body.templateData : null
 
-  if (!isRecord(contacto) || !isRecord(respuestas) || !isRecord(scores) || !isRecord(emailPayload)) {
+  if (!isRecord(contacto) || !isRecord(respuestas) || !isRecord(scores) || !templateData) {
     return new Response(JSON.stringify({ error: 'Missing required fields' }), {
       status: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -161,8 +163,10 @@ Deno.serve(async (req) => {
   }
 
   const payload = {
-    ...emailPayload,
+    templateName: 'diagnostico-org-resultados',
+    recipientEmail: correo,
     idempotencyKey: `diag-org-${diagnostico.id}`,
+    templateData,
   }
 
   const emailSecret = Deno.env.get('EMAIL_FUNCTION_SECRET')

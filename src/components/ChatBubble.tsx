@@ -128,11 +128,20 @@ export function ChatBubble() {
     }
   };
 
+  const escapeAttr = (value: string): string =>
+    value
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#x27;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
   const renderContent = (text: string) => {
     const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const withLinks = escaped.replace(
       /(https?:\/\/[^\s)]+)/g,
-      '<a href="$1" target="_blank" rel="noopener noreferrer" class="underline" style="color:#F9B32A">$1</a>',
+      (_m, url: string) =>
+        `<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer" class="underline" style="color:#F9B32A">${escapeAttr(url)}</a>`,
     );
     const withBold = withLinks.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     return withBold.replace(/\n/g, '<br/>');

@@ -466,7 +466,7 @@ export default function DiagnosticoPage() {
           respuestas,
           scores: { ...scores.dimensiones, overall: scores.overall },
           nivel: scores.nivel,
-          emailPayload,
+          templateData: emailPayload.templateData,
         },
       });
       if (submitError) throw submitError;
