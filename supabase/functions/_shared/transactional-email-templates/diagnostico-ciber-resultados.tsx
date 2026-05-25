@@ -21,12 +21,20 @@ interface DimensionCiber {
   score: number
 }
 
+interface RecomendacionCiber {
+  codigo: string
+  nombre: string
+  score: number
+  items: string[]
+}
+
 interface DiagnosticoCiberProps {
   nombre?: string
   scoreGeneral?: number
   nivel?: string
   nivelFrase?: string
   dimensiones?: DimensionCiber[]
+  recomendaciones?: RecomendacionCiber[]
   diagId?: string
   resultadosUrl?: string
 }
@@ -48,6 +56,7 @@ const DiagnosticoCiberEmail = ({
   dimensiones = [],
   diagId,
   resultadosUrl,
+  recomendaciones = [],
 }: DiagnosticoCiberProps) => {
   const primerNombre = (nombre || 'Colaborador').trim().split(/\s+/)[0]
   const nivelColor = NIVEL_COLORS[nivel] ?? CIBER_COLOR
@@ -101,6 +110,26 @@ const DiagnosticoCiberEmail = ({
             )
           })}
 
+          {recomendaciones.length > 0 ? (
+            <>
+              <Hr style={hr} />
+              <Heading as="h2" style={h2}>Tu plan de acción prioritario</Heading>
+              <Text style={text}>
+                Basado en tu nivel <strong>{nivel}</strong> y tus dimensiones con mayor oportunidad:
+              </Text>
+              {recomendaciones.map((rec) => (
+                <Section key={rec.codigo} style={recBlock}>
+                  <Text style={recHeader}>
+                    📌 {rec.nombre} <span style={recScore}>— {rec.score}/100</span>
+                  </Text>
+                  {rec.items.map((item, i) => (
+                    <Text key={i} style={recItem}>• {item}</Text>
+                  ))}
+                </Section>
+              ))}
+            </>
+          ) : null}
+
           <Hr style={hr} />
 
           <Text style={footer}>
@@ -131,6 +160,18 @@ export const template = {
       { codigo: 'FC', nombre: 'Formación Continua', score: 65 },
     ],
     diagId: '00000000-0000-0000-0000-000000000000',
+    recomendaciones: [
+      { codigo: 'SA', nombre: 'Seguridad en IA', score: 30, items: [
+        'Hacer esta semana un inventario de qué herramientas de IA usa el equipo.',
+        'Comunicar qué información NO debe compartirse con herramientas de IA.',
+        'Incluir el uso responsable de IA en la próxima reunión de equipo.',
+      ] },
+      { codigo: 'RI', nombre: 'Respuesta a Incidentes', score: 45, items: [
+        'Realizar un ejercicio tabletop de 2 horas con el equipo directivo.',
+        'Documentar y probar el proceso de recuperación de backups.',
+        'Crear un árbol de comunicación de crisis.',
+      ] },
+    ],
   },
 } satisfies TemplateEntry
 
@@ -175,3 +216,7 @@ const button = {
 }
 const hr = { borderColor: '#E5E7EB', margin: '32px 0' }
 const footer = { fontSize: '12px', color: '#9CA3AF', margin: '32px 0 0', lineHeight: '1.5' }
+const recBlock = { padding: '14px 16px', backgroundColor: '#F9FAFB', borderRadius: '8px', borderLeft: `3px solid ${CIBER_COLOR}`, margin: '0 0 12px' }
+const recHeader = { fontSize: '14px', color: '#0B0B0F', fontWeight: 700 as const, margin: '0 0 8px' }
+const recScore = { color: CIBER_COLOR, fontWeight: 700 as const }
+const recItem = { fontSize: '13px', color: '#4B5563', lineHeight: '1.6', margin: '0 0 6px', paddingLeft: '4px' }
