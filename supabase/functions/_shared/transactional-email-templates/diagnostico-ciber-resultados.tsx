@@ -160,6 +160,18 @@ export const template = {
       { codigo: 'FC', nombre: 'Formación Continua', score: 65 },
     ],
     diagId: '00000000-0000-0000-0000-000000000000',
+    recomendaciones: [
+      { codigo: 'SA', nombre: 'Seguridad en IA', score: 30, items: [
+        'Hacer esta semana un inventario de qué herramientas de IA usa el equipo.',
+        'Comunicar qué información NO debe compartirse con herramientas de IA.',
+        'Incluir el uso responsable de IA en la próxima reunión de equipo.',
+      ] },
+      { codigo: 'RI', nombre: 'Respuesta a Incidentes', score: 45, items: [
+        'Realizar un ejercicio tabletop de 2 horas con el equipo directivo.',
+        'Documentar y probar el proceso de recuperación de backups.',
+        'Crear un árbol de comunicación de crisis.',
+      ] },
+    ],
   },
 } satisfies TemplateEntry
 
