@@ -21,12 +21,20 @@ interface DimensionCiber {
   score: number
 }
 
+interface RecomendacionCiber {
+  codigo: string
+  nombre: string
+  score: number
+  items: string[]
+}
+
 interface DiagnosticoCiberProps {
   nombre?: string
   scoreGeneral?: number
   nivel?: string
   nivelFrase?: string
   dimensiones?: DimensionCiber[]
+  recomendaciones?: RecomendacionCiber[]
   diagId?: string
   resultadosUrl?: string
 }
