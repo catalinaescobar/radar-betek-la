@@ -216,3 +216,7 @@ const button = {
 }
 const hr = { borderColor: '#E5E7EB', margin: '32px 0' }
 const footer = { fontSize: '12px', color: '#9CA3AF', margin: '32px 0 0', lineHeight: '1.5' }
+const recBlock = { padding: '14px 16px', backgroundColor: '#F9FAFB', borderRadius: '8px', borderLeft: `3px solid ${CIBER_COLOR}`, margin: '0 0 12px' }
+const recHeader = { fontSize: '14px', color: '#0B0B0F', fontWeight: 700 as const, margin: '0 0 8px' }
+const recScore = { color: CIBER_COLOR, fontWeight: 700 as const }
+const recItem = { fontSize: '13px', color: '#4B5563', lineHeight: '1.6', margin: '0 0 6px', paddingLeft: '4px' }
