@@ -50,7 +50,12 @@ export function MainNav({ active, planesHref = '#planes' }: MainNavProps) {
           <div className="my-1 h-px bg-border/70" />
           <DropdownMenuItem asChild>
             <a href="/diagnostico-ciber" className="flex flex-col items-start gap-0.5 py-2 cursor-pointer">
-              <span className="text-sm font-medium text-foreground">🔒 Diagnóstico organizacional Ciber</span>
+              <span className="text-sm font-medium text-foreground flex items-center gap-2">
+                Diagnóstico organizacional Ciber
+                <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#F9B32A]/20 text-[#F9B32A] font-bold">
+                  Nuevo
+                </span>
+              </span>
               <span className="text-xs text-muted-foreground">
                 Para líderes · 24 preguntas · ~10 min
               </span>
