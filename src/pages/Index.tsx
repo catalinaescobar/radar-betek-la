@@ -302,8 +302,40 @@ export default function Index() {
               </div>
             ))}
           </div>
+
+          <div className="text-center mt-10">
+            <button
+              onClick={() => setVideoOpen(true)}
+              className="inline-flex items-center gap-2 bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary rounded-full px-6 py-2.5 text-sm font-medium transition-colors"
+            >
+              ▶ Ver cómo funciona en 2 minutos
+            </button>
+          </div>
+
+          <div className="max-w-xl mx-auto mt-12 space-y-3">
+            <h3 className="font-heading text-xl font-extrabold text-foreground text-center mb-6">
+              Preguntas frecuentes
+            </h3>
+            {FAQ_ITEMS.map((faq, i) => (
+              <div key={i} className="rounded-lg border border-border bg-background">
+                <button
+                  className="w-full text-left px-5 py-4 flex items-center justify-between"
+                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                >
+                  <span className="text-sm font-medium text-foreground pr-4">{faq.q}</span>
+                  <span className="text-muted-foreground shrink-0">{openFaq === i ? '−' : '+'}</span>
+                </button>
+                {openFaq === i && (
+                  <div className="px-5 pb-4">
+                    <p className="text-sm text-muted-foreground leading-relaxed">{faq.a}</p>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
+
 
       {/* S4 — Valor por perfil */}
       <section className="px-6 py-16 md:py-20 bg-card">
