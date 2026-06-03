@@ -453,32 +453,7 @@ export default function Index() {
       </section>
 
 
-      {/* S6 — FAQ */}
-      <section className="px-6 py-16 md:py-20 bg-card">
-        <div className="max-w-2xl mx-auto">
-          <h2 className="font-heading text-2xl font-extrabold text-foreground text-center mb-8">
-            Preguntas frecuentes
-          </h2>
-          <div className="space-y-3">
-            {FAQ_ITEMS.map((faq, i) => (
-              <div key={i} className="rounded-lg border border-border bg-background">
-                <button
-                  className="w-full text-left px-5 py-4 flex items-center justify-between"
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                >
-                  <span className="text-sm font-medium text-foreground pr-4">{faq.q}</span>
-                  <span className="text-muted-foreground shrink-0">{openFaq === i ? '−' : '+'}</span>
-                </button>
-                {openFaq === i && (
-                  <div className="px-5 pb-4">
-                    <p className="text-sm text-muted-foreground leading-relaxed">{faq.a}</p>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+
 
       {/* S7 — CTA final */}
       <section className="px-6 py-16 md:py-20 bg-[hsl(260,97%,17%)] relative overflow-hidden bg-stars">
