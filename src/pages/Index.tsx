@@ -65,9 +65,24 @@ export default function Index() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [userName, setUserName] = useState<string>('');
+  const [videoOpen, setVideoOpen] = useState(false);
 
   const [userEmail, setUserEmail] = useState('');
   const [empresaInfo, setEmpresaInfo] = useState({ nombre: '', planNombre: '', planSlug: '' });
+
+  useEffect(() => {
+    const seen = localStorage.getItem('betek_video_seen');
+    if (!seen) {
+      const t = setTimeout(() => setVideoOpen(true), 1200);
+      return () => clearTimeout(t);
+    }
+  }, []);
+
+  const handleCloseVideo = () => {
+    setVideoOpen(false);
+    localStorage.setItem('betek_video_seen', '1');
+  };
+
 
   useEffect(() => {
     try {
@@ -287,8 +302,40 @@ export default function Index() {
               </div>
             ))}
           </div>
+
+          <div className="text-center mt-10">
+            <button
+              onClick={() => setVideoOpen(true)}
+              className="inline-flex items-center gap-2 bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary rounded-full px-6 py-2.5 text-sm font-medium transition-colors"
+            >
+              ▶ Ver cómo funciona en 2 minutos
+            </button>
+          </div>
+
+          <div className="max-w-xl mx-auto mt-12 space-y-3">
+            <h3 className="font-heading text-xl font-extrabold text-foreground text-center mb-6">
+              Preguntas frecuentes
+            </h3>
+            {FAQ_ITEMS.map((faq, i) => (
+              <div key={i} className="rounded-lg border border-border bg-background">
+                <button
+                  className="w-full text-left px-5 py-4 flex items-center justify-between"
+                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                >
+                  <span className="text-sm font-medium text-foreground pr-4">{faq.q}</span>
+                  <span className="text-muted-foreground shrink-0">{openFaq === i ? '−' : '+'}</span>
+                </button>
+                {openFaq === i && (
+                  <div className="px-5 pb-4">
+                    <p className="text-sm text-muted-foreground leading-relaxed">{faq.a}</p>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
+
 
       {/* S4 — Valor por perfil */}
       <section className="px-6 py-16 md:py-20 bg-card">
@@ -406,32 +453,7 @@ export default function Index() {
       </section>
 
 
-      {/* S6 — FAQ */}
-      <section className="px-6 py-16 md:py-20 bg-card">
-        <div className="max-w-2xl mx-auto">
-          <h2 className="font-heading text-2xl font-extrabold text-foreground text-center mb-8">
-            Preguntas frecuentes
-          </h2>
-          <div className="space-y-3">
-            {FAQ_ITEMS.map((faq, i) => (
-              <div key={i} className="rounded-lg border border-border bg-background">
-                <button
-                  className="w-full text-left px-5 py-4 flex items-center justify-between"
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                >
-                  <span className="text-sm font-medium text-foreground pr-4">{faq.q}</span>
-                  <span className="text-muted-foreground shrink-0">{openFaq === i ? '−' : '+'}</span>
-                </button>
-                {openFaq === i && (
-                  <div className="px-5 pb-4">
-                    <p className="text-sm text-muted-foreground leading-relaxed">{faq.a}</p>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+
 
       {/* S7 — CTA final */}
       <section className="px-6 py-16 md:py-20 bg-[hsl(260,97%,17%)] relative overflow-hidden bg-stars">
@@ -461,6 +483,39 @@ export default function Index() {
       </section>
 
       <AppFooter />
+
+      {videoOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4"
+          onClick={handleCloseVideo}
+        >
+          <div
+            className="relative w-full max-w-3xl bg-background rounded-xl overflow-hidden shadow-2xl"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3 border-b border-border">
+              <span className="text-sm font-medium text-foreground">¿Cómo funciona BeTek Radar IA?</span>
+              <button
+                onClick={handleCloseVideo}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Cerrar video"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="aspect-video w-full">
+              <iframe
+                src="https://www.youtube.com/embed/tp7UyIG-7lc?autoplay=1"
+                title="Cómo funciona BeTek Radar IA"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+
