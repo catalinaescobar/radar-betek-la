@@ -65,9 +65,24 @@ export default function Index() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [userName, setUserName] = useState<string>('');
+  const [videoOpen, setVideoOpen] = useState(false);
 
   const [userEmail, setUserEmail] = useState('');
   const [empresaInfo, setEmpresaInfo] = useState({ nombre: '', planNombre: '', planSlug: '' });
+
+  useEffect(() => {
+    const seen = localStorage.getItem('betek_video_seen');
+    if (!seen) {
+      const t = setTimeout(() => setVideoOpen(true), 1200);
+      return () => clearTimeout(t);
+    }
+  }, []);
+
+  const handleCloseVideo = () => {
+    setVideoOpen(false);
+    localStorage.setItem('betek_video_seen', '1');
+  };
+
 
   useEffect(() => {
     try {
