@@ -483,6 +483,39 @@ export default function Index() {
       </section>
 
       <AppFooter />
+
+      {videoOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4"
+          onClick={handleCloseVideo}
+        >
+          <div
+            className="relative w-full max-w-3xl bg-background rounded-xl overflow-hidden shadow-2xl"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3 border-b border-border">
+              <span className="text-sm font-medium text-foreground">¿Cómo funciona BeTek Radar IA?</span>
+              <button
+                onClick={handleCloseVideo}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Cerrar video"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="aspect-video w-full">
+              <iframe
+                src="https://www.youtube.com/embed/tp7UyIG-7lc?autoplay=1"
+                title="Cómo funciona BeTek Radar IA"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+
