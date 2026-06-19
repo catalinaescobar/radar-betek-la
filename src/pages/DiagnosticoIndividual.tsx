@@ -708,7 +708,7 @@ export default function DiagnosticoIndividualPage() {
       const { data: { session } } = await supabase.auth.getSession();
       if (cancelled || !session?.user) return;
       setIsAuthenticated(true);
-      setGateUnlocked(true);
+      // (gate is always unlocked — captured before questionnaire)
       const { data: perfil } = await supabase
         .from('perfiles')
         .select('nombre, area')
