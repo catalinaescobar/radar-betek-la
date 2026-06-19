@@ -1184,6 +1184,81 @@ export default function DiagnosticoIndividualPage() {
     );
   }
 
+  // ═══════════════ PHASE: GATE (capturar email al inicio, flujo público) ═══════════════
+  if (phase === 'gate') {
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gateEmail.trim());
+
+    const handleGateSubmit = async () => {
+      if (!emailValid) return;
+      const emailClean = gateEmail.trim().toLowerCase();
+      setSaving(true);
+      try {
+        const { data, error } = await supabase.functions.invoke('lead-individual-upsert', {
+          body: { email: emailClean },
+        });
+        if (!error && (data as { id?: string } | null)?.id) {
+          const newId = (data as { id: string }).id;
+          leadIndIdRef.current = newId;
+          try { localStorage.setItem('radar_lead_individual_id', newId); } catch { /* ignore */ }
+        }
+      } catch (err) {
+        console.warn('lead-individual-upsert (insert) failed:', err);
+      }
+      try { localStorage.setItem('radar_email_capturado_email', emailClean); } catch { /* ignore */ }
+      if (!emailCapturedRef.current) {
+        emailCapturedRef.current = true;
+        trackGA('email_capturado', { tipo_diagnostico: 'individual', paso_donde_se_pidio: 0 });
+      }
+      setIdentityData(d => ({ ...d, email: emailClean }));
+      setSaving(false);
+      setPhase('perfil');
+    };
+
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <DiagHeader leftSlot={<button onClick={() => setPhase('intro')} className="text-muted-foreground hover:text-foreground transition-colors text-xs hidden sm:inline">← Atrás</button>} />
+        <main className="flex-1 flex items-center justify-center px-6 py-12">
+          <div className="max-w-md w-full">
+            <div className="rounded-2xl border border-border bg-card p-8 text-center">
+              <span className="text-4xl mb-4 block">🧠</span>
+              <h1 className="font-heading text-2xl font-extrabold text-foreground mb-3">
+                Diagnóstico Individual de IA
+              </h1>
+              <p className="text-muted-foreground text-sm mb-6 leading-relaxed">
+                Descubre tu nivel de competencias en inteligencia artificial.
+              </p>
+              <div className="space-y-3 text-left">
+                <div>
+                  <label className="text-sm text-muted-foreground mb-1 block">Tu correo electrónico</label>
+                  <Input
+                    type="email"
+                    value={gateEmail}
+                    onChange={(e) => setGateEmail(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && emailValid) handleGateSubmit(); }}
+                    placeholder="tu@correo.com"
+                    autoFocus
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Ingresa tu correo para recibir tu resultado al finalizar.
+                </p>
+                <Button
+                  className="w-full"
+                  size="lg"
+                  disabled={!emailValid || saving}
+                  onClick={handleGateSubmit}
+                  style={{ backgroundColor: '#6C46EB' }}
+                >
+                  {saving ? 'Guardando...' : 'Comenzar diagnóstico_'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   // ═══════════════ PHASE: IDENTITY (shared link only) ═══════════════
   if (phase === 'identity') {
     const handleIdentitySubmit = async () => {
