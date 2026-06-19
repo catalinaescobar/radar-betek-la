@@ -1,0 +1,1 @@
+ALTER TABLE public.leads_individuales ALTER COLUMN nombre DROP NOT NULL;
