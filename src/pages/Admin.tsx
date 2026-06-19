@@ -416,12 +416,13 @@ export default function AdminPage() {
                 <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('diagnosticos_ciber_org_count')}>
                   Diag. org Ciber<InfoTip text="Número de diagnósticos organizacionales de ciberseguridad completados para esta empresa" /><SortIcon k="diagnosticos_ciber_org_count" />
                 </TableHead>
+                <TableHead className="text-right">Reporte</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={10} className="text-center py-12 text-muted-foreground text-sm">
+                  <TableCell colSpan={11} className="text-center py-12 text-muted-foreground text-sm">
                     {rows.length === 0 ? 'Aún no hay empresas registradas.' : 'No hay empresas que coincidan con los filtros.'}
                   </TableCell>
                 </TableRow>
@@ -457,6 +458,20 @@ export default function AdminPage() {
                   <TableCell className="text-right tabular-nums">{r.diagnosticos_ind_count}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.diagnosticos_org_count}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.diagnosticos_ciber_org_count}</TableCell>
+                  <TableCell className="text-right">
+                    {r.diagnosticos_org_count > 0 ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => abrirReporteEmpresa(r)}
+                        disabled={loadingReporte === r.id}
+                      >
+                        <FileDown className="h-3.5 w-3.5" />
+                        {loadingReporte === r.id ? 'Cargando…' : 'Ver reporte'}
+                      </Button>
+                    ) : null}
+                  </TableCell>
                 </TableRow>
               );})}
             </TableBody>
@@ -469,10 +484,23 @@ export default function AdminPage() {
         </TabsContent>
 
         <TabsContent value="ciber">
-          <CiberPanel rows={ciberRows} search={ciberSearch} onSearchChange={setCiberSearch} />
+          <CiberPanel rows={ciberRows} search={ciberSearch} onSearchChange={setCiberSearch} onVerReporte={abrirReporteCiber} />
         </TabsContent>
         </Tabs>
       </main>
+
+      <ReporteModal
+        open={reporte.open}
+        onClose={cerrarReporte}
+        tipo={reporte.tipo}
+        empresa={reporte.empresa}
+        respondiente={reporte.respondiente}
+        fecha={reporte.fecha}
+        scoreTotal={reporte.scoreTotal}
+        nivel={reporte.nivel}
+        scores={reporte.scores}
+        dimensiones={reporte.dimensiones}
+      />
     </div>
   );
 }
