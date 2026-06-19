@@ -590,7 +590,7 @@ function ProfileQuestion({
 
 // ═══════════════ MAIN PAGE ═══════════════
 
-type Phase = 'intro' | 'identity' | 'perfil' | 'preguntas' | 'resultado';
+type Phase = 'intro' | 'gate' | 'identity' | 'perfil' | 'preguntas' | 'resultado';
 
 export default function DiagnosticoIndividualPage() {
   const [searchParams] = useSearchParams();
