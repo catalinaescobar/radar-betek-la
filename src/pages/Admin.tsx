@@ -677,12 +677,13 @@ function CiberPanel({
               <TableHead className="text-right">Score</TableHead>
               <TableHead>Nivel</TableHead>
               <TableHead>Dimensión más baja</TableHead>
+              <TableHead className="text-right">Reporte</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-12 text-muted-foreground text-sm">
+                <TableCell colSpan={7} className="text-center py-12 text-muted-foreground text-sm">
                   {rows.length === 0 ? 'Aún no hay diagnósticos Ciber.' : 'No hay diagnósticos que coincidan con la búsqueda.'}
                 </TableCell>
               </TableRow>
