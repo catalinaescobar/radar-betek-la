@@ -24,7 +24,7 @@ import {
 } from '@/data/diagnostico-individual';
 import type { PreguntaPerfil } from '@/data/diagnostico-individual';
 import { supabase } from '@/integrations/supabase/client';
-import { extraerDominio } from '@/lib/dominio-utils';
+
 import { getPlan } from '@/data/planes';
 import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { useToast } from '@/hooks/use-toast';
@@ -989,35 +989,12 @@ export default function DiagnosticoIndividualPage() {
         } catch (err) {
           console.warn('lead-individual-upsert (update) failed:', err);
         }
-        // 2) Auto-register empresa by domain (creates diagId so the email links to the report)
-        try {
-          const dominio = extraerDominio(capturedEmail);
-          const scoresPayload = { ...scoresCalc.dimensiones, overall: scoresCalc.overall };
-          const { data } = await supabase.functions.invoke('auto-registrar-empresa', {
-            body: {
-              dominio,
-              scores: scoresPayload,
-              email: capturedEmail,
-              nombre: identityData.nombre?.trim() || null,
-              completadoEn: new Date().toISOString(),
-            },
-          });
-          const newId = (data as { diagId?: string } | null)?.diagId ?? null;
-          if (newId) setDiagId(newId);
-          // 3) Send results email
-          sendResultadosEmail(finalResp, {
-            nombre: identityData.nombre?.trim() || '',
-            email: capturedEmail,
-            area: identityData.area?.trim() || '',
-          }, newId);
-        } catch (err) {
-          console.warn('auto-registrar-empresa (anon) failed:', err);
-          sendResultadosEmail(finalResp, {
-            nombre: identityData.nombre?.trim() || '',
-            email: capturedEmail,
-            area: identityData.area?.trim() || '',
-          });
-        }
+        // 2) Gate users are leads — do NOT auto-register empresa. Just send results email.
+        sendResultadosEmail(finalResp, {
+          nombre: identityData.nombre?.trim() || '',
+          email: capturedEmail,
+          area: identityData.area?.trim() || '',
+        });
       }
     }
     setSaving(false);
