@@ -123,3 +123,32 @@
       radial-gradient(1px 1px at 15% 45%, hsl(0 0% 100% / 0.05) 1px, transparent 0);
   }
 }
+
+/* ===== Reporte print styles ===== */
+@media print {
+  body * { visibility: hidden !important; }
+  .reporte-print-container, .reporte-print-container * { visibility: visible !important; }
+  .reporte-modal-backdrop {
+    position: absolute !important;
+    inset: 0 !important;
+    background: white !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+  .reporte-modal-content {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+  .reporte-modal-close-btn,
+  .reporte-print-btn { display: none !important; }
+  .reporte-scores-dimension,
+  .reporte-radar-chart { page-break-inside: avoid; break-inside: avoid; }
+}

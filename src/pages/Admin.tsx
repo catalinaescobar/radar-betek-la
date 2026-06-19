@@ -8,8 +8,40 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { ArrowUpDown, ArrowUp, ArrowDown, Info } from 'lucide-react';
+import { ArrowUpDown, ArrowUp, ArrowDown, Info, FileDown } from 'lucide-react';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
+import { ReporteModal } from '@/components/ReporteModal';
+import { DIMENSIONES } from '@/data/diagnostico-preguntas';
+import { toast } from '@/hooks/use-toast';
+
+const DIMENSIONES_IA_CODIGOS = Object.entries(DIMENSIONES).map(([codigo, d]) => ({
+  codigo,
+  nombre: d.nombre,
+}));
+
+interface ReporteState {
+  open: boolean;
+  tipo: 'ia' | 'ciber';
+  empresa: string;
+  respondiente: string;
+  fecha: string;
+  scoreTotal: number;
+  nivel: string;
+  scores: Record<string, number>;
+  dimensiones: Array<{ codigo: string; nombre: string }>;
+}
+
+const REPORTE_INICIAL: ReporteState = {
+  open: false,
+  tipo: 'ia',
+  empresa: '',
+  respondiente: '',
+  fecha: '',
+  scoreTotal: 0,
+  nivel: '',
+  scores: {},
+  dimensiones: [],
+};
 
 function InfoTip({ text }: { text: string }) {
   return (
@@ -122,6 +154,64 @@ export default function AdminPage() {
   const [leadsSearch, setLeadsSearch] = useState('');
   const [ciberRows, setCiberRows] = useState<CiberRow[]>([]);
   const [ciberSearch, setCiberSearch] = useState('');
+  const [reporte, setReporte] = useState<ReporteState>(REPORTE_INICIAL);
+  const [loadingReporte, setLoadingReporte] = useState<string | null>(null);
+
+  const cerrarReporte = () => setReporte((r) => ({ ...r, open: false }));
+
+  const abrirReporteEmpresa = async (empresa: EmpresaRow) => {
+    setLoadingReporte(empresa.id);
+    try {
+      const { data, error } = await supabase
+        .from('diagnosticos_org')
+        .select('scores, nivel, created_at, nombre_respondiente, nombre_empresa')
+        .eq('empresa_id', empresa.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        toast({ title: 'Sin diagnóstico', description: 'No se encontró un diagnóstico para esta empresa.' });
+        return;
+      }
+      const scores = (data.scores ?? {}) as Record<string, number>;
+      const total = Number(scores.overall ?? scores.total ?? 0);
+      setReporte({
+        open: true,
+        tipo: 'ia',
+        empresa: data.nombre_empresa || empresa.nombre,
+        respondiente: data.nombre_respondiente || empresa.registrado_por_nombre || '—',
+        fecha: formatDate(data.created_at),
+        scoreTotal: Math.round(total),
+        nivel: data.nivel || '',
+        scores,
+        dimensiones: DIMENSIONES_IA_CODIGOS,
+      });
+    } catch (e) {
+      toast({
+        title: 'Error al cargar el reporte',
+        description: e instanceof Error ? e.message : 'Inténtalo de nuevo.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoadingReporte(null);
+    }
+  };
+
+  const abrirReporteCiber = (row: CiberRow) => {
+    const scores = (row.scores ?? {}) as Record<string, number>;
+    setReporte({
+      open: true,
+      tipo: 'ciber',
+      empresa: row.empresa_nombre || '—',
+      respondiente: row.nombre_respondiente || '—',
+      fecha: formatDateTime(row.created_at),
+      scoreTotal: Math.round(Number(scores.overall ?? 0)),
+      nivel: row.nivel || '',
+      scores,
+      dimensiones: DIMENSIONES_CIBER_CODIGOS,
+    });
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -326,12 +416,13 @@ export default function AdminPage() {
                 <TableHead className="cursor-pointer select-none text-right" onClick={() => toggleSort('diagnosticos_ciber_org_count')}>
                   Diag. org Ciber<InfoTip text="Número de diagnósticos organizacionales de ciberseguridad completados para esta empresa" /><SortIcon k="diagnosticos_ciber_org_count" />
                 </TableHead>
+                <TableHead className="text-right">Reporte</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={10} className="text-center py-12 text-muted-foreground text-sm">
+                  <TableCell colSpan={11} className="text-center py-12 text-muted-foreground text-sm">
                     {rows.length === 0 ? 'Aún no hay empresas registradas.' : 'No hay empresas que coincidan con los filtros.'}
                   </TableCell>
                 </TableRow>
@@ -367,6 +458,20 @@ export default function AdminPage() {
                   <TableCell className="text-right tabular-nums">{r.diagnosticos_ind_count}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.diagnosticos_org_count}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.diagnosticos_ciber_org_count}</TableCell>
+                  <TableCell className="text-right">
+                    {r.diagnosticos_org_count > 0 ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => abrirReporteEmpresa(r)}
+                        disabled={loadingReporte === r.id}
+                      >
+                        <FileDown className="h-3.5 w-3.5" />
+                        {loadingReporte === r.id ? 'Cargando…' : 'Ver reporte'}
+                      </Button>
+                    ) : null}
+                  </TableCell>
                 </TableRow>
               );})}
             </TableBody>
@@ -379,10 +484,23 @@ export default function AdminPage() {
         </TabsContent>
 
         <TabsContent value="ciber">
-          <CiberPanel rows={ciberRows} search={ciberSearch} onSearchChange={setCiberSearch} />
+          <CiberPanel rows={ciberRows} search={ciberSearch} onSearchChange={setCiberSearch} onVerReporte={abrirReporteCiber} />
         </TabsContent>
         </Tabs>
       </main>
+
+      <ReporteModal
+        open={reporte.open}
+        onClose={cerrarReporte}
+        tipo={reporte.tipo}
+        empresa={reporte.empresa}
+        respondiente={reporte.respondiente}
+        fecha={reporte.fecha}
+        scoreTotal={reporte.scoreTotal}
+        nivel={reporte.nivel}
+        scores={reporte.scores}
+        dimensiones={reporte.dimensiones}
+      />
     </div>
   );
 }
@@ -469,10 +587,12 @@ function CiberPanel({
   rows,
   search,
   onSearchChange,
+  onVerReporte,
 }: {
   rows: CiberRow[];
   search: string;
   onSearchChange: (v: string) => void;
+  onVerReporte: (row: CiberRow) => void;
 }) {
   const q = search.trim().toLowerCase();
   const filtered = q
@@ -557,12 +677,13 @@ function CiberPanel({
               <TableHead className="text-right">Score</TableHead>
               <TableHead>Nivel</TableHead>
               <TableHead>Dimensión más baja</TableHead>
+              <TableHead className="text-right">Reporte</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-12 text-muted-foreground text-sm">
+                <TableCell colSpan={7} className="text-center py-12 text-muted-foreground text-sm">
                   {rows.length === 0 ? 'Aún no hay diagnósticos Ciber.' : 'No hay diagnósticos que coincidan con la búsqueda.'}
                 </TableCell>
               </TableRow>
@@ -606,6 +727,14 @@ function CiberPanel({
                   </TableCell>
                   <TableCell className="text-sm">
                     {baja ? `${baja.codigo} · ${baja.nombre} — ${baja.score}` : '—'}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {r.scores ? (
+                      <Button type="button" size="sm" variant="outline" onClick={() => onVerReporte(r)}>
+                        <FileDown className="h-3.5 w-3.5" />
+                        Ver reporte
+                      </Button>
+                    ) : null}
                   </TableCell>
                 </TableRow>
               );
