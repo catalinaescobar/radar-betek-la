@@ -968,6 +968,57 @@ export default function DiagnosticoIndividualPage() {
     } else if (isAuthenticated && identityData.email) {
       // Authenticated user without token: auto-send results email like token flow
       sendResultadosEmail(finalResp, identityData);
+    } else {
+      // Anonymous public flow: email was captured at the start ('gate' phase).
+      const capturedEmail =
+        identityData.email?.trim() ||
+        (() => { try { return localStorage.getItem('radar_email_capturado_email') || ''; } catch { return ''; } })();
+      if (capturedEmail) {
+        const scoresCalc = calcularScoresInd(finalResp);
+        const nivelCalc = getNivelInd(scoresCalc.overall);
+        // 1) Update lead_individual with score/nivel (best-effort)
+        try {
+          await supabase.functions.invoke('lead-individual-upsert', {
+            body: {
+              id: leadIndIdRef.current,
+              email: capturedEmail,
+              score: scoresCalc.overall,
+              nivel: nivelCalc.nivel,
+            },
+          });
+        } catch (err) {
+          console.warn('lead-individual-upsert (update) failed:', err);
+        }
+        // 2) Auto-register empresa by domain (creates diagId so the email links to the report)
+        try {
+          const dominio = extraerDominio(capturedEmail);
+          const scoresPayload = { ...scoresCalc.dimensiones, overall: scoresCalc.overall };
+          const { data } = await supabase.functions.invoke('auto-registrar-empresa', {
+            body: {
+              dominio,
+              scores: scoresPayload,
+              email: capturedEmail,
+              nombre: identityData.nombre?.trim() || null,
+              completadoEn: new Date().toISOString(),
+            },
+          });
+          const newId = (data as { diagId?: string } | null)?.diagId ?? null;
+          if (newId) setDiagId(newId);
+          // 3) Send results email
+          sendResultadosEmail(finalResp, {
+            nombre: identityData.nombre?.trim() || '',
+            email: capturedEmail,
+            area: identityData.area?.trim() || '',
+          }, newId);
+        } catch (err) {
+          console.warn('auto-registrar-empresa (anon) failed:', err);
+          sendResultadosEmail(finalResp, {
+            nombre: identityData.nombre?.trim() || '',
+            email: capturedEmail,
+            area: identityData.area?.trim() || '',
+          });
+        }
+      }
     }
     setSaving(false);
     setPhase('resultado');
