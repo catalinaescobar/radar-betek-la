@@ -154,8 +154,64 @@ export default function AdminPage() {
   const [leadsSearch, setLeadsSearch] = useState('');
   const [ciberRows, setCiberRows] = useState<CiberRow[]>([]);
   const [ciberSearch, setCiberSearch] = useState('');
+  const [reporte, setReporte] = useState<ReporteState>(REPORTE_INICIAL);
+  const [loadingReporte, setLoadingReporte] = useState<string | null>(null);
 
-  useEffect(() => {
+  const cerrarReporte = () => setReporte((r) => ({ ...r, open: false }));
+
+  const abrirReporteEmpresa = async (empresa: EmpresaRow) => {
+    setLoadingReporte(empresa.id);
+    try {
+      const { data, error } = await supabase
+        .from('diagnosticos_org')
+        .select('scores, nivel, created_at, nombre_respondiente, nombre_empresa')
+        .eq('empresa_id', empresa.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        toast({ title: 'Sin diagnóstico', description: 'No se encontró un diagnóstico para esta empresa.' });
+        return;
+      }
+      const scores = (data.scores ?? {}) as Record<string, number>;
+      const total = Number(scores.overall ?? scores.total ?? 0);
+      setReporte({
+        open: true,
+        tipo: 'ia',
+        empresa: data.nombre_empresa || empresa.nombre,
+        respondiente: data.nombre_respondiente || empresa.registrado_por_nombre || '—',
+        fecha: formatDate(data.created_at),
+        scoreTotal: Math.round(total),
+        nivel: data.nivel || '',
+        scores,
+        dimensiones: DIMENSIONES_IA_CODIGOS,
+      });
+    } catch (e) {
+      toast({
+        title: 'Error al cargar el reporte',
+        description: e instanceof Error ? e.message : 'Inténtalo de nuevo.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoadingReporte(null);
+    }
+  };
+
+  const abrirReporteCiber = (row: CiberRow) => {
+    const scores = (row.scores ?? {}) as Record<string, number>;
+    setReporte({
+      open: true,
+      tipo: 'ciber',
+      empresa: row.empresa_nombre || '—',
+      respondiente: row.nombre_respondiente || '—',
+      fecha: formatDateTime(row.created_at),
+      scoreTotal: Math.round(Number(scores.overall ?? 0)),
+      nivel: row.nivel || '',
+      scores,
+      dimensiones: DIMENSIONES_CIBER_CODIGOS,
+    });
+  };
     let mounted = true;
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
