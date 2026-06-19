@@ -403,7 +403,7 @@ export type Database = {
           email: string
           id: string
           nivel: string | null
-          nombre: string
+          nombre: string | null
           score: number | null
         }
         Insert: {
@@ -411,7 +411,7 @@ export type Database = {
           email: string
           id?: string
           nivel?: string | null
-          nombre: string
+          nombre?: string | null
           score?: number | null
         }
         Update: {
@@ -419,7 +419,7 @@ export type Database = {
           email?: string
           id?: string
           nivel?: string | null
-          nombre?: string
+          nombre?: string | null
           score?: number | null
         }
         Relationships: []

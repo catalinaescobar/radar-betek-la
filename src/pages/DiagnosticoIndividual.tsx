@@ -590,7 +590,7 @@ function ProfileQuestion({
 
 // ═══════════════ MAIN PAGE ═══════════════
 
-type Phase = 'intro' | 'identity' | 'perfil' | 'preguntas' | 'resultado';
+type Phase = 'intro' | 'gate' | 'identity' | 'perfil' | 'preguntas' | 'resultado';
 
 export default function DiagnosticoIndividualPage() {
   const [searchParams] = useSearchParams();
@@ -687,12 +687,17 @@ export default function DiagnosticoIndividualPage() {
   const [empresaNombre, setEmpresaNombre] = useState<string | null>(null);
   const [createdInvitacionId, setCreatedInvitacionId] = useState<string | null>(null);
   const [diagId, setDiagId] = useState<string | null>(null);
-  const [gateUnlocked, setGateUnlocked] = useState<boolean>(() => {
-    if (searchParams.get('token') || companyToken) return true;
-    try { return localStorage.getItem('radar_email_capturado') === '1'; } catch { return false; }
-  });
+  // Gate is no longer used to hide results — kept as a state to satisfy
+  // existing UI references but always true now that we capture the email
+  // BEFORE the questionnaire.
+  const [gateUnlocked] = useState<boolean>(true);
   const [gateNombre, setGateNombre] = useState('');
-  const [gateEmail, setGateEmail] = useState('');
+  const [gateEmail, setGateEmail] = useState(() => {
+    try { return localStorage.getItem('radar_email_capturado_email') || ''; } catch { return ''; }
+  });
+  const leadIndIdRef = useRef<string | null>(
+    (() => { try { return localStorage.getItem('radar_lead_individual_id'); } catch { return null; } })()
+  );
   const [copiedLink, setCopiedLink] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -703,7 +708,7 @@ export default function DiagnosticoIndividualPage() {
       const { data: { session } } = await supabase.auth.getSession();
       if (cancelled || !session?.user) return;
       setIsAuthenticated(true);
-      setGateUnlocked(true);
+      // (gate is always unlocked — captured before questionnaire)
       const { data: perfil } = await supabase
         .from('perfiles')
         .select('nombre, area')
@@ -963,6 +968,57 @@ export default function DiagnosticoIndividualPage() {
     } else if (isAuthenticated && identityData.email) {
       // Authenticated user without token: auto-send results email like token flow
       sendResultadosEmail(finalResp, identityData);
+    } else {
+      // Anonymous public flow: email was captured at the start ('gate' phase).
+      const capturedEmail =
+        identityData.email?.trim() ||
+        (() => { try { return localStorage.getItem('radar_email_capturado_email') || ''; } catch { return ''; } })();
+      if (capturedEmail) {
+        const scoresCalc = calcularScoresInd(finalResp);
+        const nivelCalc = getNivelInd(scoresCalc.overall);
+        // 1) Update lead_individual with score/nivel (best-effort)
+        try {
+          await supabase.functions.invoke('lead-individual-upsert', {
+            body: {
+              id: leadIndIdRef.current,
+              email: capturedEmail,
+              score: scoresCalc.overall,
+              nivel: nivelCalc.nivel,
+            },
+          });
+        } catch (err) {
+          console.warn('lead-individual-upsert (update) failed:', err);
+        }
+        // 2) Auto-register empresa by domain (creates diagId so the email links to the report)
+        try {
+          const dominio = extraerDominio(capturedEmail);
+          const scoresPayload = { ...scoresCalc.dimensiones, overall: scoresCalc.overall };
+          const { data } = await supabase.functions.invoke('auto-registrar-empresa', {
+            body: {
+              dominio,
+              scores: scoresPayload,
+              email: capturedEmail,
+              nombre: identityData.nombre?.trim() || null,
+              completadoEn: new Date().toISOString(),
+            },
+          });
+          const newId = (data as { diagId?: string } | null)?.diagId ?? null;
+          if (newId) setDiagId(newId);
+          // 3) Send results email
+          sendResultadosEmail(finalResp, {
+            nombre: identityData.nombre?.trim() || '',
+            email: capturedEmail,
+            area: identityData.area?.trim() || '',
+          }, newId);
+        } catch (err) {
+          console.warn('auto-registrar-empresa (anon) failed:', err);
+          sendResultadosEmail(finalResp, {
+            nombre: identityData.nombre?.trim() || '',
+            email: capturedEmail,
+            area: identityData.area?.trim() || '',
+          });
+        }
+      }
     }
     setSaving(false);
     setPhase('resultado');
@@ -1164,7 +1220,7 @@ export default function DiagnosticoIndividualPage() {
 
             {!tokenError && (
               <div className="text-center">
-                <Button size="lg" onClick={() => { markDiagnosticoStart(); trackGA('diagnostico_iniciado', { timestamp_inicio: Date.now() }); setPhase(hasToken ? 'identity' : 'perfil'); }} className="px-8">
+                <Button size="lg" onClick={() => { markDiagnosticoStart(); trackGA('diagnostico_iniciado', { timestamp_inicio: Date.now() }); setPhase(hasToken ? 'identity' : (isAuthenticated ? 'perfil' : 'gate')); }} className="px-8">
                   Comenzar diagnóstico ›
                 </Button>
                 <p className="text-sm text-muted-foreground mt-4">
@@ -1173,6 +1229,81 @@ export default function DiagnosticoIndividualPage() {
                 </p>
               </div>
             )}
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // ═══════════════ PHASE: GATE (capturar email al inicio, flujo público) ═══════════════
+  if (phase === 'gate') {
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gateEmail.trim());
+
+    const handleGateSubmit = async () => {
+      if (!emailValid) return;
+      const emailClean = gateEmail.trim().toLowerCase();
+      setSaving(true);
+      try {
+        const { data, error } = await supabase.functions.invoke('lead-individual-upsert', {
+          body: { email: emailClean },
+        });
+        if (!error && (data as { id?: string } | null)?.id) {
+          const newId = (data as { id: string }).id;
+          leadIndIdRef.current = newId;
+          try { localStorage.setItem('radar_lead_individual_id', newId); } catch { /* ignore */ }
+        }
+      } catch (err) {
+        console.warn('lead-individual-upsert (insert) failed:', err);
+      }
+      try { localStorage.setItem('radar_email_capturado_email', emailClean); } catch { /* ignore */ }
+      if (!emailCapturedRef.current) {
+        emailCapturedRef.current = true;
+        trackGA('email_capturado', { tipo_diagnostico: 'individual', paso_donde_se_pidio: 0 });
+      }
+      setIdentityData(d => ({ ...d, email: emailClean }));
+      setSaving(false);
+      setPhase('perfil');
+    };
+
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <DiagHeader leftSlot={<button onClick={() => setPhase('intro')} className="text-muted-foreground hover:text-foreground transition-colors text-xs hidden sm:inline">← Atrás</button>} />
+        <main className="flex-1 flex items-center justify-center px-6 py-12">
+          <div className="max-w-md w-full">
+            <div className="rounded-2xl border border-border bg-card p-8 text-center">
+              <span className="text-4xl mb-4 block">🧠</span>
+              <h1 className="font-heading text-2xl font-extrabold text-foreground mb-3">
+                Diagnóstico Individual de IA
+              </h1>
+              <p className="text-muted-foreground text-sm mb-6 leading-relaxed">
+                Descubre tu nivel de competencias en inteligencia artificial.
+              </p>
+              <div className="space-y-3 text-left">
+                <div>
+                  <label className="text-sm text-muted-foreground mb-1 block">Tu correo electrónico</label>
+                  <Input
+                    type="email"
+                    value={gateEmail}
+                    onChange={(e) => setGateEmail(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && emailValid) handleGateSubmit(); }}
+                    placeholder="tu@correo.com"
+                    autoFocus
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Ingresa tu correo para recibir tu resultado al finalizar.
+                </p>
+                <Button
+                  className="w-full"
+                  size="lg"
+                  disabled={!emailValid || saving}
+                  onClick={handleGateSubmit}
+                  style={{ backgroundColor: '#6C46EB' }}
+                >
+                  {saving ? 'Guardando...' : 'Comenzar diagnóstico_'}
+                </Button>
+              </div>
+            </div>
           </div>
         </main>
       </div>
@@ -1601,15 +1732,7 @@ export default function DiagnosticoIndividualPage() {
         {/* ─── 1. SCORE GENERAL + NIVEL ─── */}
         <div className="text-center">
           <p className="text-sm text-muted-foreground mb-4 uppercase tracking-wider font-medium">Tu resultado</p>
-          <div
-            style={{
-              filter: gateUnlocked ? 'none' : 'blur(10px)',
-              userSelect: gateUnlocked ? 'auto' : 'none',
-              transition: 'filter 0.6s ease',
-              pointerEvents: gateUnlocked ? 'auto' : 'none',
-            }}
-            aria-hidden={!gateUnlocked}
-          >
+          <div>
             <ScoreRing score={scores.overall} size={160} />
             <div className="mt-5">
               <span className="text-3xl mr-2">{nivel.emoji}</span>
@@ -1619,91 +1742,8 @@ export default function DiagnosticoIndividualPage() {
           </div>
         </div>
 
-        {/* ─── GATE: bloquea contenido detallado hasta que la persona dé su correo ─── */}
+        {/* ─── COMPARTIR + DETALLE ─── */}
         {(() => {
-          const handleAnonymousSend = async (identity: { nombre: string; email: string; area: string }) => {
-            if (!diagId) {
-              try {
-                const scoresLocal = calcularScoresInd(respuestas);
-                const dominio = extraerDominio(identity.email);
-                const scoresPayload = { ...scoresLocal.dimensiones, overall: scoresLocal.overall };
-                const { data } = await supabase.functions.invoke('auto-registrar-empresa', {
-                  body: {
-                    dominio,
-                    scores: scoresPayload,
-                    email: identity.email.trim() || null,
-                    nombre: identity.nombre.trim() || null,
-                    completadoEn: new Date().toISOString(),
-                  },
-                });
-                const newId = (data as { diagId?: string } | null)?.diagId ?? null;
-                if (newId) setDiagId(newId);
-              } catch (err) {
-                console.error('auto-registrar-empresa threw:', err);
-              }
-            }
-            await sendResultadosEmail(respuestas, identity);
-          };
-
-          if (!gateUnlocked) {
-            const valid =
-              gateNombre.trim().length > 0 &&
-              /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gateEmail.trim());
-            return (
-              <div className="max-w-md mx-auto rounded-2xl border-2 border-primary/40 bg-gradient-to-b from-primary/5 to-card p-6 md:p-8 shadow-[0_0_60px_-15px_hsl(var(--primary)/0.4)] text-center">
-                <h2 className="font-heading text-xl md:text-2xl font-extrabold text-foreground mb-2">
-                  Tu resultado está listo
-                </h2>
-                <p className="text-sm text-muted-foreground mb-5">
-                  Ingresa tu correo para verlo completo y compartirlo con tu equipo.
-                </p>
-                <div className="space-y-3 text-left">
-                  <div>
-                    <label className="text-xs text-muted-foreground">Nombre completo</label>
-                    <Input
-                      value={gateNombre}
-                      onChange={(e) => setGateNombre(e.target.value)}
-                      placeholder="Tu nombre"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs text-muted-foreground">Correo electrónico</label>
-                    <Input
-                      type="email"
-                      value={gateEmail}
-                      onChange={(e) => setGateEmail(e.target.value)}
-                      placeholder="nombre@tuempresa.com"
-                    />
-                  </div>
-                  <Button
-                    className="w-full"
-                    disabled={!valid}
-                    onClick={async () => {
-                      await handleAnonymousSend({
-                        nombre: gateNombre.trim(),
-                        email: gateEmail.trim(),
-                        area: '',
-                      });
-                      try { localStorage.setItem('radar_email_capturado', '1'); } catch { /* ignore */ }
-                      if (!emailCapturedRef.current) {
-                        trackGA('email_capturado', { nivel: nivel.nivel, score: scores.overall });
-                        emailCapturedRef.current = true;
-                      }
-                      setGateUnlocked(true);
-                      toast({ title: '✅ ¡Listo!', description: 'Te enviamos tu resultado a tu correo.' });
-                    }}
-                  >
-                    Ver mi resultado completo
-                  </Button>
-                  <div className="flex items-start gap-2 rounded-lg bg-primary/10 border border-primary/20 px-3 py-2 text-xs text-primary/90">
-                    <span aria-hidden>🔗</span>
-                    <span>Usa tu correo corporativo para compararte de forma anónima con tu equipo</span>
-                  </div>
-                </div>
-              </div>
-            );
-          }
-
           return (
             <>
               {/* ─── 1.5 COMPARTIR (aparece tras desbloquear) ─── */}
