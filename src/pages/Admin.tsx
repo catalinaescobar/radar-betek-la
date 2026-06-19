@@ -587,10 +587,12 @@ function CiberPanel({
   rows,
   search,
   onSearchChange,
+  onVerReporte,
 }: {
   rows: CiberRow[];
   search: string;
   onSearchChange: (v: string) => void;
+  onVerReporte: (row: CiberRow) => void;
 }) {
   const q = search.trim().toLowerCase();
   const filtered = q
