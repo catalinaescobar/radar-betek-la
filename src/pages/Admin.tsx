@@ -212,6 +212,8 @@ export default function AdminPage() {
       dimensiones: DIMENSIONES_CIBER_CODIGOS,
     });
   };
+
+  useEffect(() => {
     let mounted = true;
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
