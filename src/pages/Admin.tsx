@@ -728,6 +728,14 @@ function CiberPanel({
                   <TableCell className="text-sm">
                     {baja ? `${baja.codigo} · ${baja.nombre} — ${baja.score}` : '—'}
                   </TableCell>
+                  <TableCell className="text-right">
+                    {r.scores ? (
+                      <Button type="button" size="sm" variant="outline" onClick={() => onVerReporte(r)}>
+                        <FileDown className="h-3.5 w-3.5" />
+                        Ver reporte
+                      </Button>
+                    ) : null}
+                  </TableCell>
                 </TableRow>
               );
             })}
