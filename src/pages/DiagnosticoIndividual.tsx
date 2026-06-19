@@ -687,12 +687,17 @@ export default function DiagnosticoIndividualPage() {
   const [empresaNombre, setEmpresaNombre] = useState<string | null>(null);
   const [createdInvitacionId, setCreatedInvitacionId] = useState<string | null>(null);
   const [diagId, setDiagId] = useState<string | null>(null);
-  const [gateUnlocked, setGateUnlocked] = useState<boolean>(() => {
-    if (searchParams.get('token') || companyToken) return true;
-    try { return localStorage.getItem('radar_email_capturado') === '1'; } catch { return false; }
-  });
+  // Gate is no longer used to hide results — kept as a state to satisfy
+  // existing UI references but always true now that we capture the email
+  // BEFORE the questionnaire.
+  const [gateUnlocked] = useState<boolean>(true);
   const [gateNombre, setGateNombre] = useState('');
-  const [gateEmail, setGateEmail] = useState('');
+  const [gateEmail, setGateEmail] = useState(() => {
+    try { return localStorage.getItem('radar_email_capturado_email') || ''; } catch { return ''; }
+  });
+  const leadIndIdRef = useRef<string | null>(
+    (() => { try { return localStorage.getItem('radar_lead_individual_id'); } catch { return null; } })()
+  );
   const [copiedLink, setCopiedLink] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
