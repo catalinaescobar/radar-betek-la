@@ -8,8 +8,40 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { ArrowUpDown, ArrowUp, ArrowDown, Info } from 'lucide-react';
+import { ArrowUpDown, ArrowUp, ArrowDown, Info, FileDown } from 'lucide-react';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
+import { ReporteModal } from '@/components/ReporteModal';
+import { DIMENSIONES } from '@/data/diagnostico-preguntas';
+import { toast } from '@/hooks/use-toast';
+
+const DIMENSIONES_IA_CODIGOS = Object.entries(DIMENSIONES).map(([codigo, d]) => ({
+  codigo,
+  nombre: d.nombre,
+}));
+
+interface ReporteState {
+  open: boolean;
+  tipo: 'ia' | 'ciber';
+  empresa: string;
+  respondiente: string;
+  fecha: string;
+  scoreTotal: number;
+  nivel: string;
+  scores: Record<string, number>;
+  dimensiones: Array<{ codigo: string; nombre: string }>;
+}
+
+const REPORTE_INICIAL: ReporteState = {
+  open: false,
+  tipo: 'ia',
+  empresa: '',
+  respondiente: '',
+  fecha: '',
+  scoreTotal: 0,
+  nivel: '',
+  scores: {},
+  dimensiones: [],
+};
 
 function InfoTip({ text }: { text: string }) {
   return (
