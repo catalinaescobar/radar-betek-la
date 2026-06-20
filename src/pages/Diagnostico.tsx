@@ -49,6 +49,8 @@ export default function DiagnosticoPage() {
   const { toast } = useToast();
   const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const diagCompletadoRef = useRef(false);
+  const leadOrgIdRef = useRef<string | null>(null);
+  const emailCapturedRef = useRef(false);
 
   // GA4: track step advancement
   useEffect(() => {
