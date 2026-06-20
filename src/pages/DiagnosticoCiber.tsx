@@ -148,16 +148,19 @@ export default function DiagnosticoCiberPage() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [paso, completado]);
 
+  const empleadosNum = parseInt(gate.numEmpleados, 10);
+  const empleadosValido = Number.isFinite(empleadosNum) && empleadosNum >= 1;
+
   const validarGate = (): string | null => {
-    if (!gate.nombre.trim()) return 'Ingresa tu nombre.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gate.email.trim())) return 'Email no válido.';
+    if (!empleadosValido) return 'Ingresa el número de empleados.';
     if (!aceptaPolitica) return 'Debes aceptar la política de tratamiento de datos.';
     return null;
   };
 
   const gateValido =
-    gate.nombre.trim().length > 0 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gate.email.trim()) &&
+    empleadosValido &&
     aceptaPolitica;
 
   // Gate inicial: captura lead y avanza a la primera dimensión.
@@ -170,8 +173,8 @@ export default function DiagnosticoCiberPage() {
       const { data, error: leadErr } = await supabase.functions.invoke('lead-org-upsert', {
         body: {
           email: gate.email.trim().toLowerCase(),
-          nombre: gate.nombre.trim(),
           tipo: 'ciber',
+          num_empleados: empleadosNum,
         },
       });
       if (!leadErr && (data as { id?: string } | null)?.id) {
@@ -185,6 +188,7 @@ export default function DiagnosticoCiberPage() {
     setPaso(1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
 
   // Finalizar: tras responder las 6 dimensiones, guarda diagnóstico + envía email.
   const finalizarDiagnostico = async () => {
