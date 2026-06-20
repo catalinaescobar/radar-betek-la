@@ -37,6 +37,7 @@ interface DiagnosticoResultadosProps {
   dimensionMasAlta?: DimensionInsight
   diagId?: string
   resultadosUrl?: string
+  isAuthenticated?: boolean
 }
 
 const SITE_URL = 'https://radar.betek.la'
