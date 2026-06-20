@@ -29,8 +29,8 @@ const POLICY_URL =
   'https://beteksolutions-my.sharepoint.com/:b:/g/personal/direccion_betek_la/IQCIhM1fk4ztTJH_BeGFeS3pAVyKV4kHI3G1kQjBXt6BTGA?e=Ph5BYj';
 
 const NUM_DIMENSIONES = DIMENSIONES_CIBER.length; // 6
-const PASO_GATE = NUM_DIMENSIONES + 1; // 7
-const PASO_RESULTADOS = NUM_DIMENSIONES + 2; // 8
+const PASO_GATE = 0;
+const PASO_RESULTADOS = NUM_DIMENSIONES + 1; // 7
 
 // Para tracking GA4
 const NOMBRE_PASO_GA: Record<string, string> = {
@@ -69,8 +69,9 @@ function shuffle<T>(arr: T[]): T[] {
 
 export default function DiagnosticoCiberPage() {
   const navigate = useNavigate();
-  // paso 1..6 dimensiones · 7 gate · 8 resultados
-  const [paso, setPaso] = useState(1);
+  // paso 0 gate · 1..6 dimensiones · 7 resultados
+  const [paso, setPaso] = useState(PASO_GATE);
+  const [leadOrgId, setLeadOrgId] = useState<string | null>(null);
   const [respuestas, setRespuestas] = useState<Record<string, number>>({});
   const [gate, setGate] = useState<DatosGate>({ nombre: '', email: '' });
   const [aceptaPolitica, setAceptaPolitica] = useState(false);
@@ -147,18 +148,6 @@ export default function DiagnosticoCiberPage() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [paso, completado]);
 
-  const irSiguiente = () => {
-    setError(null);
-    if (paso >= 1 && paso <= NUM_DIMENSIONES) {
-      if (!todasRespondidasDimension) {
-        setError('Responde todas las preguntas para continuar.');
-        return;
-      }
-      setPaso(paso + 1); // si era 6 → pasa a 7 (gate)
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
   const validarGate = (): string | null => {
     if (!gate.nombre.trim()) return 'Ingresa tu nombre.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gate.email.trim())) return 'Email no válido.';
@@ -171,10 +160,35 @@ export default function DiagnosticoCiberPage() {
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gate.email.trim()) &&
     aceptaPolitica;
 
+  // Gate inicial: captura lead y avanza a la primera dimensión.
   const enviarGate = async () => {
     setError(null);
     const err = validarGate();
     if (err) { setError(err); return; }
+    setGuardando(true);
+    try {
+      const { data, error: leadErr } = await supabase.functions.invoke('lead-org-upsert', {
+        body: {
+          email: gate.email.trim().toLowerCase(),
+          nombre: gate.nombre.trim(),
+          tipo: 'ciber',
+        },
+      });
+      if (!leadErr && (data as { id?: string } | null)?.id) {
+        setLeadOrgId((data as { id: string }).id);
+      }
+    } catch (e) {
+      console.warn('lead-org-upsert (ciber insert) failed:', e);
+    }
+    ga('ciber_lead_capturado', { paso_donde_se_pidio: 0 });
+    setGuardando(false);
+    setPaso(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Finalizar: tras responder las 6 dimensiones, guarda diagnóstico + envía email.
+  const finalizarDiagnostico = async () => {
+    setError(null);
     setGuardando(true);
     try {
       const finalScores = calcularScoresCiber(respuestas);
@@ -199,8 +213,16 @@ export default function DiagnosticoCiberPage() {
       if (insertError) throw insertError;
       setResultadoId(newId);
 
-      // GA4
-      ga('ciber_lead_capturado', { paso_donde_se_pidio: PASO_GATE });
+      // Actualizar lead con score/nivel (best-effort)
+      if (leadOrgId) {
+        try {
+          await supabase.functions.invoke('lead-org-upsert', {
+            body: { id: leadOrgId, score: finalScores.overall, nivel: finalNivel },
+          });
+        } catch (e) {
+          console.warn('lead-org-upsert (ciber update) failed:', e);
+        }
+      }
 
       const inicio = parseInt(localStorage.getItem('ciber_inicio') || '0', 10);
       const tiempo = inicio > 0 ? Math.round((Date.now() - inicio) / 1000) : null;
@@ -259,6 +281,22 @@ export default function DiagnosticoCiberPage() {
     }
   };
 
+  const irSiguiente = () => {
+    setError(null);
+    if (paso >= 1 && paso <= NUM_DIMENSIONES) {
+      if (!todasRespondidasDimension) {
+        setError('Responde todas las preguntas para continuar.');
+        return;
+      }
+      if (paso === NUM_DIMENSIONES) {
+        finalizarDiagnostico();
+        return;
+      }
+      setPaso(paso + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const enResultados = paso === PASO_RESULTADOS;
   const enGate = paso === PASO_GATE;
   const progresoPct = enResultados
@@ -280,13 +318,11 @@ export default function DiagnosticoCiberPage() {
       </header>
 
       <main className="flex-1 max-w-3xl w-full mx-auto px-6 py-10">
-        {!enResultados && (
+        {!enResultados && !enGate && (
           <div className="mb-8">
             <div className="flex items-center justify-between mb-2 text-xs text-muted-foreground">
               <span>
-                {enGate
-                  ? '¡Último paso!'
-                  : `Dimensión ${paso} de ${NUM_DIMENSIONES} · ${dimensionActual?.nombre}`}
+                {`Dimensión ${paso} de ${NUM_DIMENSIONES} · ${dimensionActual?.nombre}`}
               </span>
               <span>{progresoPct}%</span>
             </div>
@@ -374,24 +410,25 @@ export default function DiagnosticoCiberPage() {
               </Button>
               <Button
                 onClick={irSiguiente}
+                disabled={guardando}
                 style={{ background: COLOR_PRIMARIO_CIBER }}
                 className="text-white hover:opacity-90"
               >
-                {paso === NUM_DIMENSIONES ? 'Ver resultados →' : 'Siguiente →'}
+                {paso === NUM_DIMENSIONES ? (guardando ? 'Guardando…' : 'Ver resultados →') : 'Siguiente →'}
               </Button>
             </div>
           </section>
         )}
 
-        {/* Paso 7 — Gate */}
+        {/* Paso 0 — Gate (capturar datos antes de comenzar) */}
         {enGate && (
           <section className="rounded-xl border border-border bg-card p-6 md:p-8 space-y-5">
             <div>
               <h1 className="text-2xl md:text-3xl font-extrabold mb-2">
-                ¡Tu diagnóstico está listo!
+                Antes de comenzar
               </h1>
               <p className="text-sm text-muted-foreground">
-                Ingresa tus datos para ver tu reporte completo y recibirlo en tu correo.
+                Cuéntanos quién eres para enviarte tu reporte completo al finalizar el diagnóstico.
               </p>
             </div>
             <div className="grid gap-4">
@@ -402,10 +439,11 @@ export default function DiagnosticoCiberPage() {
                   value={gate.nombre}
                   onChange={(e) => setGate({ ...gate, nombre: e.target.value })}
                   placeholder="Tu nombre"
+                  autoFocus
                 />
               </div>
               <div>
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">Email corporativo</Label>
                 <Input
                   id="email"
                   type="email"
@@ -436,25 +474,14 @@ export default function DiagnosticoCiberPage() {
               </label>
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <div className="flex items-center justify-between">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setError(null);
-                  setPaso(NUM_DIMENSIONES);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                disabled={guardando}
-              >
-                ← Anterior
-              </Button>
+            <div className="flex items-center justify-end">
               <Button
                 onClick={enviarGate}
                 disabled={!gateValido || guardando}
                 style={{ background: COLOR_PRIMARIO_CIBER }}
                 className="text-white hover:opacity-90"
               >
-                {guardando ? 'Guardando…' : 'Ver mi reporte →'}
+                {guardando ? 'Guardando…' : 'Comenzar diagnóstico →'}
               </Button>
             </div>
           </section>
