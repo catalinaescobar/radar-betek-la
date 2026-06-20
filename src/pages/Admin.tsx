@@ -73,6 +73,15 @@ interface LeadRow {
   created_at: string;
 }
 
+interface LeadOrgRow {
+  id: string;
+  email: string;
+  num_empleados: number | null;
+  tipo: 'ia' | 'ciber';
+  created_at: string;
+}
+
+
 interface CiberRow {
   id: string;
   nombre_respondiente: string | null;
@@ -152,6 +161,9 @@ export default function AdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [leads, setLeads] = useState<LeadRow[]>([]);
   const [leadsSearch, setLeadsSearch] = useState('');
+  const [leadsOrg, setLeadsOrg] = useState<LeadOrgRow[]>([]);
+  const [leadsOrgSearch, setLeadsOrgSearch] = useState('');
+  const [leadsOrgTipo, setLeadsOrgTipo] = useState<'todos' | 'ia' | 'ciber'>('todos');
   const [ciberRows, setCiberRows] = useState<CiberRow[]>([]);
   const [ciberSearch, setCiberSearch] = useState('');
   const [reporte, setReporte] = useState<ReporteState>(REPORTE_INICIAL);
@@ -253,6 +265,13 @@ export default function AdminPage() {
         .order('created_at', { ascending: false });
       if (mounted) setLeads((leadsData ?? []) as LeadRow[]);
 
+      const { data: leadsOrgData } = await supabase
+        .from('leads_org')
+        .select('id, email, num_empleados, tipo, created_at')
+        .order('created_at', { ascending: false });
+      if (mounted) setLeadsOrg((leadsOrgData ?? []) as unknown as LeadOrgRow[]);
+
+
       const { data: ciberData } = await supabase
         .from('ciber_diagnosticos_org' as any)
         .select('id, nombre_respondiente, email_respondiente, cargo_respondiente, empresa_nombre, scores, nivel, created_at')
@@ -350,6 +369,7 @@ export default function AdminPage() {
           <TabsList className="mb-6">
             <TabsTrigger value="empresas">Empresas</TabsTrigger>
             <TabsTrigger value="leads">Leads individuales</TabsTrigger>
+            <TabsTrigger value="leads-org">Leads org</TabsTrigger>
             <TabsTrigger value="ciber">Diagnósticos Ciber</TabsTrigger>
           </TabsList>
 
@@ -483,6 +503,16 @@ export default function AdminPage() {
           <LeadsPanel leads={leads} search={leadsSearch} onSearchChange={setLeadsSearch} />
         </TabsContent>
 
+        <TabsContent value="leads-org">
+          <LeadsOrgPanel
+            leads={leadsOrg}
+            search={leadsOrgSearch}
+            onSearchChange={setLeadsOrgSearch}
+            tipo={leadsOrgTipo}
+            onTipoChange={setLeadsOrgTipo}
+          />
+        </TabsContent>
+
         <TabsContent value="ciber">
           <CiberPanel rows={ciberRows} search={ciberSearch} onSearchChange={setCiberSearch} onVerReporte={abrirReporteCiber} />
         </TabsContent>
@@ -570,6 +600,99 @@ function LeadsPanel({
       </div>
       <AppFooter />
 
+    </div>
+  );
+}
+
+function LeadsOrgPanel({
+  leads,
+  search,
+  onSearchChange,
+  tipo,
+  onTipoChange,
+}: {
+  leads: LeadOrgRow[];
+  search: string;
+  onSearchChange: (v: string) => void;
+  tipo: 'todos' | 'ia' | 'ciber';
+  onTipoChange: (v: 'todos' | 'ia' | 'ciber') => void;
+}) {
+  const q = search.trim().toLowerCase();
+  const filtered = leads
+    .filter(l => tipo === 'todos' ? true : l.tipo === tipo)
+    .filter(l => q ? l.email.toLowerCase().includes(q) : true);
+
+  return (
+    <div>
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+        <p className="text-sm text-muted-foreground">
+          <span className="font-bold text-foreground">{filtered.length}</span> {filtered.length === 1 ? 'lead' : 'leads'} captados (sin completar)
+          {(q || tipo !== 'todos') && leads.length !== filtered.length && (
+            <span className="opacity-70"> · de {leads.length} totales</span>
+          )}
+        </p>
+        <Input
+          placeholder="Buscar por correo…"
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          className="md:w-80"
+        />
+      </div>
+
+      <div className="flex flex-wrap gap-2 mb-6">
+        {([
+          { key: 'todos', label: 'Todos' },
+          { key: 'ia', label: 'Radar IA' },
+          { key: 'ciber', label: 'Radar Ciber' },
+        ] as { key: 'todos' | 'ia' | 'ciber'; label: string }[]).map(opt => (
+          <Button
+            key={opt.key}
+            type="button"
+            size="sm"
+            variant={tipo === opt.key ? 'default' : 'outline'}
+            onClick={() => onTipoChange(opt.key)}
+          >
+            {opt.label}
+          </Button>
+        ))}
+      </div>
+
+      <div className="rounded-lg border border-border/60 overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted/30">
+              <TableHead>Correo</TableHead>
+              <TableHead>Tipo</TableHead>
+              <TableHead className="text-right">N° empleados</TableHead>
+              <TableHead>Fecha</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center py-12 text-muted-foreground text-sm">
+                  {leads.length === 0 ? 'Aún no hay leads organizacionales registrados.' : 'No hay leads que coincidan con los filtros.'}
+                </TableCell>
+              </TableRow>
+            ) : filtered.map((l) => (
+              <TableRow key={l.id}>
+                <TableCell className="font-medium">{l.email}</TableCell>
+                <TableCell>
+                  <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                    l.tipo === 'ia'
+                      ? 'bg-purple-500/10 text-purple-300 border border-purple-500/30'
+                      : 'bg-blue-500/10 text-blue-300 border border-blue-500/30'
+                  }`}>
+                    {l.tipo === 'ia' ? 'Radar IA' : 'Radar Ciber'}
+                  </span>
+                </TableCell>
+                <TableCell className="text-right tabular-nums">{l.num_empleados ?? '—'}</TableCell>
+                <TableCell className="text-sm whitespace-nowrap">{formatDateTime(l.created_at)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }
