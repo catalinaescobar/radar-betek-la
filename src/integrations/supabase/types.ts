@@ -424,6 +424,45 @@ export type Database = {
         }
         Relationships: []
       }
+      leads_org: {
+        Row: {
+          cargo: string | null
+          created_at: string
+          email: string
+          id: string
+          nivel: string | null
+          nombre: string | null
+          nombre_empresa: string | null
+          score: number | null
+          tipo: string
+          updated_at: string
+        }
+        Insert: {
+          cargo?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          nivel?: string | null
+          nombre?: string | null
+          nombre_empresa?: string | null
+          score?: number | null
+          tipo: string
+          updated_at?: string
+        }
+        Update: {
+          cargo?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          nivel?: string | null
+          nombre?: string | null
+          nombre_empresa?: string | null
+          score?: number | null
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       perfiles: {
         Row: {
           area: string | null
