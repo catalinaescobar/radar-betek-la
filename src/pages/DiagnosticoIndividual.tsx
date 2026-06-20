@@ -25,6 +25,7 @@ import {
 } from '@/data/diagnostico-individual';
 import type { PreguntaPerfil } from '@/data/diagnostico-individual';
 import { supabase } from '@/integrations/supabase/client';
+import { RECOMENDACIONES_INDIVIDUAL, getNivelDimension, getDimensionKey } from '@/data/recomendacionesIndividual';
 
 import { getPlan } from '@/data/planes';
 import { safeErrorMessage, logError } from '@/lib/safe-error';
