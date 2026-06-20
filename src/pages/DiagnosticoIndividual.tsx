@@ -1925,6 +1925,13 @@ export default function DiagnosticoIndividualPage() {
                   >
                     <LinkIcon className="w-4 h-4 mr-2" /> {copiedLink ? '¡Copiado!' : 'Copiar enlace'}
                   </Button>
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={downloadShareCard}
+                  >
+                    <Download className="w-4 h-4 mr-2" /> Descargar tarjeta
+                  </Button>
                 </div>
               </div>
 
