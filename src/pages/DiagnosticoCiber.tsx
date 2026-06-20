@@ -410,10 +410,11 @@ export default function DiagnosticoCiberPage() {
               </Button>
               <Button
                 onClick={irSiguiente}
+                disabled={guardando}
                 style={{ background: COLOR_PRIMARIO_CIBER }}
                 className="text-white hover:opacity-90"
               >
-                {paso === NUM_DIMENSIONES ? 'Ver resultados →' : 'Siguiente →'}
+                {paso === NUM_DIMENSIONES ? (guardando ? 'Guardando…' : 'Ver resultados →') : 'Siguiente →'}
               </Button>
             </div>
           </section>
