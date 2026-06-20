@@ -1678,7 +1678,7 @@ export default function DiagnosticoIndividualPage() {
   const fortalezaDim = sortedDims[0];
   const fortalezaDim2 = sortedDims[1];
   const nombreCompartir = (identityData.nombre.trim() || 'Mi resultado');
-  const textoCompartirResultado = `Acabo de medir mis competencias en IA y soy ${nivel.nivel} con ${overallScore}/100 🚀 Mi mayor fortaleza: ${fortalezaDim.nombre}. ¿Cuál es el tuyo? 👉 radar.betek.la`;
+  const textoCompartirResultado = `Acabo de medir mi nivel de IA y soy ${nivel.nivel} con ${overallScore}/100 🚀 ¿Sabes cuál es el tuyo? Mídelo gratis en radar.betek.la`;
   const textoInvitarRed = `¿Cuál es tu nivel de AI Fluency? Haz el diagnóstico gratis en radar.betek.la y compárate de forma anónima con tu equipo 👇 #AIFluency #InteligenciaArtificial #TransformacionDigital`;
 
   const handleDownloadBadge = async () => {
