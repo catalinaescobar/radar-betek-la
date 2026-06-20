@@ -733,6 +733,7 @@ export type Database = {
         }[]
       }
       get_my_empresa_id: { Args: never; Returns: string }
+      get_total_diagnosticos_publico: { Args: never; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
