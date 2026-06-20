@@ -430,15 +430,43 @@ export default function DiagnosticoPage() {
       }
       setPhase('resultado');
     } else {
-      // Not authenticated: backup to sessionStorage immediately, then show contact form
+      // Not authenticated: contacto was captured at the start ('gate' phase).
+      // Save diagnostico_org + send email directly, skip the legacy 'contacto' step.
       sessionStorage.setItem('diagnostico_org_pendiente', JSON.stringify({
         respuestas: newRespuestas,
         scores: scoresPayload,
         nivel: result.nivel,
       }));
-      setPhase('contacto');
+      setSaving(true);
+      try {
+        const emailPayload = buildResultadosEmailPayload(contacto.correo, contacto.empresa, result);
+        const { error: submitError } = await supabase.functions.invoke('submit-diagnostico-org', {
+          body: {
+            contacto,
+            respuestas: newRespuestas,
+            scores: scoresPayload,
+            nivel: result.nivel,
+            templateData: emailPayload.templateData,
+          },
+        });
+        if (submitError) throw submitError;
+      } catch (err) {
+        console.warn('submit-diagnostico-org (gate flow) failed:', err);
+      }
+      // Update lead_org with final score/nivel (best-effort)
+      if (leadOrgIdRef.current) {
+        try {
+          await supabase.functions.invoke('lead-org-upsert', {
+            body: { id: leadOrgIdRef.current, score: result.overall, nivel: result.nivel },
+          });
+        } catch (err) {
+          console.warn('lead-org-upsert (update) failed:', err);
+        }
+      }
+      setSaving(false);
+      setPhase('resultado');
     }
-  }, [isAuthenticated, authUserData, toast, sendResultadosEmail]);
+  }, [isAuthenticated, authUserData, toast, sendResultadosEmail, contacto, buildResultadosEmailPayload]);
 
   const handleAnswer = useCallback((value: number) => {
     if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
