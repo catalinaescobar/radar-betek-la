@@ -877,6 +877,7 @@ export default function DiagnosticoIndividualPage() {
             dimensionMasAlta,
             diagId: diagIdParam ?? null,
             resultadosUrl: `${window.location.origin}/diagnostico-individual${diagIdParam ? `?resultado=${diagIdParam}` : ''}`,
+            isAuthenticated,
           },
         },
       });
