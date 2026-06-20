@@ -369,6 +369,7 @@ export default function AdminPage() {
           <TabsList className="mb-6">
             <TabsTrigger value="empresas">Empresas</TabsTrigger>
             <TabsTrigger value="leads">Leads individuales</TabsTrigger>
+            <TabsTrigger value="leads-org">Leads org</TabsTrigger>
             <TabsTrigger value="ciber">Diagnósticos Ciber</TabsTrigger>
           </TabsList>
 
