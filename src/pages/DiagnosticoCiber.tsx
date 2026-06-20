@@ -148,18 +148,6 @@ export default function DiagnosticoCiberPage() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [paso, completado]);
 
-  const irSiguiente = () => {
-    setError(null);
-    if (paso >= 1 && paso <= NUM_DIMENSIONES) {
-      if (!todasRespondidasDimension) {
-        setError('Responde todas las preguntas para continuar.');
-        return;
-      }
-      setPaso(paso + 1); // si era 6 → pasa a 7 (gate)
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
   const validarGate = (): string | null => {
     if (!gate.nombre.trim()) return 'Ingresa tu nombre.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gate.email.trim())) return 'Email no válido.';
@@ -172,10 +160,35 @@ export default function DiagnosticoCiberPage() {
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gate.email.trim()) &&
     aceptaPolitica;
 
+  // Gate inicial: captura lead y avanza a la primera dimensión.
   const enviarGate = async () => {
     setError(null);
     const err = validarGate();
     if (err) { setError(err); return; }
+    setGuardando(true);
+    try {
+      const { data, error: leadErr } = await supabase.functions.invoke('lead-org-upsert', {
+        body: {
+          email: gate.email.trim().toLowerCase(),
+          nombre: gate.nombre.trim(),
+          tipo: 'ciber',
+        },
+      });
+      if (!leadErr && (data as { id?: string } | null)?.id) {
+        setLeadOrgId((data as { id: string }).id);
+      }
+    } catch (e) {
+      console.warn('lead-org-upsert (ciber insert) failed:', e);
+    }
+    ga('ciber_lead_capturado', { paso_donde_se_pidio: 0 });
+    setGuardando(false);
+    setPaso(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Finalizar: tras responder las 6 dimensiones, guarda diagnóstico + envía email.
+  const finalizarDiagnostico = async () => {
+    setError(null);
     setGuardando(true);
     try {
       const finalScores = calcularScoresCiber(respuestas);
@@ -200,8 +213,16 @@ export default function DiagnosticoCiberPage() {
       if (insertError) throw insertError;
       setResultadoId(newId);
 
-      // GA4
-      ga('ciber_lead_capturado', { paso_donde_se_pidio: PASO_GATE });
+      // Actualizar lead con score/nivel (best-effort)
+      if (leadOrgId) {
+        try {
+          await supabase.functions.invoke('lead-org-upsert', {
+            body: { id: leadOrgId, score: finalScores.overall, nivel: finalNivel },
+          });
+        } catch (e) {
+          console.warn('lead-org-upsert (ciber update) failed:', e);
+        }
+      }
 
       const inicio = parseInt(localStorage.getItem('ciber_inicio') || '0', 10);
       const tiempo = inicio > 0 ? Math.round((Date.now() - inicio) / 1000) : null;
@@ -257,6 +278,22 @@ export default function DiagnosticoCiberPage() {
       setError(e?.message || 'No pudimos guardar tu diagnóstico. Intenta de nuevo.');
     } finally {
       setGuardando(false);
+    }
+  };
+
+  const irSiguiente = () => {
+    setError(null);
+    if (paso >= 1 && paso <= NUM_DIMENSIONES) {
+      if (!todasRespondidasDimension) {
+        setError('Responde todas las preguntas para continuar.');
+        return;
+      }
+      if (paso === NUM_DIMENSIONES) {
+        finalizarDiagnostico();
+        return;
+      }
+      setPaso(paso + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
