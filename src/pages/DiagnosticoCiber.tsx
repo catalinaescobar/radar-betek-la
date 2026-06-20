@@ -29,8 +29,8 @@ const POLICY_URL =
   'https://beteksolutions-my.sharepoint.com/:b:/g/personal/direccion_betek_la/IQCIhM1fk4ztTJH_BeGFeS3pAVyKV4kHI3G1kQjBXt6BTGA?e=Ph5BYj';
 
 const NUM_DIMENSIONES = DIMENSIONES_CIBER.length; // 6
-const PASO_GATE = NUM_DIMENSIONES + 1; // 7
-const PASO_RESULTADOS = NUM_DIMENSIONES + 2; // 8
+const PASO_GATE = 0;
+const PASO_RESULTADOS = NUM_DIMENSIONES + 1; // 7
 
 // Para tracking GA4
 const NOMBRE_PASO_GA: Record<string, string> = {
