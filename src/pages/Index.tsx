@@ -188,14 +188,35 @@ export default function Index() {
             y te dice exactamente dónde invertir para no quedarte atrás.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-6">
             <Button size="lg" onClick={() => navigate('/diagnostico')} className="px-8">
               Diagnosticar mi organización — Gratis
             </Button>
             <Button variant="outline" size="lg" onClick={() => navigate('/diagnostico-individual')}>
-              Soy colaborador — quiero saber mi nivel de IA
+              ¿Cuál es tu nivel de IA? → Descúbrelo gratis
             </Button>
           </div>
+
+          {/* Niveles individuales */}
+          <div className="mb-6 mt-2">
+            <p className="text-xs text-muted-foreground mb-2">¿En cuál de estos niveles estás tú?</p>
+            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-foreground/75">
+              {NIVELES_IND.map((n, i) => (
+                <span key={n.nombre} className="inline-flex items-center gap-1.5">
+                  <span>{n.emoji}</span>
+                  <span>{n.nombre}</span>
+                  {i < NIVELES_IND.length - 1 && <span className="text-muted-foreground/50 mx-1.5 hidden sm:inline">·</span>}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {totalDiagnosticos !== null && (
+            <p className="text-xs text-muted-foreground mb-4 inline-flex items-center gap-1.5">
+              <span>✓</span>
+              <span>Más de {totalDiagnosticos}+ profesionales ya midieron su preparación para la IA</span>
+            </p>
+          )}
 
           <p className="text-xs text-muted-foreground">
             El diagnóstico organizacional es siempre gratuito.
@@ -205,11 +226,11 @@ export default function Index() {
         </div>
       </section>
 
-      {/* S2 — Two-track */}
+      {/* S2 — Así se ve tu resultado */}
       <section className="px-6 py-12 md:py-14 bg-card">
-        <div className="max-w-5xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-foreground text-center mb-3">
-            Dos instrumentos. Un solo radar IA.
+            Así se ve tu resultado
           </h2>
           <p className="text-muted-foreground text-center mb-10 max-w-2xl mx-auto text-sm leading-relaxed">
             El diagnóstico organizacional mide la percepción estratégica.
@@ -217,9 +238,64 @@ export default function Index() {
             Juntos revelan la brecha más importante que ninguna encuesta detecta.
           </p>
 
-          <div className="mb-10 max-w-3xl mx-auto">
-            <RadarMatrixIllustration />
+          <div className="grid lg:grid-cols-[1.4fr_1fr] gap-8 items-start mb-10">
+            <div>
+              <RadarMatrixIllustration />
+            </div>
+
+            {/* Demo individual result card */}
+            <div className="rounded-2xl bg-background border border-border p-6 relative">
+              <span className="absolute top-3 right-3 text-[10px] uppercase tracking-wider text-muted-foreground bg-muted/40 px-2 py-0.5 rounded">Ejemplo</span>
+              <p className="text-xs text-muted-foreground mb-4">Tu resultado · Ejemplo</p>
+
+              {/* Score ring */}
+              <div className="flex justify-center mb-4">
+                <div className="relative w-32 h-32">
+                  <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
+                    <circle cx="60" cy="60" r="52" fill="none" stroke="hsl(var(--muted))" strokeWidth="10" />
+                    <circle
+                      cx="60" cy="60" r="52" fill="none"
+                      stroke="#7C3AED" strokeWidth="10" strokeLinecap="round"
+                      strokeDasharray={`${(87 / 100) * (2 * Math.PI * 52)} ${2 * Math.PI * 52}`}
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="font-heading text-3xl font-extrabold text-foreground leading-none">87</span>
+                    <span className="text-xs text-muted-foreground mt-0.5">/100</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="text-center mb-5">
+                <p className="font-bold text-foreground" style={{ color: '#7C3AED' }}>🟣 Colaborador avanzado</p>
+                <p className="text-xs text-muted-foreground mt-1">Trabajas con IA de forma estratégica</p>
+              </div>
+
+              <div className="rounded-lg border border-border p-3 mb-5 bg-card/40">
+                <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">Radar · 4 competencias</p>
+                {[
+                  { label: 'Delegación', score: 91 },
+                  { label: 'Descripción', score: 82 },
+                  { label: 'Discernimiento', score: 79 },
+                  { label: 'Diligencia', score: 85 },
+                ].map(c => (
+                  <div key={c.label} className="flex items-center gap-2 text-xs mb-1.5 last:mb-0">
+                    <span className="w-24 text-foreground/80">{c.label}</span>
+                    <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
+                      <div className="h-full rounded-full" style={{ width: `${c.score}%`, backgroundColor: '#7C3AED' }} />
+                    </div>
+                    <span className="w-7 text-right text-foreground/70 tabular-nums">{c.score}</span>
+                  </div>
+                ))}
+              </div>
+
+              <Button className="w-full" variant="secondary" onClick={() => navigate('/diagnostico-individual')}>
+                Descubrir mi nivel — Gratis
+              </Button>
+            </div>
           </div>
+
+
 
           <div className="grid md:grid-cols-2 gap-6">
             {/* Org card */}
