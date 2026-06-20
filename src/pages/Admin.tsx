@@ -161,6 +161,9 @@ export default function AdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [leads, setLeads] = useState<LeadRow[]>([]);
   const [leadsSearch, setLeadsSearch] = useState('');
+  const [leadsOrg, setLeadsOrg] = useState<LeadOrgRow[]>([]);
+  const [leadsOrgSearch, setLeadsOrgSearch] = useState('');
+  const [leadsOrgTipo, setLeadsOrgTipo] = useState<'todos' | 'ia' | 'ciber'>('todos');
   const [ciberRows, setCiberRows] = useState<CiberRow[]>([]);
   const [ciberSearch, setCiberSearch] = useState('');
   const [reporte, setReporte] = useState<ReporteState>(REPORTE_INICIAL);
