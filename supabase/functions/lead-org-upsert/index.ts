@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
     }
     const { data, error } = await admin
       .from('leads_org')
-      .insert({ email: emailRaw, nombre, nombre_empresa: nombreEmpresa, cargo, tipo, score, nivel })
+      .insert({ email: emailRaw, nombre, nombre_empresa: nombreEmpresa, cargo, tipo, score, nivel, num_empleados: numEmpleados })
       .select('id')
       .single()
     if (error) throw error
