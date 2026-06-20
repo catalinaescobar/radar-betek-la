@@ -37,6 +37,7 @@ interface DiagnosticoResultadosProps {
   dimensionMasAlta?: DimensionInsight
   diagId?: string
   resultadosUrl?: string
+  isAuthenticated?: boolean
 }
 
 const SITE_URL = 'https://radar.betek.la'
@@ -51,21 +52,20 @@ const DiagnosticoResultadosEmail = ({
   dimensionMasAlta,
   diagId,
   resultadosUrl,
+  isAuthenticated = false,
 }: DiagnosticoResultadosProps) => {
   // Saludo solo con primer nombre
   const primerNombre = (nombre || 'Colaborador').trim().split(/\s+/)[0]
 
-  // Fortaleza para el texto de compartir
-  const sortedDims = [...dimensiones].sort((a, b) => b.score - a.score)
-  const fortNombre = dimensionMasAlta?.nombre ?? sortedDims[0]?.nombre ?? '—'
-
-  const shareMsg = `Acabo de medir mis competencias en IA y soy ${nivel} con ${scoreGeneral}/100 🤖 Mi mayor fortaleza: ${fortNombre}. ¿Cuál es el tuyo? radar.betek.la #AIFluency #InteligenciaArtificial #TransformacionDigital`
+  const shareMsg = `Acabo de medir mi nivel de IA y soy ${nivel} con ${scoreGeneral}/100 🚀 ¿Sabes cuál es el tuyo? Mídelo gratis en radar.betek.la`
   const linkedInUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(shareMsg)}`
 
-  // Link para volver a ver resultados
+  // Link para volver a ver resultados (solo si está autenticado)
   const verResultadosUrl = diagId
     ? `${SITE_URL}/diagnostico-individual?resultado=${diagId}`
     : (resultadosUrl ?? SITE_URL)
+
+  const diagnosticoOrgUrl = `${SITE_URL}/diagnostico`
 
   return (
     <Html lang="es" dir="ltr">
@@ -90,9 +90,13 @@ const DiagnosticoResultadosEmail = ({
             {nivelFrase ? <Text style={nivelFraseText}>{nivelFrase}</Text> : null}
           </Section>
 
-          {/* CTA: Ver resultados completos */}
+          {/* CTA: Ver resultados completos (autenticado) o Diagnóstico de empresa (anónimo) */}
           <Section style={ctaRow}>
-            <Button style={button} href={verResultadosUrl}>Ver mis resultados completos →</Button>
+            {isAuthenticated ? (
+              <Button style={button} href={verResultadosUrl}>Ver mis resultados completos →</Button>
+            ) : (
+              <Button style={button} href={diagnosticoOrgUrl}>Hacer el diagnóstico de mi empresa →</Button>
+            )}
           </Section>
 
           {/* Dimensiones */}
