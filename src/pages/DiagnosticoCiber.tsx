@@ -69,8 +69,9 @@ function shuffle<T>(arr: T[]): T[] {
 
 export default function DiagnosticoCiberPage() {
   const navigate = useNavigate();
-  // paso 1..6 dimensiones · 7 gate · 8 resultados
-  const [paso, setPaso] = useState(1);
+  // paso 0 gate · 1..6 dimensiones · 7 resultados
+  const [paso, setPaso] = useState(PASO_GATE);
+  const [leadOrgId, setLeadOrgId] = useState<string | null>(null);
   const [respuestas, setRespuestas] = useState<Record<string, number>>({});
   const [gate, setGate] = useState<DatosGate>({ nombre: '', email: '' });
   const [aceptaPolitica, setAceptaPolitica] = useState(false);
