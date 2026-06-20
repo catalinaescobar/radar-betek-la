@@ -78,16 +78,20 @@ Deno.serve(async (req) => {
     })
   }
 
-  const nombre = typeof contacto.nombre === 'string' ? contacto.nombre.trim() : ''
   const correo = typeof contacto.correo === 'string' ? contacto.correo.trim().toLowerCase() : ''
-  const empresaNombre = typeof contacto.empresa === 'string' ? contacto.empresa.trim() : ''
-
-  if (!nombre || !correo || !empresaNombre || !nivel) {
+  if (!correo || !nivel) {
     return new Response(JSON.stringify({ error: 'Invalid contact or diagnostic data' }), {
       status: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   }
+
+  const dominioFromEmail = extractDominio(correo) ?? ''
+  const nombreRaw = typeof contacto.nombre === 'string' ? contacto.nombre.trim() : ''
+  const empresaRaw = typeof contacto.empresa === 'string' ? contacto.empresa.trim() : ''
+  // Fallbacks when the gate only captured email + num_empleados.
+  const nombre = nombreRaw || (correo.split('@')[0] || 'Anónimo')
+  const empresaNombre = empresaRaw || dominioFromEmail || 'Sin especificar'
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
