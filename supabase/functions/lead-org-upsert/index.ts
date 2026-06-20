@@ -58,6 +58,9 @@ Deno.serve(async (req) => {
   const score = typeof body.score === 'number' && Number.isFinite(body.score)
     ? Math.round(body.score)
     : null
+  const numEmpleados = typeof body.num_empleados === 'number' && Number.isFinite(body.num_empleados)
+    ? Math.max(0, Math.round(body.num_empleados))
+    : null
 
   try {
     if (id) {
