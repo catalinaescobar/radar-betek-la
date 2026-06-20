@@ -501,7 +501,7 @@ export default function DiagnosticoCiberPage() {
           <ResultadosCiber
             scores={scores}
             nivel={nivel}
-            nombre={gate.nombre}
+            nombre={gate.email.trim().toLowerCase().split('@')[0] || 'Colaborador'}
             navigate={navigate}
             resultadoId={resultadoId}
           />
