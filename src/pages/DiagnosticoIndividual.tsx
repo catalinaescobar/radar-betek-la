@@ -1840,9 +1840,9 @@ export default function DiagnosticoIndividualPage() {
         logoImg.onload = () => res();
         logoImg.onerror = () => rej();
       });
-      const logoH = 26;
+      const logoH = 40;
       const logoW = logoImg.width * (logoH / logoImg.height);
-      ctx.drawImage(logoImg, 80, 580, logoW, logoH);
+      ctx.drawImage(logoImg, 80, 580 + (26 - logoH) / 2, logoW, logoH);
       ctx.fillStyle = 'rgba(255,255,255,0.15)';
       ctx.fillRect(80 + logoW + 14, 586, 1, 18);
       ctx.font = font('400', 13);
