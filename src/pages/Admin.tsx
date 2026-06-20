@@ -265,6 +265,13 @@ export default function AdminPage() {
         .order('created_at', { ascending: false });
       if (mounted) setLeads((leadsData ?? []) as LeadRow[]);
 
+      const { data: leadsOrgData } = await supabase
+        .from('leads_org')
+        .select('id, email, num_empleados, tipo, created_at')
+        .order('created_at', { ascending: false });
+      if (mounted) setLeadsOrg((leadsOrgData ?? []) as unknown as LeadOrgRow[]);
+
+
       const { data: ciberData } = await supabase
         .from('ciber_diagnosticos_org' as any)
         .select('id, nombre_respondiente, email_respondiente, cargo_respondiente, empresa_nombre, scores, nivel, created_at')
