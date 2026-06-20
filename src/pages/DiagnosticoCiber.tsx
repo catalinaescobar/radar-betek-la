@@ -318,13 +318,11 @@ export default function DiagnosticoCiberPage() {
       </header>
 
       <main className="flex-1 max-w-3xl w-full mx-auto px-6 py-10">
-        {!enResultados && (
+        {!enResultados && !enGate && (
           <div className="mb-8">
             <div className="flex items-center justify-between mb-2 text-xs text-muted-foreground">
               <span>
-                {enGate
-                  ? '¡Último paso!'
-                  : `Dimensión ${paso} de ${NUM_DIMENSIONES} · ${dimensionActual?.nombre}`}
+                {`Dimensión ${paso} de ${NUM_DIMENSIONES} · ${dimensionActual?.nombre}`}
               </span>
               <span>{progresoPct}%</span>
             </div>
