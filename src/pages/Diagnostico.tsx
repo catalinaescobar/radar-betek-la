@@ -17,7 +17,7 @@ import { safeErrorMessage, logError } from '@/lib/safe-error';
 import { useToast } from '@/hooks/use-toast';
 import { trackGA, markDiagnosticoStart, getElapsedSeconds } from '@/lib/gtag';
 
-type Phase = 'intro' | 'diagnostico' | 'contacto' | 'resultado';
+type Phase = 'intro' | 'gate' | 'diagnostico' | 'contacto' | 'resultado';
 
 const DIMS_ORDER = ['I', 'L', 'C', 'D', 'T', 'F'];
 const TOTAL_STEPS = PREGUNTAS.length + 1;
