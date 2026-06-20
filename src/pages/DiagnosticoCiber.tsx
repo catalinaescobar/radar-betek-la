@@ -429,33 +429,38 @@ export default function DiagnosticoCiberPage() {
           <section className="rounded-xl border border-border bg-card p-6 md:p-8 space-y-5">
             <div>
               <h1 className="text-2xl md:text-3xl font-extrabold mb-2">
-                Antes de comenzar
+                Diagnóstico Organizacional de Ciberseguridad
               </h1>
               <p className="text-sm text-muted-foreground">
-                Cuéntanos quién eres para enviarte tu reporte completo al finalizar el diagnóstico.
+                Conoce el nivel de madurez en ciberseguridad de tu organización en 10 minutos.
               </p>
             </div>
             <div className="grid gap-4">
               <div>
-                <Label htmlFor="nombre">Nombre completo</Label>
-                <Input
-                  id="nombre"
-                  value={gate.nombre}
-                  onChange={(e) => setGate({ ...gate, nombre: e.target.value })}
-                  placeholder="Tu nombre"
-                  autoFocus
-                />
-              </div>
-              <div>
-                <Label htmlFor="email">Email corporativo</Label>
+                <Label htmlFor="email">Correo corporativo</Label>
                 <Input
                   id="email"
                   type="email"
                   value={gate.email}
                   onChange={(e) => setGate({ ...gate, email: e.target.value })}
                   placeholder="tu@empresa.com"
+                  autoFocus
                 />
               </div>
+              <div>
+                <Label htmlFor="num_empleados">Número de empleados</Label>
+                <Input
+                  id="num_empleados"
+                  type="number"
+                  min={1}
+                  value={gate.numEmpleados}
+                  onChange={(e) => setGate({ ...gate, numEmpleados: e.target.value.replace(/[^\d]/g, '') })}
+                  placeholder="Ej: 50"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Ingresa tu correo para recibir tu resultado al finalizar.
+              </p>
               <label className="flex items-start gap-3 text-sm text-muted-foreground cursor-pointer">
                 <input
                   type="checkbox"
