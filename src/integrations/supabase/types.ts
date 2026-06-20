@@ -433,6 +433,7 @@ export type Database = {
           nivel: string | null
           nombre: string | null
           nombre_empresa: string | null
+          num_empleados: number | null
           score: number | null
           tipo: string
           updated_at: string
@@ -445,6 +446,7 @@ export type Database = {
           nivel?: string | null
           nombre?: string | null
           nombre_empresa?: string | null
+          num_empleados?: number | null
           score?: number | null
           tipo: string
           updated_at?: string
@@ -457,6 +459,7 @@ export type Database = {
           nivel?: string | null
           nombre?: string | null
           nombre_empresa?: string | null
+          num_empleados?: number | null
           score?: number | null
           tipo?: string
           updated_at?: string

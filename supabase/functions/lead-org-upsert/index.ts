@@ -58,6 +58,9 @@ Deno.serve(async (req) => {
   const score = typeof body.score === 'number' && Number.isFinite(body.score)
     ? Math.round(body.score)
     : null
+  const numEmpleados = typeof body.num_empleados === 'number' && Number.isFinite(body.num_empleados)
+    ? Math.max(0, Math.round(body.num_empleados))
+    : null
 
   try {
     if (id) {
@@ -67,6 +70,7 @@ Deno.serve(async (req) => {
       if (cargo) patch.cargo = cargo
       if (nivel) patch.nivel = nivel
       if (score !== null) patch.score = score
+      if (numEmpleados !== null) patch.num_empleados = numEmpleados
       if (emailRaw && EMAIL_RE.test(emailRaw)) patch.email = emailRaw
       if (Object.keys(patch).length === 0) {
         return new Response(JSON.stringify({ id }), {
@@ -93,7 +97,7 @@ Deno.serve(async (req) => {
     }
     const { data, error } = await admin
       .from('leads_org')
-      .insert({ email: emailRaw, nombre, nombre_empresa: nombreEmpresa, cargo, tipo, score, nivel })
+      .insert({ email: emailRaw, nombre, nombre_empresa: nombreEmpresa, cargo, tipo, score, nivel, num_empleados: numEmpleados })
       .select('id')
       .single()
     if (error) throw error

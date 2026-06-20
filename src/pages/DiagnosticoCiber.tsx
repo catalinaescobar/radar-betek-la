@@ -21,8 +21,8 @@ import {
 import { RECOMENDACIONES_CIBER } from '@/data/recomendacionesCiber';
 
 interface DatosGate {
-  nombre: string;
   email: string;
+  numEmpleados: string;
 }
 
 const POLICY_URL =
@@ -73,7 +73,7 @@ export default function DiagnosticoCiberPage() {
   const [paso, setPaso] = useState(PASO_GATE);
   const [leadOrgId, setLeadOrgId] = useState<string | null>(null);
   const [respuestas, setRespuestas] = useState<Record<string, number>>({});
-  const [gate, setGate] = useState<DatosGate>({ nombre: '', email: '' });
+  const [gate, setGate] = useState<DatosGate>({ email: '', numEmpleados: '' });
   const [aceptaPolitica, setAceptaPolitica] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -148,16 +148,19 @@ export default function DiagnosticoCiberPage() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [paso, completado]);
 
+  const empleadosNum = parseInt(gate.numEmpleados, 10);
+  const empleadosValido = Number.isFinite(empleadosNum) && empleadosNum >= 1;
+
   const validarGate = (): string | null => {
-    if (!gate.nombre.trim()) return 'Ingresa tu nombre.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gate.email.trim())) return 'Email no válido.';
+    if (!empleadosValido) return 'Ingresa el número de empleados.';
     if (!aceptaPolitica) return 'Debes aceptar la política de tratamiento de datos.';
     return null;
   };
 
   const gateValido =
-    gate.nombre.trim().length > 0 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gate.email.trim()) &&
+    empleadosValido &&
     aceptaPolitica;
 
   // Gate inicial: captura lead y avanza a la primera dimensión.
@@ -170,8 +173,8 @@ export default function DiagnosticoCiberPage() {
       const { data, error: leadErr } = await supabase.functions.invoke('lead-org-upsert', {
         body: {
           email: gate.email.trim().toLowerCase(),
-          nombre: gate.nombre.trim(),
           tipo: 'ciber',
+          num_empleados: empleadosNum,
         },
       });
       if (!leadErr && (data as { id?: string } | null)?.id) {
@@ -185,6 +188,7 @@ export default function DiagnosticoCiberPage() {
     setPaso(1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
 
   // Finalizar: tras responder las 6 dimensiones, guarda diagnóstico + envía email.
   const finalizarDiagnostico = async () => {
@@ -201,7 +205,7 @@ export default function DiagnosticoCiberPage() {
           id: newId,
           empresa_id: null,
           creado_por: null,
-          nombre_respondiente: gate.nombre.trim(),
+          nombre_respondiente: gate.email.trim().toLowerCase().split('@')[0] || 'Anónimo',
           email_respondiente: gate.email.trim().toLowerCase(),
           cargo_respondiente: null,
           empresa_nombre: null,
@@ -256,7 +260,7 @@ export default function DiagnosticoCiberPage() {
             recipientEmail: gate.email.trim(),
             idempotencyKey,
             templateData: {
-              nombre: gate.nombre.trim() || 'Colaborador',
+              nombre: gate.email.trim().toLowerCase().split('@')[0] || 'Colaborador',
               scoreGeneral: finalScores.overall,
               nivel: finalNivel,
               nivelFrase: DESCRIPCIONES_NIVEL_CIBER[finalNivel] ?? '',
@@ -425,33 +429,38 @@ export default function DiagnosticoCiberPage() {
           <section className="rounded-xl border border-border bg-card p-6 md:p-8 space-y-5">
             <div>
               <h1 className="text-2xl md:text-3xl font-extrabold mb-2">
-                Antes de comenzar
+                Diagnóstico Organizacional de Ciberseguridad
               </h1>
               <p className="text-sm text-muted-foreground">
-                Cuéntanos quién eres para enviarte tu reporte completo al finalizar el diagnóstico.
+                Conoce el nivel de madurez en ciberseguridad de tu organización en 10 minutos.
               </p>
             </div>
             <div className="grid gap-4">
               <div>
-                <Label htmlFor="nombre">Nombre completo</Label>
-                <Input
-                  id="nombre"
-                  value={gate.nombre}
-                  onChange={(e) => setGate({ ...gate, nombre: e.target.value })}
-                  placeholder="Tu nombre"
-                  autoFocus
-                />
-              </div>
-              <div>
-                <Label htmlFor="email">Email corporativo</Label>
+                <Label htmlFor="email">Correo corporativo</Label>
                 <Input
                   id="email"
                   type="email"
                   value={gate.email}
                   onChange={(e) => setGate({ ...gate, email: e.target.value })}
                   placeholder="tu@empresa.com"
+                  autoFocus
                 />
               </div>
+              <div>
+                <Label htmlFor="num_empleados">Número de empleados</Label>
+                <Input
+                  id="num_empleados"
+                  type="number"
+                  min={1}
+                  value={gate.numEmpleados}
+                  onChange={(e) => setGate({ ...gate, numEmpleados: e.target.value.replace(/[^\d]/g, '') })}
+                  placeholder="Ej: 50"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Ingresa tu correo para recibir tu resultado al finalizar.
+              </p>
               <label className="flex items-start gap-3 text-sm text-muted-foreground cursor-pointer">
                 <input
                   type="checkbox"
@@ -492,7 +501,7 @@ export default function DiagnosticoCiberPage() {
           <ResultadosCiber
             scores={scores}
             nivel={nivel}
-            nombre={gate.nombre}
+            nombre={gate.email.trim().toLowerCase().split('@')[0] || 'Colaborador'}
             navigate={navigate}
             resultadoId={resultadoId}
           />

@@ -40,6 +40,8 @@ export default function DiagnosticoPage() {
   const [contacto, setContacto] = useState({
     nombre: '', correo: '', empresa: '',
   });
+  const [numEmpleados, setNumEmpleados] = useState<string>('');
+  const [aceptaPolitica, setAceptaPolitica] = useState(false);
   const [scores, setScores] = useState<ReturnType<typeof calcularScores> | null>(null);
   const [saving, setSaving] = useState(false);
   const [animating, setAnimating] = useState(false);
@@ -571,28 +573,24 @@ export default function DiagnosticoPage() {
     );
   }
 
-  // ─── GATE (capturar nombre + correo + empresa al inicio, flujo público) ───
+  // ─── GATE (capturar correo + num_empleados al inicio, flujo público) ───
   if (phase === 'gate') {
     const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contacto.correo.trim());
-    const canSubmit =
-      contacto.nombre.trim().length > 0 &&
-      emailValid &&
-      contacto.empresa.trim().length > 0;
+    const empleadosNum = parseInt(numEmpleados, 10);
+    const empleadosValid = Number.isFinite(empleadosNum) && empleadosNum >= 1;
+    const canSubmit = emailValid && empleadosValid && aceptaPolitica;
 
     const handleGateSubmit = async () => {
       if (!canSubmit) return;
       setSaving(true);
       const emailClean = contacto.correo.trim().toLowerCase();
-      const nombreClean = contacto.nombre.trim();
-      const empresaClean = contacto.empresa.trim();
-      setContacto({ nombre: nombreClean, correo: emailClean, empresa: empresaClean });
+      setContacto(p => ({ ...p, correo: emailClean }));
       try {
         const { data, error } = await supabase.functions.invoke('lead-org-upsert', {
           body: {
             email: emailClean,
-            nombre: nombreClean,
-            nombre_empresa: empresaClean,
             tipo: 'ia',
+            num_empleados: empleadosNum,
           },
         });
         if (!error && (data as { id?: string } | null)?.id) {
@@ -624,62 +622,67 @@ export default function DiagnosticoPage() {
               <div className="text-center mb-6">
                 <span className="text-4xl mb-3 block">🏢</span>
                 <h1 className="font-heading text-2xl font-extrabold text-foreground mb-2">
-                  Antes de comenzar
+                  Diagnóstico Organizacional de IA
                 </h1>
                 <p className="text-muted-foreground text-sm leading-relaxed">
-                  Cuéntanos quién eres para enviarte tu informe completo al finalizar.
+                  Conoce el nivel de madurez en IA de tu organización en 10 minutos.
                 </p>
               </div>
               <div className="space-y-4">
                 <div>
-                  <label className="text-sm text-muted-foreground mb-1 block">Nombre *</label>
-                  <Input
-                    value={contacto.nombre}
-                    onChange={e => setContacto(p => ({ ...p, nombre: e.target.value }))}
-                    placeholder="Tu nombre"
-                    autoFocus
-                  />
-                </div>
-                <div>
-                  <label className="text-sm text-muted-foreground mb-1 block">Correo corporativo *</label>
+                  <label className="text-sm text-muted-foreground mb-1 block">Correo corporativo</label>
                   <Input
                     type="email"
                     value={contacto.correo}
                     onChange={e => setContacto(p => ({ ...p, correo: e.target.value }))}
                     onKeyDown={(e) => { if (e.key === 'Enter' && canSubmit) handleGateSubmit(); }}
                     placeholder="tu@empresa.com"
+                    autoFocus
                   />
                 </div>
                 <div>
-                  <label className="text-sm text-muted-foreground mb-1 block">Empresa *</label>
+                  <label className="text-sm text-muted-foreground mb-1 block">Número de empleados</label>
                   <Input
-                    value={contacto.empresa}
-                    onChange={e => setContacto(p => ({ ...p, empresa: e.target.value }))}
-                    placeholder="Nombre de tu empresa"
+                    type="number"
+                    min={1}
+                    value={numEmpleados}
+                    onChange={e => setNumEmpleados(e.target.value.replace(/[^\d]/g, ''))}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && canSubmit) handleGateSubmit(); }}
+                    placeholder="Ej: 50"
                   />
                 </div>
-                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                  🔒 Información confidencial — no hacemos spam ni compartimos sus datos con terceros.
+                <p className="text-xs text-muted-foreground">
+                  Ingresa tu correo para recibir tu resultado al finalizar.
                 </p>
+                <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={aceptaPolitica}
+                    onChange={e => setAceptaPolitica(e.target.checked)}
+                  />
+                  <span>
+                    Acepto la{' '}
+                    <a
+                      href="https://beteksolutions-my.sharepoint.com/:b:/g/personal/direccion_betek_la/IQCIhM1fk4ztTJH_BeGFeS3pAVyKV4kHI3G1kQjBXt6BTGA?e=Ph5BYj"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline"
+                    >
+                      política de tratamiento de datos
+                    </a>{' '}
+                    de BeTek.
+                  </span>
+                </label>
                 <Button
                   className="w-full"
                   size="lg"
                   disabled={!canSubmit || saving}
                   onClick={handleGateSubmit}
+                  style={{ backgroundColor: '#6C46EB' }}
                 >
-                  {saving ? 'Guardando...' : 'Comenzar diagnóstico_'}
+                  {saving ? 'Guardando...' : 'Comenzar diagnóstico'}
                 </Button>
-                <p className="text-[11px] text-muted-foreground text-center">
-                  Al continuar autorizas a BeTek almacenar tus datos de forma confidencial, conforme a nuestra{' '}
-                  <a
-                    href="https://beteksolutions-my.sharepoint.com/:b:/g/personal/direccion_betek_la/IQCIhM1fk4ztTJH_BeGFeS3pAVyKV4kHI3G1kQjBXt6BTGA?e=Ph5BYj"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    Política de tratamiento de datos
-                  </a>.
-                </p>
               </div>
             </div>
           </div>

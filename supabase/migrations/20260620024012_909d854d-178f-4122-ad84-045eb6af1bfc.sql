@@ -1,0 +1,1 @@
+ALTER TABLE public.leads_org ADD COLUMN IF NOT EXISTS num_empleados integer;
