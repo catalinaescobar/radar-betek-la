@@ -73,6 +73,15 @@ interface LeadRow {
   created_at: string;
 }
 
+interface LeadOrgRow {
+  id: string;
+  email: string;
+  num_empleados: number | null;
+  tipo: 'ia' | 'ciber';
+  created_at: string;
+}
+
+
 interface CiberRow {
   id: string;
   nombre_respondiente: string | null;
