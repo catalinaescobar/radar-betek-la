@@ -40,6 +40,8 @@ export default function DiagnosticoPage() {
   const [contacto, setContacto] = useState({
     nombre: '', correo: '', empresa: '',
   });
+  const [numEmpleados, setNumEmpleados] = useState<string>('');
+  const [aceptaPolitica, setAceptaPolitica] = useState(false);
   const [scores, setScores] = useState<ReturnType<typeof calcularScores> | null>(null);
   const [saving, setSaving] = useState(false);
   const [animating, setAnimating] = useState(false);
