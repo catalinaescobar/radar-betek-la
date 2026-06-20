@@ -421,15 +421,15 @@ export default function DiagnosticoCiberPage() {
           </section>
         )}
 
-        {/* Paso 7 — Gate */}
+        {/* Paso 0 — Gate (capturar datos antes de comenzar) */}
         {enGate && (
           <section className="rounded-xl border border-border bg-card p-6 md:p-8 space-y-5">
             <div>
               <h1 className="text-2xl md:text-3xl font-extrabold mb-2">
-                ¡Tu diagnóstico está listo!
+                Antes de comenzar
               </h1>
               <p className="text-sm text-muted-foreground">
-                Ingresa tus datos para ver tu reporte completo y recibirlo en tu correo.
+                Cuéntanos quién eres para enviarte tu reporte completo al finalizar el diagnóstico.
               </p>
             </div>
             <div className="grid gap-4">
@@ -440,10 +440,11 @@ export default function DiagnosticoCiberPage() {
                   value={gate.nombre}
                   onChange={(e) => setGate({ ...gate, nombre: e.target.value })}
                   placeholder="Tu nombre"
+                  autoFocus
                 />
               </div>
               <div>
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">Email corporativo</Label>
                 <Input
                   id="email"
                   type="email"
@@ -474,25 +475,14 @@ export default function DiagnosticoCiberPage() {
               </label>
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <div className="flex items-center justify-between">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setError(null);
-                  setPaso(NUM_DIMENSIONES);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                disabled={guardando}
-              >
-                ← Anterior
-              </Button>
+            <div className="flex items-center justify-end">
               <Button
                 onClick={enviarGate}
                 disabled={!gateValido || guardando}
                 style={{ background: COLOR_PRIMARIO_CIBER }}
                 className="text-white hover:opacity-90"
               >
-                {guardando ? 'Guardando…' : 'Ver mi reporte →'}
+                {guardando ? 'Guardando…' : 'Comenzar diagnóstico →'}
               </Button>
             </div>
           </section>
