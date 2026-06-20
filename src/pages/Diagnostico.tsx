@@ -571,6 +571,123 @@ export default function DiagnosticoPage() {
     );
   }
 
+  // ─── GATE (capturar nombre + correo + empresa al inicio, flujo público) ───
+  if (phase === 'gate') {
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contacto.correo.trim());
+    const canSubmit =
+      contacto.nombre.trim().length > 0 &&
+      emailValid &&
+      contacto.empresa.trim().length > 0;
+
+    const handleGateSubmit = async () => {
+      if (!canSubmit) return;
+      setSaving(true);
+      const emailClean = contacto.correo.trim().toLowerCase();
+      const nombreClean = contacto.nombre.trim();
+      const empresaClean = contacto.empresa.trim();
+      setContacto({ nombre: nombreClean, correo: emailClean, empresa: empresaClean });
+      try {
+        const { data, error } = await supabase.functions.invoke('lead-org-upsert', {
+          body: {
+            email: emailClean,
+            nombre: nombreClean,
+            nombre_empresa: empresaClean,
+            tipo: 'ia',
+          },
+        });
+        if (!error && (data as { id?: string } | null)?.id) {
+          leadOrgIdRef.current = (data as { id: string }).id;
+        }
+      } catch (err) {
+        console.warn('lead-org-upsert (insert) failed:', err);
+      }
+      if (!emailCapturedRef.current) {
+        emailCapturedRef.current = true;
+        trackGA('email_capturado', { tipo_diagnostico: 'org_ia', paso_donde_se_pidio: 0 });
+      }
+      setSaving(false);
+      setPhase('diagnostico');
+    };
+
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <header className="border-b border-border px-6 py-4">
+          <div className="max-w-3xl mx-auto flex items-center justify-between">
+            <button onClick={() => setPhase('intro')} className="text-muted-foreground hover:text-foreground transition-colors text-sm">← Atrás</button>
+            <Logo size="sm" linkTo="/" />
+            <span className="text-sm text-muted-foreground">Diagnóstico empresa</span>
+          </div>
+        </header>
+        <main className="flex-1 flex items-center justify-center px-6 py-12">
+          <div className="max-w-md w-full">
+            <div className="rounded-2xl border border-border bg-card p-8">
+              <div className="text-center mb-6">
+                <span className="text-4xl mb-3 block">🏢</span>
+                <h1 className="font-heading text-2xl font-extrabold text-foreground mb-2">
+                  Antes de comenzar
+                </h1>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  Cuéntanos quién eres para enviarte tu informe completo al finalizar.
+                </p>
+              </div>
+              <div className="space-y-4">
+                <div>
+                  <label className="text-sm text-muted-foreground mb-1 block">Nombre *</label>
+                  <Input
+                    value={contacto.nombre}
+                    onChange={e => setContacto(p => ({ ...p, nombre: e.target.value }))}
+                    placeholder="Tu nombre"
+                    autoFocus
+                  />
+                </div>
+                <div>
+                  <label className="text-sm text-muted-foreground mb-1 block">Correo corporativo *</label>
+                  <Input
+                    type="email"
+                    value={contacto.correo}
+                    onChange={e => setContacto(p => ({ ...p, correo: e.target.value }))}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && canSubmit) handleGateSubmit(); }}
+                    placeholder="tu@empresa.com"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm text-muted-foreground mb-1 block">Empresa *</label>
+                  <Input
+                    value={contacto.empresa}
+                    onChange={e => setContacto(p => ({ ...p, empresa: e.target.value }))}
+                    placeholder="Nombre de tu empresa"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                  🔒 Información confidencial — no hacemos spam ni compartimos sus datos con terceros.
+                </p>
+                <Button
+                  className="w-full"
+                  size="lg"
+                  disabled={!canSubmit || saving}
+                  onClick={handleGateSubmit}
+                >
+                  {saving ? 'Guardando...' : 'Comenzar diagnóstico_'}
+                </Button>
+                <p className="text-[11px] text-muted-foreground text-center">
+                  Al continuar autorizas a BeTek almacenar tus datos de forma confidencial, conforme a nuestra{' '}
+                  <a
+                    href="https://beteksolutions-my.sharepoint.com/:b:/g/personal/direccion_betek_la/IQCIhM1fk4ztTJH_BeGFeS3pAVyKV4kHI3G1kQjBXt6BTGA?e=Ph5BYj"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary hover:underline"
+                  >
+                    Política de tratamiento de datos
+                  </a>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   // ─── DIAGNOSTICO ───
   if (phase === 'diagnostico' && pregunta) {
     const isSelected = respuestas[pregunta.id] !== undefined;
