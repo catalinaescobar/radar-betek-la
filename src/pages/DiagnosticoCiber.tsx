@@ -205,7 +205,7 @@ export default function DiagnosticoCiberPage() {
           id: newId,
           empresa_id: null,
           creado_por: null,
-          nombre_respondiente: gate.nombre.trim(),
+          nombre_respondiente: gate.email.trim().toLowerCase().split('@')[0] || 'Anónimo',
           email_respondiente: gate.email.trim().toLowerCase(),
           cargo_respondiente: null,
           empresa_nombre: null,
