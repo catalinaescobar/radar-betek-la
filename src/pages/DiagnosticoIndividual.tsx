@@ -11,7 +11,8 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScoreRing } from '@/components/ScoreRing';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Linkedin, Link as LinkIcon } from 'lucide-react';
+import { Linkedin, Link as LinkIcon, Download } from 'lucide-react';
+import logoBetekWhite from '@/assets/logo-betek-white.png';
 import { Radar, RadarChart as RechartsRadar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from 'recharts';
 import {
   DIMENSIONES_IND,
@@ -1700,6 +1701,175 @@ export default function DiagnosticoIndividualPage() {
     }
   };
 
+  const downloadShareCard = async () => {
+    trackGA('descargar_tarjeta_linkedin', { nivel: nivel.nivel, score: scores.overall });
+    const score = scores.overall;
+    const nivelStr = nivel.nivel;
+    const descripcion = nivel.frase;
+    // Map nivel.color tailwind class to hex
+    const colorMap: Record<string, string> = {
+      'text-red-400': '#F87171',
+      'text-warning': '#F9B32A',
+      'text-primary': '#6C46EB',
+      'text-purple-400': '#C084FC',
+      'text-success': '#22C55E',
+    };
+    const colorNivel = colorMap[nivel.color] || '#6C46EB';
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 628;
+    const ctx = canvas.getContext('2d')!;
+
+    const roundRect = (x: number, y: number, w: number, h: number, r: number) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    };
+
+    ctx.fillStyle = '#04080F';
+    ctx.fillRect(0, 0, 1200, 628);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.045)';
+    for (let x = 16; x < 1200; x += 32) {
+      for (let y = 16; y < 628; y += 32) {
+        ctx.beginPath();
+        ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.fillStyle = '#6C46EB';
+    ctx.fillRect(0, 0, 1200, 5);
+
+    const font = (weight: string, size: number) =>
+      `${weight} ${size}px 'DM Sans', system-ui, -apple-system, sans-serif`;
+
+    const badgeLabel = 'BeTek Radar IA · Diagnóstico Individual';
+    ctx.font = font('500', 13);
+    const badgeTextW = ctx.measureText(badgeLabel).width;
+    const badgePadX = 20;
+    const badgeH = 34;
+    const badgeX = 80;
+    const badgeY = 60;
+    const badgeW = badgeTextW + badgePadX * 2 + 20;
+
+    ctx.strokeStyle = 'rgba(108,70,235,0.45)';
+    ctx.lineWidth = 1.5;
+    roundRect(badgeX, badgeY, badgeW, badgeH, badgeH / 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#6C46EB';
+    ctx.beginPath();
+    ctx.arc(badgeX + badgePadX, badgeY + badgeH / 2, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#A78BFA';
+    ctx.fillText(badgeLabel, badgeX + badgePadX + 10, badgeY + badgeH / 2 + 5);
+
+    const parenIdx = nivelStr.indexOf('(');
+    const nivelMain = parenIdx > -1 ? nivelStr.slice(0, parenIdx).trim() : nivelStr;
+    const nivelSub = parenIdx > -1 ? nivelStr.slice(parenIdx).trim() : '';
+
+    const dotRadius = 7;
+    const leftX = 80;
+    const nameY = 190;
+
+    ctx.fillStyle = colorNivel;
+    ctx.beginPath();
+    ctx.arc(leftX + dotRadius, nameY - 14, dotRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = font('800', 54);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(nivelMain, leftX + dotRadius * 2 + 10, nameY);
+
+    if (nivelSub) {
+      ctx.font = font('300', 54);
+      ctx.fillStyle = 'rgba(255,255,255,0.38)';
+      ctx.fillText(nivelSub, leftX + dotRadius * 2 + 10, nameY + 62);
+    }
+
+    ctx.font = font('400', 19);
+    ctx.fillStyle = 'rgba(255,255,255,0.42)';
+    const tagY = nivelSub ? nameY + 100 : nameY + 50;
+    ctx.fillText(descripcion, leftX + dotRadius * 2 + 10, tagY);
+
+    const ringX = 940;
+    const ringY = 300;
+    const ringR = 100;
+    const strokeW = 14;
+
+    ctx.beginPath();
+    ctx.arc(ringX, ringY, ringR, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.lineWidth = strokeW;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(ringX, ringY, ringR, -Math.PI / 2, -Math.PI / 2 + (score / 100) * Math.PI * 2);
+    ctx.strokeStyle = colorNivel;
+    ctx.lineWidth = strokeW;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.font = font('800', 72);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(score), ringX, ringY + 20);
+
+    ctx.font = font('400', 22);
+    ctx.fillStyle = 'rgba(255,255,255,0.32)';
+    ctx.fillText('/100', ringX, ringY + 58);
+
+    ctx.textAlign = 'left';
+
+    try {
+      const logoImg = new Image();
+      logoImg.crossOrigin = 'anonymous';
+      logoImg.src = logoBetekWhite;
+      await new Promise<void>((res, rej) => {
+        logoImg.onload = () => res();
+        logoImg.onerror = () => rej();
+      });
+      const logoH = 26;
+      const logoW = logoImg.width * (logoH / logoImg.height);
+      ctx.drawImage(logoImg, 80, 580, logoW, logoH);
+      ctx.fillStyle = 'rgba(255,255,255,0.15)';
+      ctx.fillRect(80 + logoW + 14, 586, 1, 18);
+      ctx.font = font('400', 13);
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      ctx.fillText('radar.betek.la', 80 + logoW + 30, 597);
+    } catch {
+      ctx.font = font('500', 13);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillText('BeTek by Makaia', 80, 597);
+      ctx.fillStyle = 'rgba(255,255,255,0.15)';
+      ctx.fillRect(80 + 120, 586, 1, 18);
+      ctx.font = font('400', 13);
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      ctx.fillText('radar.betek.la', 80 + 136, 597);
+    }
+
+    ctx.font = font('400', 13);
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    ctx.textAlign = 'right';
+    ctx.fillText('Haz tu diagnóstico gratis en radar.betek.la', 1120, 597);
+
+    const link = document.createElement('a');
+    link.download = `radar-ia-${nivelMain.toLowerCase().replace(/\s+/g, '-')}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <DiagHeader />
@@ -1754,6 +1924,13 @@ export default function DiagnosticoIndividualPage() {
                     }}
                   >
                     <LinkIcon className="w-4 h-4 mr-2" /> {copiedLink ? '¡Copiado!' : 'Copiar enlace'}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={downloadShareCard}
+                  >
+                    <Download className="w-4 h-4 mr-2" /> Descargar tarjeta
                   </Button>
                 </div>
               </div>
