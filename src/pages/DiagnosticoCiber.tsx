@@ -21,8 +21,8 @@ import {
 import { RECOMENDACIONES_CIBER } from '@/data/recomendacionesCiber';
 
 interface DatosGate {
-  nombre: string;
   email: string;
+  numEmpleados: string;
 }
 
 const POLICY_URL =
