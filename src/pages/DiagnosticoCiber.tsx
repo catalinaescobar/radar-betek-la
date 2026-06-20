@@ -260,7 +260,7 @@ export default function DiagnosticoCiberPage() {
             recipientEmail: gate.email.trim(),
             idempotencyKey,
             templateData: {
-              nombre: gate.nombre.trim() || 'Colaborador',
+              nombre: gate.email.trim().toLowerCase().split('@')[0] || 'Colaborador',
               scoreGeneral: finalScores.overall,
               nivel: finalNivel,
               nivelFrase: DESCRIPCIONES_NIVEL_CIBER[finalNivel] ?? '',
