@@ -73,7 +73,7 @@ export default function DiagnosticoCiberPage() {
   const [paso, setPaso] = useState(PASO_GATE);
   const [leadOrgId, setLeadOrgId] = useState<string | null>(null);
   const [respuestas, setRespuestas] = useState<Record<string, number>>({});
-  const [gate, setGate] = useState<DatosGate>({ nombre: '', email: '' });
+  const [gate, setGate] = useState<DatosGate>({ email: '', numEmpleados: '' });
   const [aceptaPolitica, setAceptaPolitica] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
