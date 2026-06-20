@@ -1995,6 +1995,36 @@ export default function DiagnosticoIndividualPage() {
                 </div>
               )}
 
+              {/* ─── 3.2 RECOMENDACIONES ACCIONABLES ─── */}
+              {weakestDim && (() => {
+                const dimKey = getDimensionKey(weakestDim.nombre);
+                const nivelDim = getNivelDimension(scores.dimensiones[weakestDimId] ?? 0);
+                const recomendacion = RECOMENDACIONES_INDIVIDUAL[dimKey]?.[nivelDim];
+                if (!recomendacion) return null;
+                return (
+                  <div className="mt-6 rounded-xl p-6 bg-purple-500/5 border border-purple-500/20">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-xl">🎯</span>
+                      <h2 className="font-heading text-lg font-bold text-foreground">
+                        Cómo mejorar tu {weakestDim.nombre}
+                      </h2>
+                    </div>
+                    <p className="text-sm text-purple-300 mb-4">{recomendacion.titulo}</p>
+                    <ol className="space-y-3">
+                      {recomendacion.pasos.map((paso, i) => (
+                        <li key={i} className="flex gap-3">
+                          <span className="flex-shrink-0 w-7 h-7 rounded-full bg-purple-500/20 text-purple-300 text-sm font-bold flex items-center justify-center">
+                            {i + 1}
+                          </span>
+                          <p className="text-sm text-gray-300 leading-relaxed pt-0.5">{paso}</p>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                );
+              })()}
+
+
               {/* ─── 3.5 COMPARTIR EN LINKEDIN ─── */}
               <ResultadoShareCard
                 textoResultado={textoCompartirResultado}
