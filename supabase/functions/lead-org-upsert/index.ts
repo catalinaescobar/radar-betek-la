@@ -70,6 +70,7 @@ Deno.serve(async (req) => {
       if (cargo) patch.cargo = cargo
       if (nivel) patch.nivel = nivel
       if (score !== null) patch.score = score
+      if (numEmpleados !== null) patch.num_empleados = numEmpleados
       if (emailRaw && EMAIL_RE.test(emailRaw)) patch.email = emailRaw
       if (Object.keys(patch).length === 0) {
         return new Response(JSON.stringify({ id }), {
