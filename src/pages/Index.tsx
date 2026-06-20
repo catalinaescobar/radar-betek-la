@@ -60,12 +60,21 @@ const PERSONAS = [
   },
 ];
 
+const NIVELES_IND = [
+  { emoji: '🔴', nombre: 'Novato' },
+  { emoji: '🟡', nombre: 'Explorador' },
+  { emoji: '🔵', nombre: 'Usuario efectivo' },
+  { emoji: '🟣', nombre: 'Colaborador avanzado' },
+  { emoji: '🟢', nombre: 'Referente' },
+];
+
 export default function Index() {
   const navigate = useNavigate();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [userName, setUserName] = useState<string>('');
   const [videoOpen, setVideoOpen] = useState(false);
+  const [totalDiagnosticos, setTotalDiagnosticos] = useState<number | null>(null);
 
   const [userEmail, setUserEmail] = useState('');
   const [empresaInfo, setEmpresaInfo] = useState({ nombre: '', planNombre: '', planSlug: '' });
@@ -78,10 +87,21 @@ export default function Index() {
     }
   }, []);
 
+  useEffect(() => {
+    (supabase.rpc as any)('get_total_diagnosticos_publico')
+      .then(({ data, error }: any) => {
+        if (!error && typeof data === 'number' && data >= 10) {
+          setTotalDiagnosticos(Math.floor(data / 10) * 10);
+        }
+      });
+  }, []);
+
   const handleCloseVideo = () => {
     setVideoOpen(false);
     localStorage.setItem('betek_video_seen', '1');
   };
+
+
 
 
   useEffect(() => {
