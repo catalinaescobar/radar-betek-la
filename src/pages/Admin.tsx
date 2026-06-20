@@ -503,6 +503,16 @@ export default function AdminPage() {
           <LeadsPanel leads={leads} search={leadsSearch} onSearchChange={setLeadsSearch} />
         </TabsContent>
 
+        <TabsContent value="leads-org">
+          <LeadsOrgPanel
+            leads={leadsOrg}
+            search={leadsOrgSearch}
+            onSearchChange={setLeadsOrgSearch}
+            tipo={leadsOrgTipo}
+            onTipoChange={setLeadsOrgTipo}
+          />
+        </TabsContent>
+
         <TabsContent value="ciber">
           <CiberPanel rows={ciberRows} search={ciberSearch} onSearchChange={setCiberSearch} onVerReporte={abrirReporteCiber} />
         </TabsContent>
