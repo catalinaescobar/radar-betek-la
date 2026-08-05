@@ -116,6 +116,8 @@ export default function DashboardPage() {
   const [ciberDiag, setCiberDiag] = useState<{ scores: Record<string, number>; nivel: string | null; created_at: string } | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [reporteIndId, setReporteIndId] = useState<string | null>(null);
+
   const [search, setSearch] = useState('');
   const [areaFilter, setAreaFilter] = useState('todos');
   const [estadoFilter, setEstadoFilter] = useState('todos');
