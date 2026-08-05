@@ -1050,6 +1050,29 @@ export default function DashboardPage() {
           onInviteSent={refreshTeamData}
         />
       )}
+
+      {/* Reporte individual imprimible */}
+      {(() => {
+        if (!reporteIndId) return null;
+        const diag = diagInds.find(d => d.id === reporteIndId);
+        if (!diag?.scores) return null;
+        const rowMatch = enrichedInvs.find(r => r.diagId === diag.id);
+        const nombre = rowMatch?.origen === 'token'
+          ? (rowMatch.nombre || rowMatch.email)
+          : (anonMapDash.get(diag.id) ?? 'Colaborador');
+        return (
+          <ReporteIndividualModal
+            open
+            onClose={() => setReporteIndId(null)}
+            empresa={empresa?.nombre || ''}
+            colaborador={nombre}
+            area={diag.area}
+            fecha={new Date(diag.completado_en || diag.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}
+            scores={diag.scores as Record<string, number>}
+          />
+        );
+      })()}
+
       <AppFooter />
 
     </div>
