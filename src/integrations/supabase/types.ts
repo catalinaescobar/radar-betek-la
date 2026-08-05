@@ -707,6 +707,16 @@ export type Database = {
           id: string
         }[]
       }
+      crear_y_vincular_empresa: {
+        Args: {
+          p_cargo?: string
+          p_dominio?: string
+          p_nombre: string
+          p_nombre_usuario?: string
+          p_whatsapp?: string
+        }
+        Returns: string
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
