@@ -29,6 +29,8 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { trackGA } from '@/lib/gtag';
+import { ReporteIndividualModal } from '@/components/ReporteIndividualModal';
+
 
 interface Referido {
   id: string; nombre_colaborador: string; nombre_empresa: string;
@@ -114,6 +116,8 @@ export default function DashboardPage() {
   const [ciberDiag, setCiberDiag] = useState<{ scores: Record<string, number>; nivel: string | null; created_at: string } | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [reporteIndId, setReporteIndId] = useState<string | null>(null);
+
   const [search, setSearch] = useState('');
   const [areaFilter, setAreaFilter] = useState('todos');
   const [estadoFilter, setEstadoFilter] = useState('todos');
@@ -718,6 +722,8 @@ export default function DashboardPage() {
                           <th className="text-left py-3 px-4 text-muted-foreground font-medium">Estado</th>
                           <th className="text-left py-3 px-4 text-muted-foreground font-medium">Score</th>
                           <th className="text-left py-3 px-4 text-muted-foreground font-medium">Fecha</th>
+                          <th className="text-left py-3 px-4 text-muted-foreground font-medium">Reporte</th>
+
                         </tr>
                       </thead>
                       <tbody>
@@ -741,6 +747,24 @@ export default function DashboardPage() {
                             </td>
                             <td className="py-3 px-4 font-bold text-foreground">{row.score != null ? `${row.score}/100` : '—'}</td>
                             <td className="py-3 px-4 text-muted-foreground text-xs">{new Date(row.fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}</td>
+                            <td className="py-3 px-4">
+                              {row.diagId && diagInds.find(d => d.id === row.diagId)?.scores ? (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-7 text-xs"
+                                  onClick={() => {
+                                    trackGA('descargar_reporte_colaborador', { diag_id: row.diagId });
+                                    setReporteIndId(row.diagId);
+                                  }}
+                                >
+                                  📄 PDF
+                                </Button>
+                              ) : (
+                                <span className="text-xs text-muted-foreground">—</span>
+                              )}
+                            </td>
+
                           </tr>
                         ))}
                       </tbody>
@@ -1026,6 +1050,29 @@ export default function DashboardPage() {
           onInviteSent={refreshTeamData}
         />
       )}
+
+      {/* Reporte individual imprimible */}
+      {(() => {
+        if (!reporteIndId) return null;
+        const diag = diagInds.find(d => d.id === reporteIndId);
+        if (!diag?.scores) return null;
+        const rowMatch = enrichedInvs.find(r => r.diagId === diag.id);
+        const nombre = rowMatch?.origen === 'token'
+          ? (rowMatch.nombre || rowMatch.email)
+          : (anonMapDash.get(diag.id) ?? 'Colaborador');
+        return (
+          <ReporteIndividualModal
+            open
+            onClose={() => setReporteIndId(null)}
+            empresa={empresa?.nombre || ''}
+            colaborador={nombre}
+            area={diag.area}
+            fecha={new Date(diag.completado_en || diag.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}
+            scores={diag.scores as Record<string, number>}
+          />
+        );
+      })()}
+
       <AppFooter />
 
     </div>
