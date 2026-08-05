@@ -722,6 +722,8 @@ export default function DashboardPage() {
                           <th className="text-left py-3 px-4 text-muted-foreground font-medium">Estado</th>
                           <th className="text-left py-3 px-4 text-muted-foreground font-medium">Score</th>
                           <th className="text-left py-3 px-4 text-muted-foreground font-medium">Fecha</th>
+                          <th className="text-left py-3 px-4 text-muted-foreground font-medium">Reporte</th>
+
                         </tr>
                       </thead>
                       <tbody>
