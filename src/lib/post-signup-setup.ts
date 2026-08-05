@@ -58,38 +58,23 @@ export async function completePendingSignup(userId: string): Promise<{ ok: boole
     const dominio = extraerDominio(pending.email);
     const dominioCorp = dominio && esDominioCorporativo(dominio) ? dominio : null;
 
-    // 1. Create empresa
-    const { data: empresaData, error: empErr } = await supabase
-      .from('empresas')
-      .insert({ nombre: pending.empresa, dominio_email: dominioCorp } as never)
-      .select()
-      .single();
+    // 1-3. Create empresa, link perfil and assign admin role (server-side, atomic)
+    const { data: empresaId, error: rpcErr } = await supabase.rpc(
+      'crear_y_vincular_empresa' as never,
+      {
+        p_nombre: pending.empresa,
+        p_dominio: dominioCorp,
+        p_nombre_usuario: pending.nombre,
+        p_cargo: pending.cargo,
+        p_whatsapp: pending.whatsapp || null,
+      } as never,
+    );
 
-    if (empErr || !empresaData) throw empErr || new Error('No se pudo crear la empresa');
-    const empresaId = (empresaData as { id: string }).id;
-
-    // 2. Upsert perfil with retry
-    let perfilLinked = false;
-    for (let attempt = 0; attempt < 5; attempt++) {
-      await new Promise(r => setTimeout(r, 600));
-      const { error: perfilErr } = await supabase
-        .from('perfiles')
-        .upsert({
-          id: userId,
-          nombre: pending.nombre,
-          empresa_id: empresaId,
-          cargo: pending.cargo,
-          whatsapp: pending.whatsapp || null,
-        } as never);
-      if (!perfilErr) { perfilLinked = true; break; }
-    }
-    if (!perfilLinked) throw new Error('No se pudo vincular el perfil');
-
-    // 3. Assign admin role
-    await supabase.rpc('assign_admin_empresa_role' as never);
+    if (rpcErr || !empresaId) throw rpcErr || new Error('No se pudo crear la empresa');
 
     // 4. Recover pending org diagnostico
-    await recoverPendingOrgDiagnostic(userId, empresaId);
+    await recoverPendingOrgDiagnostic(userId, empresaId as unknown as string);
+
 
     clearPendingSignup();
     return { ok: true };
