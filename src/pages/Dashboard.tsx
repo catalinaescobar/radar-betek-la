@@ -747,6 +747,24 @@ export default function DashboardPage() {
                             </td>
                             <td className="py-3 px-4 font-bold text-foreground">{row.score != null ? `${row.score}/100` : '—'}</td>
                             <td className="py-3 px-4 text-muted-foreground text-xs">{new Date(row.fecha).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}</td>
+                            <td className="py-3 px-4">
+                              {row.diagId && diagInds.find(d => d.id === row.diagId)?.scores ? (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-7 text-xs"
+                                  onClick={() => {
+                                    trackGA('descargar_reporte_colaborador', { diag_id: row.diagId });
+                                    setReporteIndId(row.diagId);
+                                  }}
+                                >
+                                  📄 PDF
+                                </Button>
+                              ) : (
+                                <span className="text-xs text-muted-foreground">—</span>
+                              )}
+                            </td>
+
                           </tr>
                         ))}
                       </tbody>
