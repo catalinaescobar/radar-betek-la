@@ -29,6 +29,8 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { trackGA } from '@/lib/gtag';
+import { ReporteIndividualModal } from '@/components/ReporteIndividualModal';
+
 
 interface Referido {
   id: string; nombre_colaborador: string; nombre_empresa: string;
