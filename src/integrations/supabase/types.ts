@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.4"
   }
   public: {
     Tables: {
@@ -25,9 +25,10 @@ export type Database = {
           id: string
           nivel: string | null
           nombre_respondiente: string | null
-          respuestas: Json
+          respuestas: NonNullable<Json>
           scores: Json | null
         }
+        ComputedFields: never
         Insert: {
           cargo_respondiente?: string | null
           creado_por?: string | null
@@ -38,7 +39,7 @@ export type Database = {
           id?: string
           nivel?: string | null
           nombre_respondiente?: string | null
-          respuestas: Json
+          respuestas: NonNullable<Json>
           scores?: Json | null
         }
         Update: {
@@ -51,7 +52,7 @@ export type Database = {
           id?: string
           nivel?: string | null
           nombre_respondiente?: string | null
-          respuestas?: Json
+          respuestas?: NonNullable<Json>
           scores?: Json | null
         }
         Relationships: []
@@ -70,6 +71,7 @@ export type Database = {
           respuestas: Json | null
           scores: Json | null
         }
+        ComputedFields: never
         Insert: {
           area?: string | null
           completado_en?: string | null
@@ -126,6 +128,7 @@ export type Database = {
           respuestas: Json | null
           scores: Json | null
         }
+        ComputedFields: never
         Insert: {
           creado_por?: string | null
           created_at?: string
@@ -178,6 +181,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -210,6 +214,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -238,6 +243,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -264,6 +270,7 @@ export type Database = {
           sector: string | null
           tamano: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dominio_email?: string | null
@@ -293,6 +300,7 @@ export type Database = {
           perfil_id: string | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           empresa_id?: string | null
@@ -339,6 +347,7 @@ export type Database = {
           token: string
           usada: boolean | null
         }
+        ComputedFields: never
         Insert: {
           area?: string | null
           cargo?: string | null
@@ -381,6 +390,7 @@ export type Database = {
           nombre: string
           resumen: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -406,6 +416,7 @@ export type Database = {
           nombre: string | null
           score: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -438,6 +449,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cargo?: string | null
           created_at?: string
@@ -476,6 +488,7 @@ export type Database = {
           nombre: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           area?: string | null
           cargo?: string | null
@@ -513,6 +526,7 @@ export type Database = {
           respuestas: Json | null
           tipo: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           empresa_id?: string | null
@@ -561,6 +575,7 @@ export type Database = {
           scores_dimensiones: Json | null
           tipo_rol: string | null
         }
+        ComputedFields: never
         Insert: {
           contacto_email: string
           contacto_nombre?: string | null
@@ -601,6 +616,7 @@ export type Database = {
           mensaje: string | null
           nombre: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           dominio?: string | null
@@ -629,6 +645,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -651,6 +668,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -669,7 +687,7 @@ export type Database = {
     }
     Functions: {
       admin_list_empresas: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           colaboradores_count: number
           created_at: string
@@ -686,7 +704,10 @@ export type Database = {
           tiene_cuenta: boolean
         }[]
       }
-      assign_admin_empresa_role: { Args: never; Returns: undefined }
+      assign_admin_empresa_role: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       check_empresa_dominio: {
         Args: { p_dominio: string }
         Returns: {
@@ -721,7 +742,10 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
-      email_queue_dispatch: { Args: never; Returns: undefined }
+      email_queue_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       empresa_exists: { Args: { _id: string }; Returns: boolean }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
@@ -743,8 +767,11 @@ export type Database = {
           nombre: string
         }[]
       }
-      get_my_empresa_id: { Args: never; Returns: string }
-      get_total_diagnosticos_publico: { Args: never; Returns: number }
+      get_my_empresa_id: { Args: Record<PropertyKey, never>; Returns: string }
+      get_total_diagnosticos_publico: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
